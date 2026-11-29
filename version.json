@@ -1,12 +1,12 @@
 {
-  "version": "v261129.03 9:42a",
-  "release": 2094,
-  "sha": "6ea001b2e1",
-  "fullSha": "6ea001b2e115c65223f0b22a75443013d0249740",
+  "version": "v261129.04 2:18p",
+  "release": 2095,
+  "sha": "98e5612774",
+  "fullSha": "98e561277469430541c311d93410dd46b53dc261",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-11-29T15:42:36+00:00",
-  "commits": [{"sha":"6ea001b2e1","message":"Record multi-party signing design decision","author":"Blotto"}]
+  "pushedAt": "2026-11-29T20:18:14+00:00",
+  "commits": [{"sha":"98e5612774","message":"Publish chronological poster archive with R2 originals and venue guides","author":"Blotto"}]
 }
