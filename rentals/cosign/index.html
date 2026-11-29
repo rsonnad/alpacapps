@@ -205,6 +205,8 @@
         emergency_contact_phone: $('ecPhone').value,
       });
       $('signCard').hidden = true;
+      const mine = [...$('signerList').children].find((li) => li.textContent.startsWith(`${data.signer.name} (`));
+      if (mine) mine.textContent = `${data.signer.name} (${data.signer.role}): signed`;
       showMessage(out.result === 'completed'
         ? 'Signed. Everyone has now signed, and a copy is on its way by email.'
         : 'Signed. We will email everyone when all signatures are in.');
