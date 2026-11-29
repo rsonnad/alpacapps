@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review and Sign</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js" integrity="sha384-vhxlvgHDsZyM5pkkE2Mx3bO5MpatBRz+YNdhWekhSLp0pupx0PoA4MgT+IZODSgi" crossorigin="anonymous"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5f0; color: #222; font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    header { background: #2f5d3a; color: #fff; padding: 12px 16px; font-weight: 600; }
+    main { max-width: 820px; margin: 0 auto; padding: 16px 16px 60px; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); padding: 18px; margin-bottom: 16px; }
+    iframe { display: block; width: 100%; min-height: 70vh; border: 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 8px; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    label.field { display: block; font-weight: 600; margin: 10px 0 4px; }
+    input[type=text], input[type=tel] { width: 100%; padding: 10px; border: 1.5px solid #ddd8cd; border-radius: 8px; font: inherit; font-size: 16px; }
+    canvas { display: block; width: 100%; height: 170px; border: 2px dashed #b9c8b4; border-radius: 8px; touch-action: none; background: #fff; }
+    .consent { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; }
+    .consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+    button { font: inherit; border-radius: 8px; cursor: pointer; }
+    .primary { width: 100%; background: #2f5d3a; color: #fff; border: 0; padding: 14px; font-weight: 600; }
+    .primary:disabled { opacity: .45; cursor: default; }
+    .secondary { background: #fff; border: 1px solid #bbb; padding: 6px 12px; margin-top: 8px; }
+    .error { color: #b3261e; }
+    a { color: #2f5d3a; }
+  </style>
+</head>
+<body>
+<header id="header">Review and sign</header>
+<main>
+  <div id="message" class="card">Loading your document...</div>
+
+  <div id="view" hidden>
+    <div class="card">
+      <h2 id="title"></h2>
+      <div>You are signing as <strong id="who"></strong>.</div>
+      <ul id="signerList"></ul>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <iframe id="doc" title="Document to sign" sandbox="allow-same-origin allow-modals"></iframe>
+    </div>
+    <div class="card">
+      <button type="button" class="secondary" id="printBtn" style="margin:0;">Print / Save as PDF</button>
+    </div>
+    <div class="card" id="signCard">
+      <div id="emergency" hidden>
+        <h2>Emergency contact</h2>
+        <div>Someone else we can reach in an emergency: not you and not anyone else signing this document.</div>
+        <label class="field" for="ecName">Name</label>
+        <input type="text" id="ecName">
+        <label class="field" for="ecPhone">Phone</label>
+        <input type="tel" id="ecPhone">
+      </div>
+      <h2 style="margin-top:14px;">Your signature</h2>
+      <canvas id="pad"></canvas>
+      <button type="button" class="secondary" id="clearBtn">Clear</button>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span id="consentText"></span>
+      </label>
+      <p class="error" id="error" hidden></p>
+      <button type="button" class="primary" id="signBtn" disabled>Sign</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  const ENDPOINT = 'https://aphrrfprbixmhissnjfn.supabase.co/functions/v1/process-signature';
+  const token = new URLSearchParams(location.search).get('token') || '';
+  const $ = (id) => document.getElementById(id);
+  let data = null;
+  let pad = null;
+  let busy = false;
+
+  async function call(body) {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || `Request failed (${res.status})`);
+    return out;
+  }
+
+  function showMessage(text, linkUrl, linkText) {
+    const box = $('message');
+    box.textContent = text;
+    if (linkUrl && /^https:\/\/alpacaplayhouse\.com\//.test(linkUrl)) {
+      const p = document.createElement('p');
+      const a = document.createElement('a');
+      a.href = linkUrl;
+      a.textContent = linkText;
+      p.appendChild(a);
+      box.appendChild(p);
+    }
+    box.hidden = false;
+  }
+
+  function ready() {
+    $('signBtn').disabled = busy || !pad || pad.isEmpty() || !$('consent').checked;
+  }
+
+  function sizeCanvas() {
+    const canvas = $('pad');
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    const width = Math.round(canvas.offsetWidth * ratio);
+    if (!width || canvas.width === width) return;
+    // Mobile browsers fire resize when the keyboard or toolbar moves; only a
+    // real width change redraws, so a drawn signature survives scrolling.
+    canvas.width = width;
+    canvas.height = Math.round(canvas.offsetHeight * ratio);
+    canvas.getContext('2d').scale(ratio, ratio);
+    if (pad) pad.clear();
+    ready();
+  }
+
+  function renderDocument() {
+    const frame = $('doc');
+    frame.addEventListener('load', () => {
+      const fit = () => {
+        const h = Math.ceil(frame.contentDocument.documentElement.getBoundingClientRect().height);
+        if (h > 0) frame.style.height = `${h + 24}px`;
+      };
+      const style = frame.contentDocument.createElement('style');
+      style.textContent = '@media screen { body { margin: 0; padding: 20px; overflow-wrap: break-word; } }';
+      frame.contentDocument.head.appendChild(style);
+      fit();
+      window.addEventListener('resize', fit);
+    });
+    frame.srcdoc = data.document_html;
+    $('printBtn').onclick = () => frame.contentWindow.print();
+  }
+
+  async function init() {
+    try {
+      data = await call({ action: 'get', token });
+    } catch (e) {
+      showMessage(e.message);
+      return;
+    }
+    document.title = `Sign: ${data.title}`;
+    $('header').textContent = `${data.from_name}: review and sign`;
+    $('title').textContent = data.title;
+    $('who').textContent = `${data.signer.name} (${data.signer.role})`;
+    for (const s of data.signers) {
+      const li = document.createElement('li');
+      li.textContent = `${s.name} (${s.role}): ${s.signed_at ? 'signed' : 'not yet signed'}`;
+      $('signerList').appendChild(li);
+    }
+    $('view').hidden = false;
+    $('message').hidden = true;
+    renderDocument();
+
+    if (data.completed) {
+      $('signCard').hidden = true;
+      showMessage('Everyone has signed this document.', data.signed_document_url, 'View the signed document');
+      return;
+    }
+    if (data.signer.signed_at) {
+      $('signCard').hidden = true;
+      showMessage('You have signed. We will email everyone when all signatures are in.');
+      return;
+    }
+
+    $('emergency').hidden = !data.signer.collect_emergency_contact;
+    $('consentText').textContent = `I, ${data.signer.name}, have read and agree to this document. My electronic signature has the same legal effect as a handwritten one, under the federal ESIGN Act and ${data.consent_law}.`;
+    if (typeof SignaturePad === 'undefined') {
+      showMessage('The signature box could not load. Please reload the page.');
+      return;
+    }
+    sizeCanvas();
+    pad = new SignaturePad($('pad'), { penColor: '#1a1a2e' });
+    pad.addEventListener('endStroke', ready);
+    window.addEventListener('resize', sizeCanvas);
+    $('clearBtn').onclick = () => { pad.clear(); ready(); };
+    $('consent').onchange = ready;
+    $('signBtn').onclick = submit;
+  }
+
+  // Draw the signature onto a small canvas so the stored PNG stays compact on
+  // high-density screens.
+  function signaturePng() {
+    const source = $('pad');
+    const out = document.createElement('canvas');
+    out.width = Math.min(source.width, 600);
+    out.height = Math.round(source.height * (out.width / source.width));
+    out.getContext('2d').drawImage(source, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+
+  async function submit() {
+    $('error').hidden = true;
+    busy = true;
+    ready();
+    $('signBtn').textContent = 'Signing...';
+    try {
+      const out = await call({
+        action: 'sign',
+        token,
+        consent: true,
+        document_hash: data.document_hash,
+        signature_image: signaturePng(),
+        emergency_contact_name: $('ecName').value,
+        emergency_contact_phone: $('ecPhone').value,
+      });
+      $('signCard').hidden = true;
+      showMessage(out.result === 'completed'
+        ? 'Signed. Everyone has now signed, and a copy is on its way by email.'
+        : 'Signed. We will email everyone when all signatures are in.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      $('error').textContent = e.message;
+      $('error').hidden = false;
+      $('signBtn').textContent = 'Sign';
+      busy = false;
+      ready();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

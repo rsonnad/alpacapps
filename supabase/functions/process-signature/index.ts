@@ -23,6 +23,7 @@ import { SENDER_MAP } from "../_shared/template-engine.ts";
 import { buildArchivalLeaseHtml, auditBlockHtml, formatDateTime } from "../_shared/archival-lease.ts";
 import { computePaymentDueAtSigning, formatChicagoDeadline, formatMoney } from "../_shared/payment-due.ts";
 import { SHORT_TERM_TEMPLATE_TYPE, shortTermTotal } from "../_shared/vehicle-rental-agreement.ts";
+import { handleMultiSigning } from "../_shared/multi-signing-handler.ts";
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -35,6 +36,9 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const body = await req.json();
+    // Multi-party signing (rentals/cosign/) sends an `action`; the
+    // single-signer page never does.
+    if (typeof body?.action === 'string') return await handleMultiSigning(supabase, req, body);
     // #8: ignore client-supplied signer_name/signer_email — we look them up
     // from the token. Keep document_hash + signature_image + contact_info_update.
     const { token, signature_image, document_hash, document_html, contact_info_update } = body;

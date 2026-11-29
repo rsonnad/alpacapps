@@ -93,7 +93,9 @@ function renderRows(rows) {
       const roleBadge = row.signer_role === 'landlord'
         ? '<span style="background:#e8f4f0; color:#2e7566; padding:2px 8px; border-radius:4px; font-size:0.75rem;">Landlord</span>'
         : '<span style="background:#f0f0eb; color:#555; padding:2px 8px; border-radius:4px; font-size:0.75rem;">Tenant</span>';
-      const typeBadge = row.document_type === 'rental'
+      const typeBadge = row.document_type === 'multi_party'
+        ? '<span style="background:#eef3ec; color:#2f5d3a; padding:2px 8px; border-radius:4px; font-size:0.75rem;">Multi-party</span>'
+        : row.document_type === 'rental'
         ? '<span style="background:#e8f4f0; color:#3d8b7a; padding:2px 8px; border-radius:4px; font-size:0.75rem;">Rental</span>'
         : '<span style="background:#fff3e0; color:#8b6914; padding:2px 8px; border-radius:4px; font-size:0.75rem;">Event</span>';
       const sigPreview = row.signature_image_url
