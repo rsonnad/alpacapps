@@ -1,12 +1,12 @@
 {
-  "version": "v261129.01 9:35a",
-  "release": 2092,
-  "sha": "328e16e9f1",
-  "fullSha": "328e16e9f19886e5fb49ce7df4d8f8d2ccb37e82",
+  "version": "v261129.02 9:39a",
+  "release": 2093,
+  "sha": "84f01d81b7",
+  "fullSha": "84f01d81b7b29066214ed791d88f35cc92562d40",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-11-29T15:35:07+00:00",
-  "commits": [{"sha":"328e16e9f1","message":"Multi-party e-signing: 1-8 signers, each with their own link","author":"Blotto"}]
+  "pushedAt": "2026-11-29T15:39:11+00:00",
+  "commits": [{"sha":"84f01d81b7","message":"Signing page: show your own signature as recorded after signing","author":"Blotto"}]
 }
