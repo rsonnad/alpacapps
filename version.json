@@ -1,12 +1,12 @@
 {
-  "version": "v261129.04 2:18p",
-  "release": 2095,
-  "sha": "98e5612774",
-  "fullSha": "98e561277469430541c311d93410dd46b53dc261",
+  "version": "v261129.05 9:59p",
+  "release": 2096,
+  "sha": "dd06affb7b",
+  "fullSha": "dd06affb7b2561b7efb9b984af33c95491837db0",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-11-29T20:18:14+00:00",
-  "commits": [{"sha":"98e5612774","message":"Publish chronological poster archive with R2 originals and venue guides","author":"Blotto"}]
+  "pushedAt": "2026-11-30T03:59:04+00:00",
+  "commits": [{"sha":"dd06affb7b","message":"Add western boots and woodland border poster revision","author":"Blotto"}]
 }
