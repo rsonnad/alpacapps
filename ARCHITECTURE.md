@@ -2093,6 +2093,17 @@ OpenClaw v2026.2.23 runs as a Docker container on the Hostinger VPS (`93.188.164
 
 **Note:** OpenClaw's `server.mjs` startup script regenerates config files from environment variables on every restart. Config changes MUST go through the `.env` file.
 
+## Cloudflare Workers on alpacaplayhouse.com
+
+The site is GitHub Pages behind Cloudflare. Two Workers sit on narrow routes; everything else is plain Pages.
+
+| Worker | Route | Job |
+|---|---|---|
+| `bot-feedback-alpacaplayhouse` (`cloudflare/bot-feedback/`) | `/bots/feedback*` | Forwards bot POSTs to the `bot-feedback` edge function |
+| `rentals-og-alpacaplayhouse` (`cloudflare/rentals-og/`) | `/rentals/`, `/rentals/index.html` | Rewrites title/OG/Twitter tags per space when `?space=` or `?id=` is present |
+
+Deploy from the Worker's folder with `npx wrangler deploy` (AlpacApps account `9cd3a280…`).
+
 ## Hostinger VPS Workers
 
 All background workers run on the Hostinger VPS (`srv1433869`, 93.188.164.224) as systemd services. The old DigitalOcean droplet is gone (account archived 2026-10).

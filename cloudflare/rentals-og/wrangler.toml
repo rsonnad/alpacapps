@@ -1,0 +1,12 @@
+name = "rentals-og-alpacaplayhouse"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+account_id = "9cd3a280a54ce2a5b382602f0247b577"
+workers_dev = true
+
+# Only the rentals page itself. The Worker acts only when ?space= or ?id= is
+# present and otherwise passes GitHub Pages through untouched.
+routes = [
+  { pattern = "alpacaplayhouse.com/rentals/", zone_name = "alpacaplayhouse.com" },
+  { pattern = "alpacaplayhouse.com/rentals/index.html", zone_name = "alpacaplayhouse.com" }
+]
