@@ -33,14 +33,16 @@ export default {
         lookupSpace(slug, id, ctx),
       ]);
       const type = page.headers.get("content-type") || "";
-      if (!space || !page.ok || !type.includes("text/html")) return page;
+      if (!space || !page.ok || !type.includes("text/html")) {
+        const why = !space ? "no-space" : !page.ok ? `origin-${page.status}` : "not-html";
+        console.log("rentals-og miss:", why, url.search);
+        return withHeader(page, `miss-${why}`);
+      }
       const meta = buildMeta(space);
-      const res = rewrite(page, meta);
-      res.headers.set("x-rentals-og", "space");
-      return res;
+      return withHeader(rewrite(page, meta), "space");
     } catch (err) {
-      console.error("rentals-og:", err && err.message);
-      return fetch(originUrl);
+      console.error("rentals-og error:", err && err.message);
+      return withHeader(await fetch(originUrl), "error");
     }
   },
 };
@@ -54,21 +56,21 @@ async function lookupSpace(slug, id, ctx) {
     "id,name,slug,description,monthly_rate,weekly_rate,nightly_rate," +
     "media_spaces(display_order,is_primary,media:media_id(url,caption))";
   const api = `${SUPABASE_URL}/rest/v1/spaces?${filter}&is_archived=eq.false&select=${select}&limit=1`;
-  const req = new Request(api, {
+  const res = await fetch(api, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
   });
-  // Cache the lookup at the edge for 5 minutes so crawler bursts don't hit Supabase.
-  const cache = caches.default;
-  let res = await cache.match(req);
-  if (!res) {
-    res = await fetch(req);
-    if (!res.ok) return null;
-    res = new Response(res.body, res);
-    res.headers.set("Cache-Control", "public, max-age=300");
-    ctx.waitUntil(cache.put(req, res.clone()));
+  if (!res.ok) {
+    console.log("rentals-og lookup failed:", res.status, filter);
+    return null;
   }
   const rows = await res.json();
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
+function withHeader(res, value) {
+  const out = new Response(res.body, res);
+  out.headers.set("x-rentals-og", value);
+  return out;
 }
 
 function buildMeta(space) {

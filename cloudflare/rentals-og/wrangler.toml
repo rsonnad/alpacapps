@@ -4,9 +4,10 @@ compatibility_date = "2025-01-01"
 account_id = "9cd3a280a54ce2a5b382602f0247b577"
 workers_dev = true
 
-# Only the rentals page itself. The Worker acts only when ?space= or ?id= is
-# present and otherwise passes GitHub Pages through untouched.
+# Exact-path routes ("alpacaplayhouse.com/rentals/") did not match requests
+# carrying a query string (verified 2026-12-01), so the route is /rentals/*.
+# worker.js acts only on /rentals/ or /rentals/index.html with ?space= or ?id=
+# and passes every other path (apply/, app.js, ...) to GitHub Pages untouched.
 routes = [
-  { pattern = "alpacaplayhouse.com/rentals/", zone_name = "alpacaplayhouse.com" },
-  { pattern = "alpacaplayhouse.com/rentals/index.html", zone_name = "alpacaplayhouse.com" }
+  { pattern = "alpacaplayhouse.com/rentals/*", zone_name = "alpacaplayhouse.com" }
 ]

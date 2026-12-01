@@ -322,15 +322,18 @@ function setupEventListeners() {
     window.history.replaceState({}, '', url);
   });
 
-  // Share button — uses edge function URL for OG-tagged link previews
+  // Share button — shares the plain page URL. The rentals-og Cloudflare Worker
+  // (cloudflare/rentals-og/) gives /rentals/?space=<slug> and ?id=<uuid> their
+  // own title, description and photo in link previews.
   document.getElementById('detailShareBtn').addEventListener('click', async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const spaceSlug = urlParams.get('space');
     const spaceId = urlParams.get('id');
-    // Build share URL: edge function for slug-based (OG tags), direct URL for id-based
     const shareUrl = spaceSlug
-      ? `${SUPABASE_URL}/functions/v1/share-space?space=${encodeURIComponent(spaceSlug)}`
-      : window.location.href;
+      ? `${window.location.origin}/rentals/?space=${encodeURIComponent(spaceSlug)}`
+      : spaceId
+        ? `${window.location.origin}/rentals/?id=${encodeURIComponent(spaceId)}`
+        : window.location.href;
     const title = document.getElementById('detailSpaceName').textContent;
     const btn = document.getElementById('detailShareBtn');
     if (navigator.share) {

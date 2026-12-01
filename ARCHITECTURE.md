@@ -2100,7 +2100,7 @@ The site is GitHub Pages behind Cloudflare. Two Workers sit on narrow routes; ev
 | Worker | Route | Job |
 |---|---|---|
 | `bot-feedback-alpacaplayhouse` (`cloudflare/bot-feedback/`) | `/bots/feedback*` | Forwards bot POSTs to the `bot-feedback` edge function |
-| `rentals-og-alpacaplayhouse` (`cloudflare/rentals-og/`) | `/rentals/`, `/rentals/index.html` | Rewrites title/OG/Twitter tags per space when `?space=` or `?id=` is present |
+| `rentals-og-alpacaplayhouse` (`cloudflare/rentals-og/`) | `/rentals/*` (acts only on `/rentals/` and `/rentals/index.html`) | Rewrites title/OG/Twitter tags per space when `?space=` or `?id=` is present |
 
 Deploy from the Worker's folder with `npx wrangler deploy` (AlpacApps account `9cd3a280…`).
 
