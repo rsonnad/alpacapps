@@ -1,12 +1,12 @@
 {
-  "version": "v261201.01 4:50p",
-  "release": 2097,
-  "sha": "64ec822ade",
-  "fullSha": "64ec822ade7a91e5c657270dd6755059f316869d",
+  "version": "v261201.02 4:57p",
+  "release": 2098,
+  "sha": "cc4847fed8",
+  "fullSha": "cc4847fed8a62ffdd65b375e8929fa812475f16f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-143-210",
-  "pushedAt": "2026-12-01T22:50:13+00:00",
-  "commits": [{"sha":"64ec822ade","message":"Bump ws to 8.23.0 to clear GHSA-37g9-w4hg-h9qr audit gate","author":"Blotto"}]
+  "machine": "runnervm3lb7s",
+  "pushedAt": "2026-12-01T22:57:13+00:00",
+  "commits": [{"sha":"cc4847fed8","message":"share-space: redirect legacy share links to /rentals/?space=","author":"Blotto"}]
 }
