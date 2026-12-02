@@ -1,12 +1,12 @@
 {
-  "version": "v261202.07 4:01p",
-  "release": 2105,
-  "sha": "6ec3410237",
-  "fullSha": "6ec34102373ca0801c89cc0891f1cfbb9c0c6364",
+  "version": "v261202.08 4:10p",
+  "release": 2106,
+  "sha": "ce4d0de76a",
+  "fullSha": "ce4d0de76a79efd375dadbb9f3690e20c04b092e",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-02T22:01:31+00:00",
-  "commits": [{"sha":"6ec3410237","message":"Show both model renders in the existing poster archive","author":"Blotto"}]
+  "machine": "ip-10-0-131-122",
+  "pushedAt": "2026-12-02T22:10:43+00:00",
+  "commits": [{"sha":"ce4d0de76a","message":"Preserve source set numbers and distinguish poster studies from revisions","author":"Blotto"}]
 }
