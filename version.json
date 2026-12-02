@@ -1,12 +1,12 @@
 {
-  "version": "v261201.02 4:57p",
-  "release": 2098,
-  "sha": "cc4847fed8",
-  "fullSha": "cc4847fed8a62ffdd65b375e8929fa812475f16f",
+  "version": "v261202.01 12:44p",
+  "release": 2099,
+  "sha": "8b2a152771",
+  "fullSha": "8b2a152771f23f1a0fbb760c30391a115dbd322a",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-01T22:57:13+00:00",
-  "commits": [{"sha":"cc4847fed8","message":"share-space: redirect legacy share links to /rentals/?space=","author":"Blotto"}]
+  "machine": "ip-10-0-138-179",
+  "pushedAt": "2026-12-02T18:44:53+00:00",
+  "commits": [{"sha":"8b2a152771","message":"Events: Connecting Austin — December 2026 roundup page with add-to-calendar links","author":"Muse (Almusca)"}]
 }
