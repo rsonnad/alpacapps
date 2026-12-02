@@ -1,12 +1,12 @@
 {
-  "version": "v261202.02 1:32p",
-  "release": 2100,
-  "sha": "477f4e9e98",
-  "fullSha": "477f4e9e98ce4a414dcf0abb8ac26d6ab488baa6",
+  "version": "v261202.04 1:38p",
+  "release": 2102,
+  "sha": "96fa202ed9",
+  "fullSha": "96fa202ed9e4d45ac26cce36c01727ad5692a037",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-02T19:32:34+00:00",
-  "commits": [{"sha":"477f4e9e98","message":"Add Bearsville-only poster with continuous woodland borders","author":"Blotto"}]
+  "pushedAt": "2026-12-02T19:38:41+00:00",
+  "commits": [{"sha":"96fa202ed9","message":"Blend lighting at both sides of the Bearsville stage","author":"Blotto"}]
 }
