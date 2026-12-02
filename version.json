@@ -1,12 +1,12 @@
 {
-  "version": "v261202.04 1:38p",
-  "release": 2102,
-  "sha": "96fa202ed9",
-  "fullSha": "96fa202ed9e4d45ac26cce36c01727ad5692a037",
+  "version": "v261202.05 3:01p",
+  "release": 2103,
+  "sha": "54e5673d9e",
+  "fullSha": "54e5673d9e6a4bd69fa5cb1de5b27b9706ba40b0",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-02T19:38:41+00:00",
-  "commits": [{"sha":"96fa202ed9","message":"Blend lighting at both sides of the Bearsville stage","author":"Blotto"}]
+  "pushedAt": "2026-12-02T21:01:47+00:00",
+  "commits": [{"sha":"54e5673d9e","message":"Add Woodstock date-line poster to the gallery","author":"Blotto"}]
 }
