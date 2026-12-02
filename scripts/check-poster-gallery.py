@@ -47,6 +47,9 @@ for version in reversed(ids[:ids.index(current)]):
     assert parent in gallery.entries and int(parent[1:]) < int(version[1:]), f"Missing or invalid source for {version}"
     if kind == "study":
         assert title.startswith(gallery.entries[parent]["title"] + " · ") and title.endswith(" study"), f"Label {version} with its actual source and model"
+    elif kind == "edition":
+        assert parent == current and entry.get("data-engine"), f"Missing current source or engine for {version}"
+        assert title.endswith(" · " + entry["data-engine"]), f"Missing engine in {version} caption"
     else:
         assert kind == "revision" and parent == current, f"{version} must start from the latest revision {current}"
         current = version
