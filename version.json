@@ -1,12 +1,12 @@
 {
-  "version": "v261202.06 3:44p",
-  "release": 2104,
-  "sha": "abf6f345e0",
-  "fullSha": "abf6f345e0656a49a04b65c344f315c61630e8de",
+  "version": "v261202.07 4:01p",
+  "release": 2105,
+  "sha": "6ec3410237",
+  "fullSha": "6ec34102373ca0801c89cc0891f1cfbb9c0c6364",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-02T21:44:11+00:00",
-  "commits": [{"sha":"abf6f345e0","message":"Publish full-poster model comparison and cheering-crowd revisions","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-02T22:01:31+00:00",
+  "commits": [{"sha":"6ec3410237","message":"Show both model renders in the existing poster archive","author":"Blotto"}]
 }
