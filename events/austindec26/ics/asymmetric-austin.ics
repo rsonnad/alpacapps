@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:asymmetric-austin-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261202T233000Z
+DTEND:20261203T013000Z
+SUMMARY:Asymmetric Austin: AI Leaders & Experts
+LOCATION:Zilker Taproom (East Austin)
+DESCRIPTION:Connecting Austin roundup. Via @1752vc on X. / Event page: https://luma.com/pagelines-64pb / Free / cash bar
+URL:https://luma.com/pagelines-64pb
+END:VEVENT
+END:VCALENDAR

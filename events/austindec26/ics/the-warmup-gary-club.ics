@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:the-warmup-gary-club-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261208T143000Z
+DTEND:20261208T160000Z
+SUMMARY:The Warmup (Gary Club)
+LOCATION:South Austin
+DESCRIPTION:Connecting Austin roundup. Via @GaryLHenderson & @GarydotClub on X. / Event page: https://gary.club/events/3924eed3-c670-4473-9969-7f19775c5baa
+URL:https://gary.club/events/3924eed3-c670-4473-9969-7f19775c5baa
+END:VEVENT
+END:VCALENDAR

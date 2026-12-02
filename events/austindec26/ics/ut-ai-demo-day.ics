@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ut-ai-demo-day-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261208T170000Z
+DTEND:20261208T200000Z
+SUMMARY:UT Austin AI Startup Class Demo Day
+LOCATION:Antler VC (Downtown)
+DESCRIPTION:Connecting Austin roundup. Via @jiaxin_pei & @unujwal on X. / Event page: https://luma.com/antlerus-snf3
+URL:https://luma.com/antlerus-snf3
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:physical-ai-summit-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261203T143000Z
+DTEND:20261204T000000Z
+SUMMARY:Physical AI Summit: Austin
+LOCATION:UT Commons Conference Center (North Burnet)
+DESCRIPTION:Connecting Austin roundup. Via @AmHardtech on X. / Event page: https://luma.com/jed6dll8
+URL:https://luma.com/jed6dll8
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:pwr-darkwar-iii-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261206T003000Z
+DTEND:20261206T023000Z
+SUMMARY:PWR Presents: Darkwar III
+LOCATION:Jester King, 13187 Fitzhugh Rd (Dripping Springs / Fitzhugh Rd)
+DESCRIPTION:Connecting Austin roundup. Via @crulge on X. / Event page: https://partiful.com/e/Qi22Udw0VE4iKJCcPtWC / All-ages comedy wrestling show. End time not listed — calendar holds 2 hours
+URL:https://partiful.com/e/Qi22Udw0VE4iKJCcPtWC
+END:VEVENT
+END:VCALENDAR

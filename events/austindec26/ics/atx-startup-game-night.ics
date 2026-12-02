@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:atx-startup-game-night-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261208T010000Z
+DTEND:20261208T050000Z
+SUMMARY:ATX Startup Game Night
+LOCATION:Pershing House, 2415B E 5th St (East Austin)
+DESCRIPTION:Connecting Austin roundup. Via @NathanLatka on X. / Event page: https://luma.com/sgn1
+URL:https://luma.com/sgn1
+END:VEVENT
+END:VCALENDAR

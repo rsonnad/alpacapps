@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:enterprise-edge-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261203T153000Z
+DTEND:20261203T183000Z
+SUMMARY:The Enterprise Edge: Austin
+LOCATION:Downtown — address on RSVP
+DESCRIPTION:Connecting Austin roundup. Via @KrisAtWorkHQ on X. / Event page: https://luma.com/0eivjpqr
+URL:https://luma.com/0eivjpqr
+END:VEVENT
+END:VCALENDAR

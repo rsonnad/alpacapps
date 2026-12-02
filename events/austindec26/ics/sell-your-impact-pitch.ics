@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sell-your-impact-pitch-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261205T180000Z
+DTEND:20261205T210000Z
+SUMMARY:SELL Your Impact Pitch Competition
+LOCATION:UT McCombs, 2110 Speedway (UT Austin)
+DESCRIPTION:Connecting Austin roundup. Via @1752vc on X. / Event page: https://www.eventbrite.com/e/sell-your-impact-pitch-competiton-tickets-2004600492034
+URL:https://www.eventbrite.com/e/sell-your-impact-pitch-competiton-tickets-2004600492034
+END:VEVENT
+END:VCALENDAR

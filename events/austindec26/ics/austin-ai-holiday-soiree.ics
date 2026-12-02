@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:austin-ai-holiday-soiree-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261204T000000Z
+DTEND:20261204T030000Z
+SUMMARY:Austin AI Community Holiday Soirée
+LOCATION:Pershing Hall (East Austin)
+DESCRIPTION:Connecting Austin roundup. Via @gauntletai on X. / Event page: https://luma.com/atxaiholidays26
+URL:https://luma.com/atxaiholidays26
+END:VEVENT
+END:VCALENDAR

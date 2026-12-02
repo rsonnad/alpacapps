@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:austin-gtm-happy-hour-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261204T233000Z
+DTEND:20261205T013000Z
+SUMMARY:Austin GTM Happy Hour
+LOCATION:Gibson Street Bar, 1109 S Lamar (South Lamar)
+DESCRIPTION:Connecting Austin roundup. Via @lukegtm & @BenShermannn on X. / Event page: https://luma.com/jjim7bns
+URL:https://luma.com/jjim7bns
+END:VEVENT
+END:VCALENDAR

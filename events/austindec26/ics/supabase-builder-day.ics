@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:supabase-builder-day-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261210T233000Z
+DTEND:20261211T023000Z
+SUMMARY:Supabase Builder Day: Austin
+LOCATION:Antler VC, 800 Brazos St #340 (Downtown)
+DESCRIPTION:Connecting Austin roundup. Via @alwaysunday on X. / Event page: https://luma.com/supabase-builder-day-austin
+URL:https://luma.com/supabase-builder-day-austin
+END:VEVENT
+END:VCALENDAR

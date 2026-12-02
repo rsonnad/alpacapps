@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sleigh-the-rails-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261209T000000Z
+DTEND:20261209T030000Z
+SUMMARY:Sleigh the Rails: Cybrid Happy Hour
+LOCATION:Downtown — address on RSVP
+DESCRIPTION:Connecting Austin roundup. Via @cybrid_xyz on X. / Event page: https://luma.com/h8d23ro6
+URL:https://luma.com/h8d23ro6
+END:VEVENT
+END:VCALENDAR

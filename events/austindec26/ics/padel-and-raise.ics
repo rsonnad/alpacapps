@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:padel-and-raise-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261218T010000Z
+DTEND:20261218T040000Z
+SUMMARY:Padel & Raise
+LOCATION:Location on RSVP
+DESCRIPTION:Connecting Austin roundup. Via @GradyAndersen on X. / Event page: https://luma.com/padel-and-raise-americano-121026 / Padel, sauna, cold plunge
+URL:https://luma.com/padel-and-raise-americano-121026
+END:VEVENT
+END:VCALENDAR

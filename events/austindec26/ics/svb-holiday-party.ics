@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muse Blues//Connecting Austin//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:svb-holiday-party-2026@alpacaplayhouse.com
+DTSTAMP:20261202T180000Z
+DTSTART:20261203T000000Z
+DTEND:20261203T020000Z
+SUMMARY:SVB 30 Years in Austin Holiday Party
+LOCATION:Austin
+DESCRIPTION:Connecting Austin roundup. Via @howdai27 on X. / Event page: https://events.firstcitizens.com/30yearsofonnovationoneexciting/td / End time not listed — calendar holds 2 hours
+URL:https://events.firstcitizens.com/30yearsofonnovationoneexciting/td
+END:VEVENT
+END:VCALENDAR
