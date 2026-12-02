@@ -1,0 +1,3 @@
+Use the poster archive in index.html for every new poster, model comparison, and image revision presented in this gallery. Add full-resolution images as ordinary archive entries with distinct titles and stable version IDs, newest first. Link directly with ?poster=vNNN. Preserve the existing lightbox markup, CSS, arrows, keyboard navigation, zoom levels, and download behavior.
+
+Generate the private archive from this same HTML with scripts/sync-poster-gallery.py PATH_TO_POSTER_FOLDER. Existing comparison bookmarks should lead into the archive. Before delivery, open both new entries, navigate between them with the arrows, and check zoom in the local and public gallery. Always provide the gallery link.
