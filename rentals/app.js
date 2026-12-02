@@ -1,5 +1,6 @@
 // Consumer view - Public spaces listing
 import { supabase, SUPABASE_URL } from '../shared/supabase.js';
+import { shareOrCopyLink } from '../shared/share-link.js';
 import { formatDateAustin, getAustinToday, parseAustinDate, isTodayOrAfterAustin } from '../shared/timezone.js';
 import { initPublicHeaderAuth } from '../shared/site-components.js';
 import { initAuth, requireAuth } from '../shared/auth.js';
@@ -325,7 +326,7 @@ function setupEventListeners() {
   // Share button — shares the plain page URL. The rentals-og Cloudflare Worker
   // (cloudflare/rentals-og/) gives /rentals/?space=<slug> and ?id=<uuid> their
   // own title, description and photo in link previews.
-  document.getElementById('detailShareBtn').addEventListener('click', async () => {
+  document.getElementById('detailShareBtn').addEventListener('click', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const spaceSlug = urlParams.get('space');
     const spaceId = urlParams.get('id');
@@ -335,17 +336,7 @@ function setupEventListeners() {
         ? `${window.location.origin}/rentals/?id=${encodeURIComponent(spaceId)}`
         : window.location.href;
     const title = document.getElementById('detailSpaceName').textContent;
-    const btn = document.getElementById('detailShareBtn');
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url: shareUrl });
-      } catch (e) { /* user cancelled */ }
-    } else {
-      await navigator.clipboard.writeText(shareUrl);
-      btn.classList.add('copied');
-      btn.title = 'Link copied!';
-      setTimeout(() => { btn.classList.remove('copied'); btn.title = 'Share this space'; }, 2000);
-    }
+    shareOrCopyLink(document.getElementById('detailShareBtn'), shareUrl, title);
   });
 
   spaceDetailModal.addEventListener('click', (e) => {

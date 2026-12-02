@@ -3,6 +3,7 @@
  */
 
 import { supabase } from '../shared/supabase.js';
+import { shareOrCopyLink } from '../shared/share-link.js';
 import { mediaService } from '../shared/media-service.js';
 import {
   formatDateAustin,
@@ -2290,18 +2291,8 @@ async function deleteMedia() {
 // =============================================
 // GLOBAL FUNCTION EXPORTS
 // =============================================
-window.copyShareLink = async function(btn) {
-  const url = btn.dataset.shareUrl;
-  try {
-    if (navigator.share) {
-      await navigator.share({ title: document.getElementById('detailSpaceName').textContent, url });
-    } else {
-      await navigator.clipboard.writeText(url);
-      btn.classList.add('copied');
-      btn.title = 'Link copied!';
-      setTimeout(() => { btn.classList.remove('copied'); btn.title = 'Share this space'; }, 2000);
-    }
-  } catch (e) { /* user cancelled share dialog */ }
+window.copyShareLink = function(btn) {
+  shareOrCopyLink(btn, btn.dataset.shareUrl, document.getElementById('detailSpaceName').textContent);
 };
 window.showSpaceDetail = showSpaceDetail;
 window.openEditSpace = openEditSpace;
