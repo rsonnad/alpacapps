@@ -20,8 +20,8 @@ def local_card(match):
     card = match.group()
     title = html.unescape(re.search(r"<figcaption>(.*?)</figcaption>", card)[1])
     row = assets.get(title)
-    if row is None and title.endswith(" · Full poster"):
-        name = title.removesuffix(" · Full poster")
+    if row is None and 'data-kind="study"' in card and title.endswith(" study"):
+        name = title.rsplit(" · ", 1)[-1].removesuffix(" study")
         row = {"Poster": f"Full poster model comparison/{name}.png"}
     if row is None:
         return card

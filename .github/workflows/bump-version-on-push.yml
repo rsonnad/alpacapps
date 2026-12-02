@@ -42,6 +42,8 @@ jobs:
           node scripts/check-dependency-audit.mjs
       - name: Build Tailwind CSS without dependency lifecycle scripts
         run: npm ci --ignore-scripts && npm run css:build
+      - name: Check poster gallery numbering and revision history
+        run: python3 scripts/check-poster-gallery.py
       - name: Check route constants
         run: node scripts/sync-routes.js --check
       - name: Regenerate Rahulio pages manifest
