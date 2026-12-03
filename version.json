@@ -1,12 +1,12 @@
 {
-  "version": "v261203.12 5:06p",
-  "release": 2119,
-  "sha": "4e89f0a7a1",
-  "fullSha": "4e89f0a7a118201dfc6b046cb8aa7bfa0688d937",
+  "version": "v261203.13 5:15p",
+  "release": 2120,
+  "sha": "ceca28eec3",
+  "fullSha": "ceca28eec3e39fb5d62feb49777539e5195b579d",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-142-53",
-  "pushedAt": "2026-12-03T23:06:36+00:00",
-  "commits": [{"sha":"4e89f0a7a1","message":"Add Set 34 audience poses and Al Franken cameo","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-03T23:15:22+00:00",
+  "commits": [{"sha":"ceca28eec3","message":"Show Set 35 as a review-only gallery poster","author":"Blotto"}]
 }
