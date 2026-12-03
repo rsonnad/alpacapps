@@ -1,12 +1,12 @@
 {
-  "version": "v261203.10 2:41p",
-  "release": 2117,
-  "sha": "f4df42b028",
-  "fullSha": "f4df42b028855a6b34e72b73bb00263b163a20e1",
+  "version": "v261203.11 2:54p",
+  "release": 2118,
+  "sha": "1ce933eaa3",
+  "fullSha": "1ce933eaa346d67ea8c0a7f49ea246d111d6027d",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-03T20:41:01+00:00",
-  "commits": [{"sha":"f4df42b028","message":"Add sign-in gated private page shell","author":"Blotto"}]
+  "machine": "ip-10-0-143-32",
+  "pushedAt": "2026-12-03T20:54:13+00:00",
+  "commits": [{"sha":"1ce933eaa3","message":"Publish Set 33 Internal ImageGen concert poster and print files","author":"Blotto"}]
 }
