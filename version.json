@@ -1,12 +1,12 @@
 {
-  "version": "v261203.05 12:29p",
-  "release": 2112,
-  "sha": "e040a3feb4",
-  "fullSha": "e040a3feb48b7ad1c3d0858764bab1d02d38a423",
+  "version": "v261203.06 12:40p",
+  "release": 2113,
+  "sha": "24ddace922",
+  "fullSha": "24ddace92235947c5cd33c6d5595b21ebe126dc9",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-03T18:29:56+00:00",
-  "commits": [{"sha":"e040a3feb4","message":"Ignite email: cache-bust image URLs","author":"Blotto"}]
+  "pushedAt": "2026-12-03T18:40:07+00:00",
+  "commits": [{"sha":"24ddace922","message":"Ignite project recap email with mockup and infra graphics","author":"Blotto"}]
 }
