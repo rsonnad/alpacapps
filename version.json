@@ -1,12 +1,12 @@
 {
-  "version": "v261203.06 12:40p",
-  "release": 2113,
-  "sha": "24ddace922",
-  "fullSha": "24ddace92235947c5cd33c6d5595b21ebe126dc9",
+  "version": "v261203.07 12:54p",
+  "release": 2114,
+  "sha": "4416301a63",
+  "fullSha": "4416301a63198094352a639e768d8b81f1986018",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-03T18:40:07+00:00",
-  "commits": [{"sha":"24ddace922","message":"Ignite project recap email with mockup and infra graphics","author":"Blotto"}]
+  "machine": "runnervm3lb7s",
+  "pushedAt": "2026-12-03T18:54:26+00:00",
+  "commits": [{"sha":"4416301a63","message":"Take down Ignite recap page (sent to recipient as a file instead)","author":"Blotto"}]
 }
