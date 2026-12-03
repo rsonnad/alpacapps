@@ -95,7 +95,7 @@ type EmailType =
   | "time_entry_edited"
   // Weekly associate schedule report
   | "weekly_associate_schedule"
-  // Associate changed their schedule (old vs new times), from schedule-change-notify
+  // Associate changed their schedule (old vs new times), from weekly-schedule-report action=changes
   | "schedule_change"
   // Event notification (from event-notify trigger system)
   | "event_notification"

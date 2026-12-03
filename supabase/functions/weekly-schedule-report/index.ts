@@ -9,12 +9,16 @@
  *   - Justin Gilbertson's schedule
  *   - Recipients: sheppardsustainable@gmail.com (Jon Sheppard), rahulioson@gmail.com
  *
+ * Also handles schedule-change notices (old vs new times) when the POST body
+ * is {"action":"changes"}: see schedule-changes.ts. Every 5 minutes by pg_cron.
+ *
  * Deploy: supabase functions deploy weekly-schedule-report --no-verify-jwt
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { requireCronOrRoles } from "../_shared/require-auth.ts";
+import { handleScheduleChanges } from "./schedule-changes.ts";
 
 // Recipients for the weekly schedule report
 const SCHEDULE_REPORT_RECIPIENTS = [
@@ -34,6 +38,11 @@ serve(async (req) => {
   const sb = createClient(supabaseUrl, supabaseKey);
   const auth = await requireCronOrRoles(req, sb, ['admin', 'oracle']);
   if (auth.response) return auth.response;
+
+  const body = await req.json().catch(() => ({})) as Record<string, string | undefined>;
+  if (body.action === "changes") {
+    return handleScheduleChanges(sb, supabaseUrl, supabaseKey, body);
+  }
 
   const results: { associate: string; status: string; days?: number }[] = [];
 

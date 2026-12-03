@@ -1,12 +1,15 @@
 /**
- * Schedule Change Notify Edge Function
+ * Schedule change notices (old vs new times).
+ *
+ * Lives inside weekly-schedule-report because the Supabase project is at its
+ * edge-function limit. Reached with POST body {"action":"changes", ...}.
  *
  * Emails the old and new times whenever an associate's schedule changes.
  * Source of truth: the schedule_edits audit log (written by the
  * fn_audit_schedule_edit trigger on associate_schedules for every insert,
  * update and delete, whoever makes it).
  *
- * Runs from pg_cron every 5 minutes. One week-editor save writes several rows
+ * Runs from pg_cron every 5 minutes (body {"action":"changes"}). One week-editor save writes several rows
  * over a second or two (deletes, then upserts), so an associate's edits are
  * only picked up once their newest un-notified edit is SETTLE_MINUTES old.
  * All of one associate's settled edits become one email, collapsed to the net
@@ -17,17 +20,13 @@
  * the stamp is cleared so the next run retries.
  *
  * Preview mode (no claim, no stamp): POST
- *   { "preview_to": "rahulioson@gmail.com", "associate_email": "...",
+ *   { "action": "changes", "preview_to": "rahulioson@gmail.com", "associate_email": "...",
  *     "since": "2026-12-02T14:00:00Z", "until": "2026-12-02T15:00:00Z" }
  * renders the edits in that window and sends only to preview_to with a
  * [PREVIEW] subject.
- *
- * Deploy: supabase functions deploy schedule-change-notify --no-verify-jwt
  */
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { requireCronOrRoles } from "../_shared/require-auth.ts";
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const RECIPIENTS = [
   "alpacaplayhouse@gmail.com",
@@ -181,15 +180,13 @@ async function sendEmail(supabaseUrl: string, key: string, to: string[], data: R
   return body;
 }
 
-serve(async (req) => {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const sb = createClient(supabaseUrl, supabaseKey);
-  const auth = await requireCronOrRoles(req, sb, ["admin", "oracle"]);
-  if (auth.response) return auth.response;
-
-  const body = await req.json().catch(() => ({})) as Record<string, string | undefined>;
-
+/** Caller has already passed requireCronOrRoles. */
+export async function handleScheduleChanges(
+  sb: SupabaseClient,
+  supabaseUrl: string,
+  supabaseKey: string,
+  body: Record<string, string | undefined>,
+): Promise<Response> {
   try {
     // ---------- Preview mode ----------
     if (body.preview_to) {
@@ -264,7 +261,7 @@ serve(async (req) => {
         await sendEmail(supabaseUrl, supabaseKey, RECIPIENTS, data);
         results.push({ associate: data.associate_name, status: "sent", days: data.changes.length });
       } catch (err) {
-        console.error(`schedule-change-notify failed for ${aid}:`, err);
+        console.error(`schedule changes failed for ${aid}:`, err);
         await sb.from("schedule_edits").update({ notified_at: null }).in("id", list.map((e) => e.id));
         results.push({ associate_id: aid, status: "error", error: (err as Error).message });
       }
@@ -272,7 +269,7 @@ serve(async (req) => {
 
     return json({ success: true, pending_associates: newest.size, processed: ready.length, results });
   } catch (err) {
-    console.error("schedule-change-notify error:", err);
+    console.error("schedule changes error:", err);
     return json({ success: false, error: (err as Error).message }, 500);
   }
-});
+}
