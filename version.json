@@ -1,12 +1,12 @@
 {
-  "version": "v261203.09 2:25p",
-  "release": 2116,
-  "sha": "682371b1e2",
-  "fullSha": "682371b1e24e7dad0d10e04d615f804f564987c5",
+  "version": "v261203.10 2:41p",
+  "release": 2117,
+  "sha": "f4df42b028",
+  "fullSha": "f4df42b028855a6b34e72b73bb00263b163a20e1",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-03T20:25:54+00:00",
-  "commits": [{"sha":"682371b1e2","message":"Tesla poller: 15-min location history paced to 4,000 calls/month","author":"Blotto"}]
+  "machine": "runnervm3lb7s",
+  "pushedAt": "2026-12-03T20:41:01+00:00",
+  "commits": [{"sha":"f4df42b028","message":"Add sign-in gated private page shell","author":"Blotto"}]
 }
