@@ -1,6 +1,10 @@
 # Edge function audit, December 2026
 
-Audit date: 2026-12-03. Read-only: nothing was deleted, undeployed or disabled.
+Audit date: 2026-12-03. The audit itself was read-only.
+
+## Update, 2026-12-03
+
+With the owner's approval, 10 functions were deleted from the project: `pai-api`, `alpaca-ai`, `twilio-webhook`, `inquiry-reply-webhook`, `langbang-pregen-sentences`, `release-info`, `enm-quiz-ai`, `enm-quiz-invite`, `langbang-pregen-audio`, `stripe-connect-link`. That is all of Tier A, plus `release-info` and `stripe-connect-link` from Tier B. **90 functions remain deployed.** Their folders and listings were removed from the repo. The counts below describe the state before the deletion; deleted rows are marked.
 
 ## Bottom line
 
@@ -75,24 +79,24 @@ These are not unused; they are failing. See their rows: `nest-control`, `nest-to
 
 | Function | In repo | Callers | Cron | Calls, 31 days | Verdict | Evidence | Suggested action |
 |---|---|---|---|---|---|---|---|
-| `alpaca-ai` | **no** | none | — | 0 | unused (low risk) | Not in repo. Predecessor of alpaca-pai | **delete (A)** |
-| `enm-quiz-ai` | **no** | none | — | 0 | unused (low risk) | Quiz page and sources removed in 41f7f60a3e, which says deployed functions are cleaned up separately | **delete (A)** |
-| `enm-quiz-invite` | **no** | none | — | 0 | unused (low risk) | Same as enm-quiz-ai; no quiz sessions or leads recorded | **delete (A)** |
-| `inquiry-reply-webhook` | **no** | none | — | 0 | unused (low risk) | Not in repo. Reply-by-email handler; nothing generates or routes reply addresses to it | **delete (A)** |
-| `langbang-pregen-audio` | yes | comments in LangBang app only | — | 0 | unused (low risk) | LangBang app now posts to its Cloudflare Worker | **delete (A)**, remove folder |
-| `langbang-pregen-sentences` | **no** | none | — | 0 | unused (low risk) | Not in this repo. LangBang's trigger script is disabled as legacy; app moved to a Cloudflare Worker | **delete (A)**, save bundle first |
-| `pai-api` | **no** | none | — | 0 | unused (low risk) | Not in repo. PRODUCTDESIGN.md records it as removed (dead proxy) | **delete (A)** |
-| `twilio-webhook` | **no** | none | — | 0 | unused (low risk) | Not in repo. SMS moved to Telnyx 2026-02 | **delete (A)** |
+| `alpaca-ai` | **no** | none | — | 0 | unused (low risk) | Not in repo. Predecessor of alpaca-pai | **deleted 2026-12-03** |
+| `enm-quiz-ai` | **no** | none | — | 0 | unused (low risk) | Quiz page and sources removed in 41f7f60a3e, which says deployed functions are cleaned up separately | **deleted 2026-12-03** |
+| `enm-quiz-invite` | **no** | none | — | 0 | unused (low risk) | Same as enm-quiz-ai; no quiz sessions or leads recorded | **deleted 2026-12-03** |
+| `inquiry-reply-webhook` | **no** | none | — | 0 | unused (low risk) | Not in repo. Reply-by-email handler; nothing generates or routes reply addresses to it | **deleted 2026-12-03** |
+| `langbang-pregen-audio` | yes | comments in LangBang app only | — | 0 | unused (low risk) | LangBang app now posts to its Cloudflare Worker | **deleted 2026-12-03** |
+| `langbang-pregen-sentences` | **no** | none | — | 0 | unused (low risk) | Not in this repo. LangBang's trigger script is disabled as legacy; app moved to a Cloudflare Worker | **deleted 2026-12-03** |
+| `pai-api` | **no** | none | — | 0 | unused (low risk) | Not in repo. PRODUCTDESIGN.md records it as removed (dead proxy) | **deleted 2026-12-03** |
+| `twilio-webhook` | **no** | none | — | 0 | unused (low risk) | Not in repo. SMS moved to Telnyx 2026-02 | **deleted 2026-12-03** |
 | `alexa-room-control` | yes | inventory list only (external Alexa skill?) | — | 0 | no real caller | Zero hits | delete (B) if the Alexa skill is gone |
 | `event-staff-notify` | yes | one past event's agreement page | — | 0 | no real caller | Event was 2026-03; zero hits | delete (B) |
 | `ical` | yes | none in code (external calendars) | — | 0 | no real caller | No calendar polled it in 31 days; static .ics files exist under rentals/ical/ | delete (B) |
 | `paypal-checkout` | yes | feature manifest only | — | 1 (0 ok), last 11-25 | no real caller | No page calls it; paypal_payments table is empty. 1 scanner hit | delete (B) |
 | `record-payment` | yes | docs only (was OpenClaw) | — | 2 (0 ok), last 12-02 | no real caller | Only unauthenticated probes in 31 days | delete (B), or merge with resolve-payment |
-| `release-info` | yes | docs/inventory lists only | — | 0 | no real caller | No code calls it | delete (B) |
+| `release-info` | yes | docs/inventory lists only | — | 0 | no real caller | No code calls it | **deleted 2026-12-03** |
 | `reprocess-pai-email` | yes | scripts/reprocess-pai-email.js (manual) | — | 0 | no real caller | One-off ops tool, zero hits | delete (B); redeploy if needed |
 | `resolve-payment` | yes | docs only | — | 2 (0 ok), last 12-02 | no real caller | Admin action with no UI caller; only probes | delete (B) |
 | `share-space` | yes | legacy share links | — | 2 (2 ok), last 12-01 | no real caller | Only serves old share links; the rentals-og Worker replaced it. 2 hits (curl, link preview). The deployed copy is older than the repo's redirect | delete (B); old links stop working |
-| `stripe-connect-link` | yes | docs/inventory lists only | — | 0 | no real caller | Nothing in code or checked config tables builds its URL; onboarding links come from stripe-connect-onboard | delete (B), or merge into stripe-connect-onboard if old emailed links matter |
+| `stripe-connect-link` | yes | docs/inventory lists only | — | 0 | no real caller | Nothing in code or checked config tables builds its URL; onboarding links come from stripe-connect-onboard | **deleted 2026-12-03** |
 | `generate-whispers` | yes | residents/lifeofpaiadmin.js | — | 0 | retired / one-off | Whisper config inactive; last whisper 2026-02 | delete (C) |
 | `get-ninja-rsvp-status` | yes | rahulio/pages/ninja.html | — | 19 (0 ok), last 12-03 | retired / one-off | All 19 calls returned 401, so the page feature does not work | delete (C), or fix |
 | `jacket-comment` | yes | one one-off public page | — | 0 | retired / one-off | Zero hits | delete (C) if that page is closed |
