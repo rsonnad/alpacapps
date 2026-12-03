@@ -67,7 +67,7 @@
 - Worker: `/opt/tesla-poller/worker.js` on Hostinger VPS (`tesla-poller.service`)
 - API: Tesla Fleet API (`fleet-api.prd.na.vn.cloud.tesla.com`)
 - App: "Tespaca" registered at developer.tesla.com
-- Polling every 5 min, sleep-aware
+- Polling per vehicle, sleep-aware: Casper + Sloop every 5 min, others every 20 min (`TESLA_FAST_VEHICLES`, `FAST_INTERVAL_MS`, `SLOW_INTERVAL_MS` in `/opt/tesla-poller/.env`)
 - 6 cars: Casper (3 2019), Delphi (Y 2023), Sloop (Y 2026), Cygnus (Y 2026), Kimba (Y 2022), Brisa Branca (3 2022)
 - Commands: `tesla-command` edge function (lock, unlock, wake, flash, honk)
 - Client: `residents/cars.js` polls Supabase every 30s

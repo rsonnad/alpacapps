@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================
 # Tesla Poller - Installation Script
-# Run on DigitalOcean droplet as root
+# Run on the Hostinger VPS (srv1433869) as root
 # ============================================
 
 set -e
@@ -48,7 +48,10 @@ if [ ! -f "$ENV_FILE" ]; then
     cat > "$ENV_FILE" << 'ENVEOF'
 SUPABASE_URL=https://aphrrfprbixmhissnjfn.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-POLL_INTERVAL_MS=900000
+TICK_MS=60000
+TESLA_FAST_VEHICLES=Casper,Sloop
+FAST_INTERVAL_MS=300000
+SLOW_INTERVAL_MS=1200000
 IDLE_DATA_INTERVAL_MS=28800000
 API_DELAY_MS=2000
 TESLA_MONTHLY_CALL_CAP=10000

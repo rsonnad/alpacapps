@@ -1,7 +1,10 @@
 /**
  * Tesla Vehicle Data Poller
- * Polls Tesla Fleet API for vehicle state every 5 minutes.
- * Stores results in vehicles.last_state (JSONB) via Supabase.
+ * Polls Tesla Fleet API for vehicle state on a per-vehicle cadence:
+ * vehicles named in TESLA_FAST_VEHICLES (default Casper, Sloop) every
+ * FAST_INTERVAL_MS (5 min), every other vehicle every SLOW_INTERVAL_MS (20 min).
+ * A short base tick (TICK_MS, 1 min) checks what is due; idle ticks make no
+ * API or DB calls. Stores results in vehicles.last_state (JSONB) via Supabase.
  *
  * Each tesla_accounts row represents a separate Tesla account.
  * Fleet API credentials (client_id, client_secret) stored per account.
@@ -21,7 +24,16 @@ import { createClient } from '@supabase/supabase-js';
 // ============================================
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://aphrrfprbixmhissnjfn.supabase.co';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const POLL_INTERVAL_MS = parseInt(process.env.POLL_INTERVAL_MS || '900000'); // 15 min
+// Per-vehicle poll cadence (2026-12-03). Names match vehicles.name (or Tesla's
+// display_name for vehicles without an active DB row), case-insensitive.
+const TICK_MS = parseInt(process.env.TICK_MS || '60000'); // 1 min base tick
+const FAST_INTERVAL_MS = parseInt(process.env.FAST_INTERVAL_MS || '300000'); // 5 min
+const SLOW_INTERVAL_MS = parseInt(process.env.SLOW_INTERVAL_MS || '1200000'); // 20 min
+const TESLA_FAST_VEHICLES = (process.env.TESLA_FAST_VEHICLES ?? 'Casper,Sloop')
+  .split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
+// A cycle that starts slightly early still counts a vehicle as due, so slow
+// vehicles ride along on a fast cycle instead of drifting to 21+ minutes.
+const DUE_TOLERANCE_MS = Math.floor(TICK_MS / 2);
 const SNAPSHOT_INTERVAL_MS = parseInt(process.env.SNAPSHOT_INTERVAL_MS || '900000'); // 15 min — every poll
 const API_DELAY_MS = parseInt(process.env.API_DELAY_MS || '2000'); // 2s between API calls
 // When a vehicle is online-but-idle (parked, not charging, climate off), throttle
@@ -41,7 +53,7 @@ const TESLA_HOLD_MIN_INTERVAL_MS = parseInt(process.env.TESLA_HOLD_MIN_INTERVAL_
 // month via api_usage_log. Two graduated thresholds:
 //   - WARN  (default 90%): only allow one poll cycle every TESLA_WARN_MIN_INTERVAL_MS  (6 hr)
 //   - CRIT  (default 97%): only allow one poll cycle every TESLA_CRIT_MIN_INTERVAL_MS (24 hr)
-// Below WARN, polling runs at POLL_INTERVAL_MS unrestricted.
+// Below WARN, polling runs at the per-vehicle FAST/SLOW intervals unrestricted.
 const TESLA_MONTHLY_CALL_CAP = parseInt(process.env.TESLA_MONTHLY_CALL_CAP || '10000');
 const TESLA_WARN_PCT = parseFloat(process.env.TESLA_WARN_PCT || '0.90');
 const TESLA_CRIT_PCT = parseFloat(process.env.TESLA_CRIT_PCT || '0.97');
@@ -560,12 +572,40 @@ async function insertSnapshot(vehicleId, vehicleState, state) {
 }
 
 // ============================================
+// Per-vehicle poll schedule
+// ============================================
+// Keyed by Tesla vehicle id (from the vehicles-list call):
+//   { accountId, name, lastPolledAt }
+// Only vehicles Tesla actually returned are tracked, so a vehicle that is in
+// the DB but missing from the account (e.g. Delphi) can never stay "due"
+// forever and force a cycle every tick.
+const vehicleSchedule = new Map();
+
+function intervalForName(name) {
+  return name && TESLA_FAST_VEHICLES.includes(String(name).trim().toLowerCase())
+    ? FAST_INTERVAL_MS
+    : SLOW_INTERVAL_MS;
+}
+
+function isVehicleDue(entry, now) {
+  if (!entry || !entry.lastPolledAt) return true;
+  return now - entry.lastPolledAt >= intervalForName(entry.name) - DUE_TOLERANCE_MS;
+}
+
+function forgetAccount(accountId) {
+  for (const [apiId, entry] of vehicleSchedule) {
+    if (entry.accountId === accountId) vehicleSchedule.delete(apiId);
+  }
+}
+
+// ============================================
 // Poll a single account
 // ============================================
-async function pollAccount(account) {
+async function pollAccount(account, cycleStart = Date.now()) {
   // Skip accounts that need re-authorization
   if (account.needs_reauth) {
     log('warn', 'Account needs re-auth, skipping', { accountId: account.id, owner: account.owner_name });
+    forgetAccount(account.id);
     return;
   }
 
@@ -627,11 +667,39 @@ async function pollAccount(account) {
   const vehicles = vehicleList?.response || [];
   if (!vehicles.length) {
     log('warn', 'No vehicles found', { accountId: account.id });
+    forgetAccount(account.id);
     return;
   }
 
-  // 2. Process each vehicle
+  // Refresh this account's schedule from the list: drop vehicles Tesla no
+  // longer returns, keep last-poll times for the rest, and pick the due ones.
+  const listedIds = new Set(vehicles.map(v => String(v.id)));
+  for (const [apiId, entry] of vehicleSchedule) {
+    if (entry.accountId === account.id && !listedIds.has(apiId)) vehicleSchedule.delete(apiId);
+  }
+  const dueVehicles = [];
+  const notDue = [];
   for (const v of vehicles) {
+    const key = String(v.id);
+    const entry = vehicleSchedule.get(key) || { accountId: account.id, name: v.display_name, lastPolledAt: 0 };
+    vehicleSchedule.set(key, entry);
+    if (isVehicleDue(entry, cycleStart)) {
+      // Stamp at selection with the cycle start time, so a failed fetch waits
+      // for its next slot instead of retrying every tick.
+      entry.lastPolledAt = cycleStart;
+      dueVehicles.push(v);
+    } else {
+      notDue.push(entry.name || key);
+    }
+  }
+  log('info', 'Polling due vehicles', {
+    accountId: account.id,
+    due: dueVehicles.map(v => vehicleSchedule.get(String(v.id)).name || v.id),
+    notDue,
+  });
+
+  // 2. Process each due vehicle
+  for (const v of dueVehicles) {
     // Match by Tesla's unique vehicle_api_id (for known vehicles)
     let { data: dbVehicle } = await supabase
       .from('vehicles')
@@ -657,6 +725,9 @@ async function pollAccount(account) {
       log('warn', 'No matching DB vehicle', { accountId: account.id, apiId: v.id, apiName: v.display_name });
       continue;
     }
+
+    // Use the DB name for scheduling from now on (it is what TESLA_FAST_VEHICLES names).
+    vehicleSchedule.get(String(v.id)).name = dbVehicle.name;
 
     // Update vehicle_api_id and VIN if not set
     if (!dbVehicle.vehicle_api_id || !dbVehicle.vin) {
@@ -813,27 +884,50 @@ async function pollAccount(account) {
 let isProcessing = false;
 
 let lastPollStartedAt = 0;
+let lastThrottleLogAt = 0;
+const THROTTLE_LOG_EVERY_MS = 60 * 60 * 1000; // throttled ticks log at most hourly
+
+// Is a cycle due on this tick? Pure in-memory check: no API or DB calls.
+// - Never more than one cycle per shortest interval (bounds vehicles-list
+//   calls even when Tesla errors and nothing gets polled).
+// - Before any vehicle is known (startup, or after an account was dropped),
+//   run a cycle so the list call can discover vehicles.
+function isCycleDue(now) {
+  const minGap = Math.min(FAST_INTERVAL_MS, SLOW_INTERVAL_MS) - DUE_TOLERANCE_MS;
+  if (lastPollStartedAt && now - lastPollStartedAt < minGap) return false;
+  if (vehicleSchedule.size === 0) return true;
+  for (const entry of vehicleSchedule.values()) {
+    if (isVehicleDue(entry, now)) return true;
+  }
+  return false;
+}
 
 async function pollAllAccounts() {
   if (isProcessing) return;
+  const cycleStart = Date.now();
+  if (!isCycleDue(cycleStart)) return; // idle tick — free
   isProcessing = true;
 
   try {
     // Graduated billing throttle: depending on this month's usage, the cycle
     // may be skipped because we ran one too recently. Resets automatically
-    // at the start of next calendar month.
+    // at the start of next calendar month. A skipped cycle stamps nothing,
+    // so every vehicle is due when the throttle next lets a cycle through.
     const { tier, count, pct, minIntervalMs } = await getThrottleState();
     const pctStr = (pct * 100).toFixed(1) + '%';
 
     if (tier !== 'normal' && lastPollStartedAt && (Date.now() - lastPollStartedAt) < minIntervalMs) {
-      const waitMin = Math.round((minIntervalMs - (Date.now() - lastPollStartedAt)) / 60000);
-      log('warn', `THROTTLE [${tier}] — skipping poll cycle`, {
-        thisMonthCalls: count,
-        cap: TESLA_MONTHLY_CALL_CAP,
-        pct: pctStr,
-        minIntervalMin: Math.round(minIntervalMs / 60000),
-        nextPollInMin: waitMin,
-      });
+      if (Date.now() - lastThrottleLogAt >= THROTTLE_LOG_EVERY_MS) {
+        lastThrottleLogAt = Date.now();
+        const waitMin = Math.round((minIntervalMs - (Date.now() - lastPollStartedAt)) / 60000);
+        log('warn', `THROTTLE [${tier}] — skipping poll cycle`, {
+          thisMonthCalls: count,
+          cap: TESLA_MONTHLY_CALL_CAP,
+          pct: pctStr,
+          minIntervalMin: Math.round(minIntervalMs / 60000),
+          nextPollInMin: waitMin,
+        });
+      }
       return;
     }
 
@@ -843,7 +937,7 @@ async function pollAllAccounts() {
       pct: pctStr,
       throttleMinIntervalMin: minIntervalMs ? Math.round(minIntervalMs / 60000) : 'none',
     });
-    lastPollStartedAt = Date.now();
+    lastPollStartedAt = cycleStart;
 
     // Fetch active accounts that have refresh tokens and Fleet API credentials
     const { data: accounts, error } = await supabase
@@ -867,7 +961,7 @@ async function pollAllAccounts() {
 
     for (const account of accounts) {
       try {
-        await pollAccount(account);
+        await pollAccount(account, cycleStart);
       } catch (err) {
         log('error', 'Account poll failed', {
           accountId: account.id,
@@ -892,7 +986,10 @@ async function pollAllAccounts() {
 // ============================================
 async function main() {
   log('info', 'Tesla poller starting', {
-    pollInterval: `${POLL_INTERVAL_MS / 1000}s`,
+    tick: `${TICK_MS / 1000}s`,
+    fastVehicles: TESLA_FAST_VEHICLES,
+    fastInterval: `${FAST_INTERVAL_MS / 1000}s`,
+    slowInterval: `${SLOW_INTERVAL_MS / 1000}s`,
     snapshotInterval: `${SNAPSHOT_INTERVAL_MS / 1000}s`,
     idleDataInterval: `${IDLE_DATA_INTERVAL_MS / 1000}s`,
     apiDelay: `${API_DELAY_MS}ms`,
@@ -920,7 +1017,7 @@ async function main() {
   log('info', `Connected to Supabase. ${count || 0} active account(s) with tokens.`);
 
   // Start polling
-  setInterval(pollAllAccounts, POLL_INTERVAL_MS);
+  setInterval(pollAllAccounts, TICK_MS);
   await pollAllAccounts(); // Run immediately
 }
 
