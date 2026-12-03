@@ -51,7 +51,7 @@ Remove or edit the calling page at the same time.
 | send-vehicle-rental-signing | process-signature | 1 |
 | edit-email-template | approve-email | 1 |
 
-Public URLs change when a function is merged, so move callers, cron jobs and external webhooks in the same change. Merging payroll or payment jobs carries more risk than the slot is worth unless slots run out.
+A merge is also a redeploy, so it ships any repo changes still pending for the functions involved. Public URLs change when a function is merged, so move callers, cron jobs and external webhooks in the same change. Merging payroll or payment jobs carries more risk than the slot is worth unless slots run out.
 
 ## Broken, found along the way
 
@@ -68,6 +68,7 @@ These are not unused; they are failing. See their rows: `nest-control`, `nest-to
 - Deployed list: Supabase Management API.
 - Callers: repo-wide search (HTML, JS, TypeScript, native apps, workers, migrations), live `cron.job`, database functions and triggers, URLs stored in config-like tables, and a spot check of sibling repos on the audit machine (Sponic, LangBang, finleg, ENM quiz export). Inventory and documentation listings were not counted as callers.
 - Usage: Management API `analytics/endpoints/logs`, `function_edge_logs`, 31 one-day windows ending 2026-12-03. `OPTIONS` preflights are excluded. "ok" means 2xx or 3xx. Counts include scanners and our own test calls. High-frequency cron counts agree closely with `cron.job_run_details`, so the window looks complete.
+- Behaviour notes come from repo source; many deployed copies are older than the repo, so compare before relying on them.
 - Limits: 31 days cannot show monthly-or-rarer use (tax forms, refunds, seasonal events). External dashboards (Stripe, Square, PayPal, Telnyx, Vapi, Meta, Resend, Alexa) were not inspected; webhook verdicts rest on traffic and repo docs. Other machines' scripts were not searched.
 
 ## All 100 functions
@@ -79,7 +80,7 @@ These are not unused; they are failing. See their rows: `nest-control`, `nest-to
 | `enm-quiz-invite` | **no** | none | — | 0 | unused (low risk) | Same as enm-quiz-ai; no quiz sessions or leads recorded | **delete (A)** |
 | `inquiry-reply-webhook` | **no** | none | — | 0 | unused (low risk) | Not in repo. Reply-by-email handler; nothing generates or routes reply addresses to it | **delete (A)** |
 | `langbang-pregen-audio` | yes | comments in LangBang app only | — | 0 | unused (low risk) | LangBang app now posts to its Cloudflare Worker | **delete (A)**, remove folder |
-| `langbang-pregen-sentences` | **no** | none | — | 0 | unused (low risk) | Not in this repo. LangBang's trigger script is disabled as legacy; app moved to a Cloudflare Worker | **delete (A)**, bundle backed up |
+| `langbang-pregen-sentences` | **no** | none | — | 0 | unused (low risk) | Not in this repo. LangBang's trigger script is disabled as legacy; app moved to a Cloudflare Worker | **delete (A)**, save bundle first |
 | `pai-api` | **no** | none | — | 0 | unused (low risk) | Not in repo. PRODUCTDESIGN.md records it as removed (dead proxy) | **delete (A)** |
 | `twilio-webhook` | **no** | none | — | 0 | unused (low risk) | Not in repo. SMS moved to Telnyx 2026-02 | **delete (A)** |
 | `alexa-room-control` | yes | inventory list only (external Alexa skill?) | — | 0 | no real caller | Zero hits | delete (B) if the Alexa skill is gone |
@@ -90,7 +91,7 @@ These are not unused; they are failing. See their rows: `nest-control`, `nest-to
 | `release-info` | yes | docs/inventory lists only | — | 0 | no real caller | No code calls it | delete (B) |
 | `reprocess-pai-email` | yes | scripts/reprocess-pai-email.js (manual) | — | 0 | no real caller | One-off ops tool, zero hits | delete (B); redeploy if needed |
 | `resolve-payment` | yes | docs only | — | 2 (0 ok), last 12-02 | no real caller | Admin action with no UI caller; only probes | delete (B) |
-| `share-space` | yes | legacy share links | — | 2 (2 ok), last 12-01 | no real caller | Only redirects old share links; rentals-og Worker replaced it. 2 hits (curl, link preview) | delete (B); old links stop working |
+| `share-space` | yes | legacy share links | — | 2 (2 ok), last 12-01 | no real caller | Only serves old share links; the rentals-og Worker replaced it. 2 hits (curl, link preview). The deployed copy is older than the repo's redirect | delete (B); old links stop working |
 | `stripe-connect-link` | yes | docs/inventory lists only | — | 0 | no real caller | Nothing in code or checked config tables builds its URL; onboarding links come from stripe-connect-onboard | delete (B), or merge into stripe-connect-onboard if old emailed links matter |
 | `generate-whispers` | yes | residents/lifeofpaiadmin.js | — | 0 | retired / one-off | Whisper config inactive; last whisper 2026-02 | delete (C) |
 | `get-ninja-rsvp-status` | yes | rahulio/pages/ninja.html | — | 19 (0 ok), last 12-03 | retired / one-off | All 19 calls returned 401, so the page feature does not work | delete (C), or fix |
@@ -118,13 +119,13 @@ These are not unused; they are failing. See their rows: `nest-control`, `nest-to
 | `lg-control` | yes | devices/appliances.js, laundry-data.js, alpaca-pai | — | 0 | wired, idle | Zero hits | merge: device-control |
 | `pai-photo-analyze` | yes | associates/worktracking.js | — | 0 | wired, idle | Zero hits | keep |
 | `paypal-payout` | yes | shared/payout-service.js | — | 19 (0 ok), last 12-01 | wired, idle | Only 401/403 probes; recent payouts are all Stripe | owner: retire PayPal? (with paypal-webhook) |
-| `paypal-webhook` | yes | PayPal | — | 1 (1 ok), last 12-01 | wired, idle | 1 non-PayPal hit | owner: retire with paypal-payout |
+| `paypal-webhook` | yes | PayPal | — | — | wired, idle | No vendor deliveries in window | owner: retire with paypal-payout |
 | `printer-control` | yes | shared/services/printer-data.js | — | 0 | wired, idle | Zero hits | merge: device-control |
 | `process-square-payment` | yes | rentals/apply, rentals/hostevent, square-service.js | — | 0 | wired, idle | Last Square payment 2026-04 | owner: retire Square? (3 functions) |
 | `process-stripe-payment` | yes | pay/, shared/stripe-service.js | — | 0 | wired, idle | Last Stripe payment row 2026-08 | keep (core payments) |
 | `refund-square-payment` | yes | shared/accounting-service.js | — | 1 (0 ok), last 11-25 | wired, idle | 1 probe | retire with Square, if retired |
 | `regenerate-ical` | yes | shared/rental-service.js | — | 0 | wired, idle | Zero hits | keep; check which .ics folder it should write |
-| `square-webhook` | yes | Square | — | 4 (4 ok), last 12-01 | wired, idle | 4 hits, none with a Square user agent | retire with Square, if retired |
+| `square-webhook` | yes | Square | — | — | wired, idle | No vendor deliveries in window | retire with Square, if retired |
 | `stripe-connect-onboard` | yes | payout-service, eventcleaning, approve-email | — | 0 | wired, idle | Last logged use 2026-10 | keep |
 | `stripe-payout` | yes | shared/payout-service.js, approve-email | — | 0 | wired, idle | Auto payroll calls Stripe directly from pay-pending-associates, not this | keep (manual payouts) |
 | `stripe-webhook` | yes | Stripe | — | 2 (0 ok), last 12-01 | wired, idle | Only 2 probe hits (400); no Stripe delivery seen | keep; check the webhook is still registered in Stripe |
