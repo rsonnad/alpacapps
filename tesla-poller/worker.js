@@ -1,10 +1,26 @@
 /**
  * Tesla Vehicle Data Poller
- * Polls Tesla Fleet API for vehicle state on a per-vehicle cadence:
- * vehicles named in TESLA_FAST_VEHICLES (default Casper, Sloop) every
- * FAST_INTERVAL_MS (5 min), every other vehicle every SLOW_INTERVAL_MS (20 min).
- * A short base tick (TICK_MS, 1 min) checks what is due; idle ticks make no
- * API or DB calls. Stores results in vehicles.last_state (JSONB) via Supabase.
+ *
+ * Budget-paced location history (2026-12-03):
+ * - One cycle every POLL_INTERVAL_MS (15 min). Each cycle makes ONE vehicles-list
+ *   call per account, which reports every car's online/asleep/offline state
+ *   without waking anything.
+ * - TESLA_TRACKED_VEHICLES (default Casper, Sloop, Brisa Branca) get a history
+ *   row in testel (Cloudflare D1) EVERY cycle:
+ *     location_source = 'observed'   fresh vehicle_data fetched this cycle
+ *                     = 'carried'    car is asleep/offline; last fix carried forward
+ *                                    (a sleeping car cannot move)
+ *                     = 'unverified' car is awake but was not fetched this cycle,
+ *                                    so it may have moved since location_fix_at
+ *   Carried/unverified rows cost no API call.
+ * - TESLA_DAILY_VEHICLES (default Cygnus) get one vehicle_data per day, only
+ *   when Tesla already reports them online (never woken).
+ * - Every other vehicle gets no vehicle_data call at all.
+ * - vehicle_data calls are paced so the month lands at TESLA_MONTHLY_TARGET
+ *   total calls (list + data + token refresh): each cycle adds
+ *   (target - used - fixed calls still to come) / cycles left to a credit
+ *   balance, and each fetch spends 1.
+ * - Asleep/offline cars are never sent vehicle_data (Tesla bills 4xx, incl. 408).
  *
  * Each tesla_accounts row represents a separate Tesla account.
  * Fleet API credentials (client_id, client_secret) stored per account.
@@ -24,41 +40,30 @@ import { createClient } from '@supabase/supabase-js';
 // ============================================
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://aphrrfprbixmhissnjfn.supabase.co';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-// Per-vehicle poll cadence (2026-12-03). Names match vehicles.name (or Tesla's
-// display_name for vehicles without an active DB row), case-insensitive.
-const TICK_MS = parseInt(process.env.TICK_MS || '60000'); // 1 min base tick
-const FAST_INTERVAL_MS = parseInt(process.env.FAST_INTERVAL_MS || '300000'); // 5 min
-const SLOW_INTERVAL_MS = parseInt(process.env.SLOW_INTERVAL_MS || '1200000'); // 20 min
-const TESLA_FAST_VEHICLES = (process.env.TESLA_FAST_VEHICLES ?? 'Casper,Sloop')
-  .split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
-// A cycle that starts slightly early still counts a vehicle as due, so slow
-// vehicles ride along on a fast cycle instead of drifting to 21+ minutes.
-const DUE_TOLERANCE_MS = Math.floor(TICK_MS / 2);
-const SNAPSHOT_INTERVAL_MS = parseInt(process.env.SNAPSHOT_INTERVAL_MS || '900000'); // 15 min — every poll
+const POLL_INTERVAL_MS = parseInt(process.env.POLL_INTERVAL_MS || '900000'); // 15 min
 const API_DELAY_MS = parseInt(process.env.API_DELAY_MS || '2000'); // 2s between API calls
-// When a vehicle is online-but-idle (parked, not charging, climate off), throttle
-// the per-VIN vehicle_data call to at most this often. The cheap vehicles-list
-// call still runs every poll so we notice state changes (sleeping/online) fast.
-const IDLE_DATA_INTERVAL_MS = parseInt(process.env.IDLE_DATA_INTERVAL_MS || '28800000'); // 8 hr
 
-// One-time conservation hold for the rest of the current billing cycle.
-// We're already at 80% of the May cap so we don't want to step up cadence
-// until the new cycle starts. Until TESLA_HOLD_UNTIL, the gate enforces at
-// least TESLA_HOLD_MIN_INTERVAL_MS between cycles. After that date the hold
-// disappears and only the warn/crit tiered throttle gates the cadence.
-const TESLA_HOLD_UNTIL = process.env.TESLA_HOLD_UNTIL || '2026-06-01T00:00:00Z';
-const TESLA_HOLD_MIN_INTERVAL_MS = parseInt(process.env.TESLA_HOLD_MIN_INTERVAL_MS || '3600000'); // 1 hr
+const nameList = (v) => String(v).split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
+// Names match vehicles.name, case-insensitive.
+const TESLA_TRACKED_VEHICLES = nameList(process.env.TESLA_TRACKED_VEHICLES ?? 'Casper,Sloop,Brisa Branca');
+const TESLA_DAILY_VEHICLES = nameList(process.env.TESLA_DAILY_VEHICLES ?? 'Cygnus');
+const DAILY_TIMEZONE = process.env.DAILY_TIMEZONE || 'America/Chicago';
 
-// Monthly billing throttle. Counts every Tesla Fleet API call this calendar
-// month via api_usage_log. Two graduated thresholds:
-//   - WARN  (default 90%): only allow one poll cycle every TESLA_WARN_MIN_INTERVAL_MS  (6 hr)
-//   - CRIT  (default 97%): only allow one poll cycle every TESLA_CRIT_MIN_INTERVAL_MS (24 hr)
-// Below WARN, polling runs at the per-vehicle FAST/SLOW intervals unrestricted.
-const TESLA_MONTHLY_CALL_CAP = parseInt(process.env.TESLA_MONTHLY_CALL_CAP || '10000');
+// Monthly pacing target: ALL Tesla calls we log (list + vehicle_data + token refresh).
+const TESLA_MONTHLY_TARGET = parseInt(process.env.TESLA_MONTHLY_TARGET || '4000');
+const TOKEN_REFRESHES_PER_DAY = parseFloat(process.env.TOKEN_REFRESHES_PER_DAY || '3'); // 8h tokens
+const MAX_DATA_CREDIT = parseFloat(process.env.MAX_DATA_CREDIT || '4'); // max burst per cycle
+// A car last seen driving, and the daily car, may borrow this far below zero so
+// the parked location after a drive is not lost. Pacing pays it back.
+const MAX_DATA_BORROW = parseFloat(process.env.MAX_DATA_BORROW || '3');
+// An awake, parked tracked car (no sleep since its last fix) is re-checked at most this often.
+const IDLE_DATA_INTERVAL_MS = parseInt(process.env.IDLE_DATA_INTERVAL_MS || '7200000'); // 2 hr
+
+// Safety net on top of pacing. At WARN/CRIT share of the cap, vehicle_data stops
+// (list calls and history rows continue). Resets at the start of each UTC month.
+const TESLA_MONTHLY_CALL_CAP = parseInt(process.env.TESLA_MONTHLY_CALL_CAP || '5000');
 const TESLA_WARN_PCT = parseFloat(process.env.TESLA_WARN_PCT || '0.90');
 const TESLA_CRIT_PCT = parseFloat(process.env.TESLA_CRIT_PCT || '0.97');
-const TESLA_WARN_MIN_INTERVAL_MS = parseInt(process.env.TESLA_WARN_MIN_INTERVAL_MS || '21600000'); // 6 hr
-const TESLA_CRIT_MIN_INTERVAL_MS = parseInt(process.env.TESLA_CRIT_MIN_INTERVAL_MS || '86400000'); // 24 hr
 const USAGE_CACHE_MS = 5 * 60 * 1000; // re-check DB usage at most every 5 min
 
 // testel Worker (Cloudflare) — owns D1 access. Poller posts here; admin reads here.
@@ -105,60 +110,85 @@ async function logTeslaCall(endpoint, metadata = {}) {
 }
 
 // ============================================
-// Kill-switch — check current month's Tesla call count
+// Month usage (drives pacing and the safety net)
 // ============================================
 let usageCache = { count: 0, checkedAt: 0 };
+
+function monthBounds(now = new Date()) {
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  return { start, end };
+}
 
 async function getThisMonthCallCount() {
   if (Date.now() - usageCache.checkedAt < USAGE_CACHE_MS) {
     return usageCache.count;
   }
-  // Start of current calendar month (UTC). Tesla bills monthly; UTC is a
-  // conservative choice — slightly earlier reset than Pacific would give.
-  const now = new Date();
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  // Sum `units` (not count rows) so a single backfill row can represent
-  // pre-tracking usage from earlier in the billing cycle.
-  const { data, error } = await supabase
+  const monthStart = new Date(monthBounds().start).toISOString();
+  // Count rows server-side (a plain select is capped at 1,000 rows, which made
+  // the old sum stall). Rows with units > 1 (backfill) add their extra units.
+  const { count, error } = await supabase
+    .from('api_usage_log')
+    .select('*', { count: 'exact', head: true })
+    .eq('vendor', 'tesla')
+    .gte('created_at', monthStart);
+  const { data: bulk, error: bulkErr } = await supabase
     .from('api_usage_log')
     .select('units')
     .eq('vendor', 'tesla')
-    .gte('created_at', monthStart);
-  if (error) {
-    log('warn', 'Failed to read api_usage_log for kill-switch', { error: error.message });
+    .gte('created_at', monthStart)
+    .gt('units', 1);
+  if (error || bulkErr) {
+    log('warn', 'Failed to read api_usage_log', { error: (error || bulkErr).message });
     return usageCache.count; // fall back to last good value
   }
-  const total = (data || []).reduce((sum, row) => sum + Number(row.units || 0), 0);
-  usageCache = { count: total, checkedAt: Date.now() };
+  const extra = (bulk || []).reduce((s, r) => s + Number(r.units || 0) - 1, 0);
+  usageCache = { count: (count || 0) + extra, checkedAt: Date.now() };
   return usageCache.count;
 }
 
-// Returns { tier, count, pct, minIntervalMs } based on this month's usage
-// and the one-time conservation hold.
-// tier: 'normal' | 'hold' | 'warn' | 'crit'
+// tier: 'normal' | 'warn' | 'crit'. Anything but normal stops vehicle_data.
 async function getThrottleState() {
   const count = await getThisMonthCallCount();
   const pct = count / TESLA_MONTHLY_CALL_CAP;
-  let tier = 'normal';
-  let minIntervalMs = 0;
+  const tier = pct >= TESLA_CRIT_PCT ? 'crit' : pct >= TESLA_WARN_PCT ? 'warn' : 'normal';
+  return { tier, count, pct };
+}
 
-  // Tiered usage throttle
-  if (pct >= TESLA_CRIT_PCT) {
-    tier = 'crit';
-    minIntervalMs = TESLA_CRIT_MIN_INTERVAL_MS;
-  } else if (pct >= TESLA_WARN_PCT) {
-    tier = 'warn';
-    minIntervalMs = TESLA_WARN_MIN_INTERVAL_MS;
-  }
+// ============================================
+// vehicle_data pacing (credit balance)
+// ============================================
+let dataCredit = 1;
 
-  // Conservation hold (one-time, until billing cycle reset). Wins if larger.
-  const holdUntil = Date.parse(TESLA_HOLD_UNTIL);
-  if (Number.isFinite(holdUntil) && Date.now() < holdUntil && TESLA_HOLD_MIN_INTERVAL_MS > minIntervalMs) {
-    tier = tier === 'normal' ? 'hold' : tier;
-    minIntervalMs = TESLA_HOLD_MIN_INTERVAL_MS;
-  }
+function addCycleCredit(usedThisMonth, accountCount) {
+  const now = Date.now();
+  const { end } = monthBounds(new Date(now));
+  const msLeft = Math.max(0, end - now);
+  const cyclesLeft = Math.max(1, Math.ceil(msLeft / POLL_INTERVAL_MS));
+  const fixedLeft = cyclesLeft * accountCount
+    + Math.ceil((msLeft / 86400000) * TOKEN_REFRESHES_PER_DAY * accountCount);
+  const budgetLeft = TESLA_MONTHLY_TARGET - usedThisMonth - fixedLeft;
+  const rate = Math.max(0, budgetLeft / cyclesLeft);
+  dataCredit = Math.min(MAX_DATA_CREDIT, dataCredit + rate);
+  return { rate, budgetLeft, cyclesLeft };
+}
 
-  return { tier, count, pct, minIntervalMs };
+function canSpend(must) {
+  return dataCredit >= 1 || (must && dataCredit - 1 >= -MAX_DATA_BORROW);
+}
+
+// ============================================
+// Vehicle roles
+// ============================================
+function roleFor(name) {
+  const n = String(name || '').trim().toLowerCase();
+  if (TESLA_TRACKED_VEHICLES.includes(n)) return 'tracked';
+  if (TESLA_DAILY_VEHICLES.includes(n)) return 'daily';
+  return null;
+}
+
+function localDay(ms) {
+  return new Date(ms).toLocaleDateString('en-CA', { timeZone: DAILY_TIMEZONE });
 }
 
 // ============================================
@@ -458,51 +488,12 @@ function parseVehicleState(data) {
 }
 
 // ============================================
-// Snapshot logging (every 30 min per vehicle)
+// History rows (testel / D1)
 // ============================================
-const lastSnapshotTime = new Map(); // vehicleId -> timestamp
+const b = (v) => v == null ? null : (v ? 1 : 0);
 
-function shouldTakeSnapshot(vehicleId) {
-  const last = lastSnapshotTime.get(vehicleId);
-  if (!last) return true;
-  return Date.now() - last >= SNAPSHOT_INTERVAL_MS;
-}
-
-// ============================================
-// Per-vehicle data-fetch throttle (online-but-idle vehicles)
-// ============================================
-const lastDataFetch = new Map(); // vehicleId -> timestamp of last vehicle_data fetch
-
-// Active = charging, driving, climate running, or software update in progress.
-// We still want fast updates while these are happening.
-function isActiveState(s) {
-  if (!s) return true;
-  const charging = s.charging_state &&
-    !['Disconnected', 'Stopped', 'Complete', 'NoPower', null].includes(s.charging_state);
-  const driving = s.speed_mph != null && s.speed_mph > 0;
-  const climate = s.climate_on === true;
-  const updating = !!s.software_update;
-  return charging || driving || climate || updating;
-}
-
-function shouldFetchVehicleData(dbVehicle) {
-  // No cached state yet — must fetch
-  if (!dbVehicle.last_state) return true;
-  // Anything actively happening — fetch every poll
-  if (isActiveState(dbVehicle.last_state)) return true;
-  // Online but idle — throttle to IDLE_DATA_INTERVAL_MS
-  const last = lastDataFetch.get(dbVehicle.id);
-  if (!last) return true;
-  return Date.now() - last >= IDLE_DATA_INTERVAL_MS;
-}
-
-async function insertSnapshot(vehicleId, vehicleState, state) {
-  if (!TESTEL_SECRET) {
-    log('error', 'testel not configured — set TESTEL_SECRET (and optionally TESTEL_URL)', { vehicleId });
-    return;
-  }
-
-  // Compute open doors/windows arrays
+// Full row from a fresh vehicle_data fetch.
+function observedRow(vehicleId, state, nowIso) {
   const doorsOpen = [];
   if (state.df) doorsOpen.push('driver_front');
   if (state.pf) doorsOpen.push('passenger_front');
@@ -517,12 +508,12 @@ async function insertSnapshot(vehicleId, vehicleState, state) {
   if (state.rd_window) windowsOpen.push('driver_rear');
   if (state.rp_window) windowsOpen.push('passenger_rear');
 
-  const b = (v) => v == null ? null : (v ? 1 : 0);
-
-  const payload = {
+  return {
     vehicle_id: vehicleId,
-    recorded_at: new Date().toISOString(),
-    vehicle_state: vehicleState,
+    recorded_at: nowIso,
+    vehicle_state: 'online',
+    location_source: 'observed',
+    location_fix_at: nowIso,
     battery_level: state.battery_level,
     battery_range_mi: state.battery_range_mi,
     charging_state: state.charging_state,
@@ -548,64 +539,80 @@ async function insertSnapshot(vehicleId, vehicleState, state) {
     windows_open: windowsOpen.length ? windowsOpen : null,
     full_state: state,
   };
+}
 
+// Location-only row from the last fix (no API call). Battery, temps etc. stay
+// null so nobody mistakes stale readings for current ones.
+function carriedRow(vehicleId, vehicleState, lastState, source, nowIso) {
+  const ls = lastState || {};
+  return {
+    vehicle_id: vehicleId,
+    recorded_at: nowIso,
+    vehicle_state: vehicleState,
+    location_source: source,
+    location_fix_at: ls.fetched_at || null,
+    latitude: ls.latitude ?? null,
+    longitude: ls.longitude ?? null,
+    heading: ls.heading ?? null,
+  };
+}
+
+async function postSnapshots(rows) {
+  if (!rows.length) return;
+  if (!TESTEL_SECRET) {
+    log('error', 'testel not configured — set TESTEL_SECRET (and optionally TESTEL_URL)');
+    return;
+  }
   try {
     const resp = await fetch(`${TESTEL_URL}/snapshots`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${TESTEL_SECRET}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
+      headers: { Authorization: `Bearer ${TESTEL_SECRET}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(rows),
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok || !data.ok) {
-      const msg = data.error || `HTTP ${resp.status}`;
-      log('error', 'testel snapshot post failed', { vehicleId, error: msg });
+      log('error', 'testel snapshot post failed', { rows: rows.length, error: data.error || `HTTP ${resp.status}` });
       return;
     }
-    lastSnapshotTime.set(vehicleId, Date.now());
-    log('info', 'Snapshot recorded (testel)', { vehicleId, battery: state.battery_level, id: data.id });
+    log('info', 'Snapshots recorded (testel)', {
+      rows: rows.map(r => `${r.vehicle_id}:${r.location_source}`),
+    });
   } catch (err) {
-    log('error', 'testel snapshot post threw', { vehicleId, error: err.message });
+    log('error', 'testel snapshot post threw', { rows: rows.length, error: err.message });
   }
 }
 
 // ============================================
-// Per-vehicle poll schedule
+// Fetch priority for an awake car
 // ============================================
-// Keyed by Tesla vehicle id (from the vehicles-list call):
-//   { accountId, name, lastPolledAt }
-// Only vehicles Tesla actually returned are tracked, so a vehicle that is in
-// the DB but missing from the account (e.g. Delphi) can never stay "due"
-// forever and force a cycle every tick.
-const vehicleSchedule = new Map();
-
-function intervalForName(name) {
-  return name && TESLA_FAST_VEHICLES.includes(String(name).trim().toLowerCase())
-    ? FAST_INTERVAL_MS
-    : SLOW_INTERVAL_MS;
-}
-
-function isVehicleDue(entry, now) {
-  if (!entry || !entry.lastPolledAt) return true;
-  return now - entry.lastPolledAt >= intervalForName(entry.name) - DUE_TOLERANCE_MS;
-}
-
-function forgetAccount(accountId) {
-  for (const [apiId, entry] of vehicleSchedule) {
-    if (entry.accountId === accountId) vehicleSchedule.delete(apiId);
+// Returns { tier, must } or null (no fetch wanted). Lower tier = sooner.
+function fetchWant(role, ls, now) {
+  const fixAt = ls?.fetched_at ? Date.parse(ls.fetched_at) : 0;
+  const fixAge = now - fixAt;
+  if (role === 'daily') {
+    return fixAt && localDay(fixAt) === localDay(now) ? null : { tier: 1, must: true };
   }
+  if (fixAt && fixAge < POLL_INTERVAL_MS / 2) return null; // just fetched
+  if (ls?.speed_mph > 0) return { tier: 0, must: true };   // last seen driving
+  if (!fixAt || ls?.slept_since_fix) return { tier: 1, must: false }; // woke since last fix
+  if (fixAge >= IDLE_DATA_INTERVAL_MS) return { tier: 2, must: false }; // awake, parked, stale
+  return null;
+}
+
+async function setVehicle(id, fields) {
+  await supabase
+    .from('vehicles')
+    .update({ ...fields, last_synced_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq('id', id);
 }
 
 // ============================================
 // Poll a single account
 // ============================================
-async function pollAccount(account, cycleStart = Date.now()) {
+async function pollAccount(account, { dataEnabled }) {
   // Skip accounts that need re-authorization
   if (account.needs_reauth) {
     log('warn', 'Account needs re-auth, skipping', { accountId: account.id, owner: account.owner_name });
-    forgetAccount(account.id);
     return;
   }
 
@@ -615,13 +622,7 @@ async function pollAccount(account, cycleStart = Date.now()) {
     accessToken = result.token;
     account = result.account; // Use potentially-refreshed account data
   } catch (err) {
-    log('error', 'Token refresh failed', {
-      accountId: account.id,
-      owner: account.owner_name,
-      error: err.message,
-    });
-
-    // Terminal auth failure — mark for re-auth, don't keep retrying
+    log('error', 'Token refresh failed', { accountId: account.id, owner: account.owner_name, error: err.message });
     if (err.terminal) {
       await markNeedsReauth(account.id, err.message);
     } else {
@@ -633,23 +634,15 @@ async function pollAccount(account, cycleStart = Date.now()) {
     return;
   }
 
-  // Store current token on account object for retryOn401 to track
   account._currentToken = accessToken;
-
   const apiBase = account.fleet_api_base || DEFAULT_FLEET_API_BASE;
 
-  // 1. Get vehicle list (does NOT wake sleeping cars) — with 401 retry
+  // 1. Vehicle list (does NOT wake sleeping cars) — the one fixed call per cycle
   let vehicleList;
   try {
-    vehicleList = await retryOn401(account, (token) =>
-      teslaApi(token, '/api/1/vehicles', apiBase)
-    );
+    vehicleList = await retryOn401(account, (token) => teslaApi(token, '/api/1/vehicles', apiBase));
   } catch (err) {
-    log('error', 'Vehicle list fetch failed', {
-      accountId: account.id,
-      error: err.message,
-    });
-
+    log('error', 'Vehicle list fetch failed', { accountId: account.id, error: err.message });
     if (err.terminal) {
       await markNeedsReauth(account.id, err.message);
     } else {
@@ -660,47 +653,21 @@ async function pollAccount(account, cycleStart = Date.now()) {
     }
     return;
   }
-
-  // Update current token from retry (may have changed)
-  accessToken = account._currentToken;
 
   const vehicles = vehicleList?.response || [];
   if (!vehicles.length) {
     log('warn', 'No vehicles found', { accountId: account.id });
-    forgetAccount(account.id);
     return;
   }
 
-  // Refresh this account's schedule from the list: drop vehicles Tesla no
-  // longer returns, keep last-poll times for the rest, and pick the due ones.
-  const listedIds = new Set(vehicles.map(v => String(v.id)));
-  for (const [apiId, entry] of vehicleSchedule) {
-    if (entry.accountId === account.id && !listedIds.has(apiId)) vehicleSchedule.delete(apiId);
-  }
-  const dueVehicles = [];
-  const notDue = [];
-  for (const v of vehicles) {
-    const key = String(v.id);
-    const entry = vehicleSchedule.get(key) || { accountId: account.id, name: v.display_name, lastPolledAt: 0 };
-    vehicleSchedule.set(key, entry);
-    if (isVehicleDue(entry, cycleStart)) {
-      // Stamp at selection with the cycle start time, so a failed fetch waits
-      // for its next slot instead of retrying every tick.
-      entry.lastPolledAt = cycleStart;
-      dueVehicles.push(v);
-    } else {
-      notDue.push(entry.name || key);
-    }
-  }
-  log('info', 'Polling due vehicles', {
-    accountId: account.id,
-    due: dueVehicles.map(v => vehicleSchedule.get(String(v.id)).name || v.id),
-    notDue,
-  });
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const rows = [];
+  const candidates = [];
+  const summary = {};
 
-  // 2. Process each due vehicle
-  for (const v of dueVehicles) {
-    // Match by Tesla's unique vehicle_api_id (for known vehicles)
+  // 2. Classify every car from the list (DB only, no Tesla calls)
+  for (const v of vehicles) {
     let { data: dbVehicle } = await supabase
       .from('vehicles')
       .select('*')
@@ -720,158 +687,85 @@ async function pollAccount(account, cycleStart = Date.now()) {
         .maybeSingle();
       dbVehicle = unlinked;
     }
+    if (!dbVehicle) continue; // e.g. Kimba: listed by Tesla, no active DB row
 
-    if (!dbVehicle) {
-      log('warn', 'No matching DB vehicle', { accountId: account.id, apiId: v.id, apiName: v.display_name });
-      continue;
-    }
-
-    // Use the DB name for scheduling from now on (it is what TESLA_FAST_VEHICLES names).
-    vehicleSchedule.get(String(v.id)).name = dbVehicle.name;
-
-    // Update vehicle_api_id and VIN if not set
     if (!dbVehicle.vehicle_api_id || !dbVehicle.vin) {
       await supabase
         .from('vehicles')
-        .update({
-          vehicle_api_id: v.id,
-          vin: v.vin,
-          updated_at: new Date().toISOString(),
-        })
+        .update({ vehicle_api_id: v.id, vin: v.vin, updated_at: nowIso })
         .eq('id', dbVehicle.id);
     }
 
-    // One-time: fetch vehicle_config if not yet stored (only when online)
-    if (!dbVehicle.vehicle_config && v.state === 'online') {
-      try {
-        await new Promise(r => setTimeout(r, API_DELAY_MS));
-        const configData = await retryOn401(account, (token) =>
-          teslaApi(
-            token,
-            `/api/1/vehicles/${v.id}/vehicle_data?endpoints=${encodeURIComponent('vehicle_config')}`,
-            apiBase
-          )
-        );
-        if (configData.response?.vehicle_config) {
-          await supabase
-            .from('vehicles')
-            .update({
-              vehicle_config: configData.response.vehicle_config,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', dbVehicle.id);
-          log('info', 'Vehicle config saved', {
-            name: dbVehicle.name,
-            carType: configData.response.vehicle_config.car_type,
-            exteriorColor: configData.response.vehicle_config.exterior_color,
-          });
-        }
-      } catch (err) {
-        log('warn', 'vehicle_config fetch failed (will retry next poll)', {
-          name: dbVehicle.name,
-          error: err.message,
-        });
-      }
-    }
+    const role = roleFor(dbVehicle.name);
+    const ls = dbVehicle.last_state || {};
 
-    // If vehicle is asleep or offline, just update state — don't wake it
     if (v.state === 'asleep' || v.state === 'offline') {
-      log('info', 'Vehicle sleeping/offline', {
-        name: dbVehicle.name,
-        state: v.state,
-      });
-      await supabase
-        .from('vehicles')
-        .update({
-          vehicle_state: v.state,
-          last_synced_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', dbVehicle.id);
+      const fields = { vehicle_state: v.state };
+      if (ls.fetched_at && !ls.slept_since_fix) fields.last_state = { ...ls, slept_since_fix: true };
+      await setVehicle(dbVehicle.id, fields);
+      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, v.state, ls, 'carried', nowIso));
+      summary[dbVehicle.name] = v.state;
       continue;
     }
 
-    // Vehicle is online — but skip the per-VIN vehicle_data fetch if idle
-    // (parked, not charging, climate off) and we fetched recently. The cheap
-    // vehicles-list call already updated last_synced_at above.
-    if (!shouldFetchVehicleData(dbVehicle)) {
-      await supabase
-        .from('vehicles')
-        .update({
-          vehicle_state: 'online',
-          last_synced_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', dbVehicle.id);
-      log('info', 'Vehicle online-idle, skipped vehicle_data fetch', {
-        name: dbVehicle.name,
-        battery: dbVehicle.last_state?.battery_level,
-      });
+    // Online
+    const want = role ? fetchWant(role, ls, now) : null;
+    if (want) {
+      candidates.push({ v, dbVehicle, role, ls, ...want, fixAt: ls.fetched_at ? Date.parse(ls.fetched_at) : 0 });
+    } else {
+      await setVehicle(dbVehicle.id, { vehicle_state: 'online' });
+      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
+      summary[dbVehicle.name] = role ? 'online (no fetch due)' : 'online (not tracked)';
+    }
+  }
+
+  // 3. Spend vehicle_data credit by priority: driving > woke > stale; oldest fix first
+  candidates.sort((a, b) => a.tier - b.tier || a.fixAt - b.fixAt);
+  for (const c of candidates) {
+    const { v, dbVehicle, role, ls } = c;
+    if (!dataEnabled || !canSpend(c.must)) {
+      await setVehicle(dbVehicle.id, { vehicle_state: 'online' });
+      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
+      summary[dbVehicle.name] = `online (waiting for budget, tier ${c.tier})`;
       continue;
     }
 
-    // Vehicle is online and we need fresh data — fetch it
+    dataCredit -= 1;
     await new Promise(r => setTimeout(r, API_DELAY_MS));
-
+    const endpoints = ['location_data', 'charge_state', 'climate_state', 'vehicle_state', 'drive_state'];
+    if (!dbVehicle.vehicle_config) endpoints.push('vehicle_config'); // one-time, same call
     try {
       const vehicleData = await retryOn401(account, (token) =>
-        teslaApi(
-          token,
-          `/api/1/vehicles/${v.id}/vehicle_data?endpoints=${encodeURIComponent('location_data;charge_state;climate_state;vehicle_state;drive_state')}`,
-          apiBase
-        )
+        teslaApi(token, `/api/1/vehicles/${v.id}/vehicle_data?endpoints=${encodeURIComponent(endpoints.join(';'))}`, apiBase)
       );
-      lastDataFetch.set(dbVehicle.id, Date.now());
 
       if (vehicleData.sleeping) {
-        // Vehicle went to sleep between list and data call
-        await supabase
-          .from('vehicles')
-          .update({
-            vehicle_state: 'asleep',
-            last_synced_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', dbVehicle.id);
+        // Fell asleep between the list and data calls
+        await setVehicle(dbVehicle.id, { vehicle_state: 'asleep', last_state: { ...ls, slept_since_fix: true } });
+        if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'asleep', ls, 'carried', nowIso));
+        summary[dbVehicle.name] = 'asleep (fetch missed)';
         continue;
       }
 
-      const state = parseVehicleState(vehicleData.response);
-
-      await supabase
-        .from('vehicles')
-        .update({
-          vehicle_state: 'online',
-          last_state: state,
-          last_synced_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', dbVehicle.id);
-
-      log('info', 'Vehicle updated', {
-        name: dbVehicle.name,
-        battery: state.battery_level,
-        state: 'online',
-      });
-
-      // Log snapshot every 30 minutes
-      if (shouldTakeSnapshot(dbVehicle.id)) {
-        await insertSnapshot(dbVehicle.id, 'online', state);
-      }
+      const state = { ...parseVehicleState(vehicleData.response), fetched_at: nowIso, slept_since_fix: false };
+      const fields = { vehicle_state: 'online', last_state: state };
+      if (vehicleData.response?.vehicle_config) fields.vehicle_config = vehicleData.response.vehicle_config;
+      await setVehicle(dbVehicle.id, fields);
+      rows.push(observedRow(dbVehicle.id, state, nowIso));
+      summary[dbVehicle.name] = `fetched (tier ${c.tier}, battery ${state.battery_level}%)`;
     } catch (err) {
-      log('error', 'Vehicle data fetch failed', {
-        name: dbVehicle.name,
-        error: err.message,
-      });
-      // If terminal, mark for reauth — otherwise just log
+      log('error', 'Vehicle data fetch failed', { name: dbVehicle.name, error: err.message });
+      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
       if (err.terminal) {
         await markNeedsReauth(account.id, err.message);
-        return; // Stop processing this account
+        break;
       }
     }
   }
 
-  // Clear account error on success
+  await postSnapshots(rows);
+  log('info', 'Cycle result', { accountId: account.id, credit: Number(dataCredit.toFixed(2)), cars: summary });
+
   await supabase
     .from('tesla_accounts')
     .update({ last_error: null, updated_at: new Date().toISOString() })
@@ -883,63 +777,11 @@ async function pollAccount(account, cycleStart = Date.now()) {
 // ============================================
 let isProcessing = false;
 
-let lastPollStartedAt = 0;
-let lastThrottleLogAt = 0;
-const THROTTLE_LOG_EVERY_MS = 60 * 60 * 1000; // throttled ticks log at most hourly
-
-// Is a cycle due on this tick? Pure in-memory check: no API or DB calls.
-// - Never more than one cycle per shortest interval (bounds vehicles-list
-//   calls even when Tesla errors and nothing gets polled).
-// - Before any vehicle is known (startup, or after an account was dropped),
-//   run a cycle so the list call can discover vehicles.
-function isCycleDue(now) {
-  const minGap = Math.min(FAST_INTERVAL_MS, SLOW_INTERVAL_MS) - DUE_TOLERANCE_MS;
-  if (lastPollStartedAt && now - lastPollStartedAt < minGap) return false;
-  if (vehicleSchedule.size === 0) return true;
-  for (const entry of vehicleSchedule.values()) {
-    if (isVehicleDue(entry, now)) return true;
-  }
-  return false;
-}
-
 async function pollAllAccounts() {
   if (isProcessing) return;
-  const cycleStart = Date.now();
-  if (!isCycleDue(cycleStart)) return; // idle tick — free
   isProcessing = true;
 
   try {
-    // Graduated billing throttle: depending on this month's usage, the cycle
-    // may be skipped because we ran one too recently. Resets automatically
-    // at the start of next calendar month. A skipped cycle stamps nothing,
-    // so every vehicle is due when the throttle next lets a cycle through.
-    const { tier, count, pct, minIntervalMs } = await getThrottleState();
-    const pctStr = (pct * 100).toFixed(1) + '%';
-
-    if (tier !== 'normal' && lastPollStartedAt && (Date.now() - lastPollStartedAt) < minIntervalMs) {
-      if (Date.now() - lastThrottleLogAt >= THROTTLE_LOG_EVERY_MS) {
-        lastThrottleLogAt = Date.now();
-        const waitMin = Math.round((minIntervalMs - (Date.now() - lastPollStartedAt)) / 60000);
-        log('warn', `THROTTLE [${tier}] — skipping poll cycle`, {
-          thisMonthCalls: count,
-          cap: TESLA_MONTHLY_CALL_CAP,
-          pct: pctStr,
-          minIntervalMin: Math.round(minIntervalMs / 60000),
-          nextPollInMin: waitMin,
-        });
-      }
-      return;
-    }
-
-    log('info', `Tesla usage this month [${tier}]`, {
-      thisMonthCalls: count,
-      cap: TESLA_MONTHLY_CALL_CAP,
-      pct: pctStr,
-      throttleMinIntervalMin: minIntervalMs ? Math.round(minIntervalMs / 60000) : 'none',
-    });
-    lastPollStartedAt = cycleStart;
-
-    // Fetch active accounts that have refresh tokens and Fleet API credentials
     const { data: accounts, error } = await supabase
       .from('tesla_accounts')
       .select('*')
@@ -951,25 +793,29 @@ async function pollAllAccounts() {
       log('error', 'Failed to fetch accounts', { error: error.message });
       return;
     }
+    if (!accounts?.length) return; // none connected yet
 
-    if (!accounts?.length) {
-      // No connected accounts yet — this is normal during initial setup
-      return;
-    }
-
-    log('info', `Polling ${accounts.length} account(s)`);
+    usageCache.checkedAt = 0; // fresh count for pacing
+    const { tier, count, pct } = await getThrottleState();
+    const pace = addCycleCredit(count, accounts.length);
+    const dataEnabled = tier === 'normal';
+    log(tier === 'normal' ? 'info' : 'warn', `Tesla usage this month [${tier}]`, {
+      thisMonthCalls: count,
+      target: TESLA_MONTHLY_TARGET,
+      cap: TESLA_MONTHLY_CALL_CAP,
+      pct: (pct * 100).toFixed(1) + '%',
+      dataCallsPerCycle: Number(pace.rate.toFixed(3)),
+      dataBudgetLeft: pace.budgetLeft,
+      credit: Number(dataCredit.toFixed(2)),
+      dataEnabled,
+    });
 
     for (const account of accounts) {
       try {
-        await pollAccount(account, cycleStart);
+        await pollAccount(account, { dataEnabled });
       } catch (err) {
-        log('error', 'Account poll failed', {
-          accountId: account.id,
-          owner: account.owner_name,
-          error: err.message,
-        });
+        log('error', 'Account poll failed', { accountId: account.id, owner: account.owner_name, error: err.message });
       }
-      // Delay between accounts
       if (accounts.indexOf(account) < accounts.length - 1) {
         await new Promise(r => setTimeout(r, API_DELAY_MS));
       }
@@ -986,23 +832,17 @@ async function pollAllAccounts() {
 // ============================================
 async function main() {
   log('info', 'Tesla poller starting', {
-    tick: `${TICK_MS / 1000}s`,
-    fastVehicles: TESLA_FAST_VEHICLES,
-    fastInterval: `${FAST_INTERVAL_MS / 1000}s`,
-    slowInterval: `${SLOW_INTERVAL_MS / 1000}s`,
-    snapshotInterval: `${SNAPSHOT_INTERVAL_MS / 1000}s`,
+    pollInterval: `${POLL_INTERVAL_MS / 1000}s`,
+    trackedVehicles: TESLA_TRACKED_VEHICLES,
+    dailyVehicles: TESLA_DAILY_VEHICLES,
+    monthlyTarget: TESLA_MONTHLY_TARGET,
     idleDataInterval: `${IDLE_DATA_INTERVAL_MS / 1000}s`,
-    apiDelay: `${API_DELAY_MS}ms`,
     monthlyCallCap: TESLA_MONTHLY_CALL_CAP,
-    warnAt: `${(TESLA_WARN_PCT * 100).toFixed(0)}% → min ${Math.round(TESLA_WARN_MIN_INTERVAL_MS / 60000)}min between cycles`,
-    critAt: `${(TESLA_CRIT_PCT * 100).toFixed(0)}% → min ${Math.round(TESLA_CRIT_MIN_INTERVAL_MS / 60000)}min between cycles`,
-    conservationHoldUntil: TESLA_HOLD_UNTIL,
-    conservationHoldMinIntervalMin: Math.round(TESLA_HOLD_MIN_INTERVAL_MS / 60000),
+    warnAt: `${(TESLA_WARN_PCT * 100).toFixed(0)}% of cap → vehicle_data off`,
+    apiDelay: `${API_DELAY_MS}ms`,
     defaultApiBase: DEFAULT_FLEET_API_BASE,
-    tokenUrl: TESLA_TOKEN_URL,
   });
 
-  // Verify connectivity
   const { count, error } = await supabase
     .from('tesla_accounts')
     .select('*', { count: 'exact', head: true })
@@ -1016,8 +856,7 @@ async function main() {
 
   log('info', `Connected to Supabase. ${count || 0} active account(s) with tokens.`);
 
-  // Start polling
-  setInterval(pollAllAccounts, TICK_MS);
+  setInterval(pollAllAccounts, POLL_INTERVAL_MS);
   await pollAllAccounts(); // Run immediately
 }
 

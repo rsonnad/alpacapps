@@ -1,6 +1,7 @@
 // testel — Tesla telemetry Worker
 // Routes:
-//   POST /snapshots  — insert one snapshot row (called by tesla-poller on Hostinger)
+//   POST /snapshots  — insert one snapshot row, or an array of rows in one batch
+//                      (called by tesla-poller on Hostinger)
 //   GET  /history    — return rows; query params: vehicle_id (req), since, until, limit
 // Auth: both endpoints require Authorization: Bearer <SHARED_SECRET>
 
@@ -11,7 +12,9 @@ const SNAPSHOT_COLS = [
   'latitude', 'longitude', 'speed_mph', 'heading', 'software_version',
   'tpms_fl_psi', 'tpms_fr_psi', 'tpms_rl_psi', 'tpms_rr_psi',
   'doors_open', 'windows_open', 'full_state',
+  'location_source', 'location_fix_at',
 ];
+const MAX_BATCH = 50;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -25,11 +28,8 @@ function authed(req, env) {
   return h === want;
 }
 
-async function handlePost(req, env) {
-  let body;
-  try { body = await req.json(); } catch { return json({ error: 'invalid json' }, 400); }
-  if (typeof body.vehicle_id !== 'number') return json({ error: 'vehicle_id required (number)' }, 400);
-
+function buildInsert(body, env) {
+  if (!body || typeof body.vehicle_id !== 'number') throw new Error('vehicle_id required (number)');
   const cols = [];
   const placeholders = [];
   const params = [];
@@ -47,11 +47,24 @@ async function handlePost(req, env) {
     placeholders.push('?');
     params.push(new Date().toISOString());
   }
-
   const sql = `INSERT INTO tesla_vehicle_snapshots (${cols.join(',')}) VALUES (${placeholders.join(',')})`;
+  return env.DB.prepare(sql).bind(...params);
+}
+
+async function handlePost(req, env) {
+  let body;
+  try { body = await req.json(); } catch { return json({ error: 'invalid json' }, 400); }
+  const rows = Array.isArray(body) ? body : [body];
+  if (!rows.length) return json({ ok: true, ids: [] });
+  if (rows.length > MAX_BATCH) return json({ error: `at most ${MAX_BATCH} rows per request` }, 400);
+
+  let stmts;
+  try { stmts = rows.map(r => buildInsert(r, env)); } catch (err) { return json({ error: err.message }, 400); }
+
   try {
-    const result = await env.DB.prepare(sql).bind(...params).run();
-    return json({ ok: true, id: result.meta.last_row_id });
+    const results = await env.DB.batch(stmts);
+    const ids = results.map(r => r.meta.last_row_id);
+    return json(Array.isArray(body) ? { ok: true, ids } : { ok: true, id: ids[0] });
   } catch (err) {
     return json({ error: err.message }, 500);
   }
