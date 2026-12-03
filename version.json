@@ -1,12 +1,12 @@
 {
-  "version": "v261202.09 4:26p",
-  "release": 2107,
-  "sha": "f1f8a0a919",
-  "fullSha": "f1f8a0a91950840cc12d065db1628184d24efa93",
+  "version": "v261203.01 10:37a",
+  "release": 2108,
+  "sha": "bd3448f77e",
+  "fullSha": "bd3448f77ee9ec5e020dffe3defa07c07a8155a1",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-02T22:26:59+00:00",
-  "commits": [{"sha":"f1f8a0a919","message":"Publish numbered Woodstock print editions with generation engine and CMYK downloads","author":"Blotto"}]
+  "machine": "ip-10-0-131-211",
+  "pushedAt": "2026-12-03T16:37:02+00:00",
+  "commits": [{"sha":"bd3448f77e","message":"Tesla poller: per-vehicle cadence (Casper+Sloop 5 min, others 20 min)","author":"Blotto"}]
 }
