@@ -36,6 +36,7 @@ class Gallery(HTMLParser):
 gallery = Gallery()
 gallery.feed((site / "index.html").read_text())
 current = "v218"  # Starting revision for recorded parent history.
+latest_edition = {}
 ids = list(gallery.entries)
 assert ids == [f"v{i}" for i in range(len(ids), 0, -1)], "Archive order or IDs changed"
 for version in reversed(ids[:ids.index(current)]):
@@ -48,11 +49,14 @@ for version in reversed(ids[:ids.index(current)]):
     if kind == "study":
         assert title.startswith(gallery.entries[parent]["title"] + " · ") and title.endswith(" study"), f"Label {version} with its actual source and model"
     elif kind == "edition":
-        assert parent == current and entry.get("data-engine"), f"Missing current source or engine for {version}"
+        engine = entry.get("data-engine")
+        assert engine and parent in (current, latest_edition.get(engine)), f"Missing current source or engine for {version}"
+        latest_edition[engine] = version
         assert title.endswith(" · " + entry["data-engine"]), f"Missing engine in {version} caption"
     else:
         assert kind == "revision" and parent == current, f"{version} must start from the latest revision {current}"
         current = version
+        latest_edition.clear()
 assert gallery.current == "?poster=" + current, f"Current poster link must open {current}"
 comparison = (site / "full-poster-comparison.html").read_text()
 assert 'http-equiv="refresh"' in comparison and "<script" not in comparison and "<dialog" not in comparison
