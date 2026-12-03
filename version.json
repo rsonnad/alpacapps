@@ -1,12 +1,12 @@
 {
-  "version": "v261203.13 5:15p",
-  "release": 2120,
-  "sha": "ceca28eec3",
-  "fullSha": "ceca28eec3e39fb5d62feb49777539e5195b579d",
+  "version": "v261203.14 5:23p",
+  "release": 2121,
+  "sha": "06ce7e9884",
+  "fullSha": "06ce7e9884100650e5e382e5dfb3f5b792c0fbac",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-03T23:15:22+00:00",
-  "commits": [{"sha":"ceca28eec3","message":"Show Set 35 as a review-only gallery poster","author":"Blotto"}]
+  "machine": "runnervm3lb7s",
+  "pushedAt": "2026-12-03T23:23:27+00:00",
+  "commits": [{"sha":"06ce7e9884","message":"Add review poster with relaxed hand and revised crowd placement","author":"Blotto"}]
 }
