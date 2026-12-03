@@ -95,6 +95,8 @@ type EmailType =
   | "time_entry_edited"
   // Weekly associate schedule report
   | "weekly_associate_schedule"
+  // Associate changed their schedule (old vs new times), from schedule-change-notify
+  | "schedule_change"
   // Event notification (from event-notify trigger system)
   | "event_notification"
   // Custom (raw HTML passthrough)
@@ -2498,6 +2500,66 @@ ${schedDays.map((d: any) => {
 Total: ${totalHours.toFixed(1)} hours across ${schedDays.length} day(s)
 
 This is an automated weekly schedule report from Alpaca Playhouse.`
+      };
+    }
+
+    case "schedule_change": {
+      // data: {
+      //   associate_name, edited_by_name, edited_at_label, preview (bool),
+      //   changes: [{ schedule_date, old: {start_time,end_time,scheduled_minutes}|null, new: {...}|null }]
+      // }
+      const changes = (data.changes || []) as any[];
+      const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const esc = (v: any) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const dayLabel = (d: string) => {
+        const dt = new Date(d + 'T12:00:00Z');
+        return `${dayNames[dt.getUTCDay()]}, ${dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
+      };
+      const shiftLabel = (s: any) => s
+        ? `${formatTime12(s.start_time)} – ${formatTime12(s.end_time)} (${((s.scheduled_minutes || 0) / 60).toFixed(1)}h)`
+        : 'Off';
+      const kind = (c: any) => !c.old ? 'Added' : !c.new ? 'Removed' : 'Changed';
+      const kindColor: Record<string, string> = { Added: '#2e7d32', Removed: '#c62828', Changed: '#b26a00' };
+      const name = esc(data.associate_name || 'An associate');
+
+      const rows = changes.map((c: any) => {
+        const k = kind(c);
+        return `
+              <tr>
+                <td style="padding:10px 12px;font-size:14px;font-weight:600;color:#2a1f23;border-bottom:1px solid #f0ede8;">${dayLabel(c.schedule_date)}<br><span style="font-size:12px;font-weight:600;color:${kindColor[k]};">${k}</span></td>
+                <td style="padding:10px 12px;font-size:14px;color:#7d6f74;border-bottom:1px solid #f0ede8;${c.old ? 'text-decoration:line-through;' : ''}">${shiftLabel(c.old)}</td>
+                <td style="padding:10px 12px;font-size:14px;font-weight:600;color:#2a1f23;border-bottom:1px solid #f0ede8;">${shiftLabel(c.new)}</td>
+              </tr>`;
+      }).join('');
+
+      const byLine = data.edited_by_name && data.edited_by_name !== data.associate_name
+        ? ` by ${esc(data.edited_by_name)}` : '';
+      const n = changes.length;
+
+      return {
+        subject: `${data.preview ? '[PREVIEW] ' : ''}Schedule change — ${data.associate_name} (${n} day${n !== 1 ? 's' : ''})`,
+        html: `${data.preview ? `
+          <p style="margin:0 0 16px;padding:10px 12px;background:#fff4e5;border:1px solid #ffd59a;border-radius:6px;font-size:13px;color:#7a4b00;">PREVIEW only. Live emails go to: ${esc(((data.preview_recipients || []) as string[]).join(', '))}</p>` : ''}
+          <h2 style="margin:0 0 4px;">Schedule Change</h2>
+          <p style="margin:0 0 20px;color:#7d6f74;font-size:14px;"><strong>${name}</strong> changed their schedule${byLine}${data.edited_at_label ? ` on ${esc(data.edited_at_label)}` : ''}.</p>
+
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 16px;">
+            <tr style="background:#f0ede8;">
+              <td style="padding:8px 12px;font-size:12px;font-weight:600;color:#7d6f74;border-radius:6px 0 0 0;">Day</td>
+              <td style="padding:8px 12px;font-size:12px;font-weight:600;color:#7d6f74;">Old time</td>
+              <td style="padding:8px 12px;font-size:12px;font-weight:600;color:#7d6f74;border-radius:0 6px 0 0;">New time</td>
+            </tr>
+            ${rows}
+          </table>
+
+          <p style="margin:0;color:#7d6f74;font-size:13px;">Automated notice from Alpaca Playhouse. Times are Central.</p>
+        `,
+        text: `Schedule Change — ${data.associate_name}
+${data.associate_name} changed their schedule${data.edited_by_name && data.edited_by_name !== data.associate_name ? ` (edited by ${data.edited_by_name})` : ''}${data.edited_at_label ? ` on ${data.edited_at_label}` : ''}.
+
+${changes.map((c: any) => `${dayLabel(c.schedule_date)} [${kind(c)}]: ${shiftLabel(c.old)} -> ${shiftLabel(c.new)}`).join('\n')}
+
+Automated notice from Alpaca Playhouse. Times are Central.`
       };
     }
 
