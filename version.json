@@ -1,12 +1,12 @@
 {
-  "version": "v261203.07 12:54p",
-  "release": 2114,
-  "sha": "4416301a63",
-  "fullSha": "4416301a63198094352a639e768d8b81f1986018",
+  "version": "v261203.08 1:00p",
+  "release": 2115,
+  "sha": "7e2952884d",
+  "fullSha": "7e2952884d583489798794759f95b06149e63d84",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-03T18:54:26+00:00",
-  "commits": [{"sha":"4416301a63","message":"Take down Ignite recap page (sent to recipient as a file instead)","author":"Blotto"}]
+  "pushedAt": "2026-12-03T19:00:13+00:00",
+  "commits": [{"sha":"7e2952884d","message":"Remove Ignite Health marketingtest pages and images from the site","author":"Blotto"}]
 }
