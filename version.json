@@ -1,12 +1,12 @@
 {
-  "version": "v261203.01 10:37a",
-  "release": 2108,
-  "sha": "bd3448f77e",
-  "fullSha": "bd3448f77ee9ec5e020dffe3defa07c07a8155a1",
+  "version": "v261203.02 11:35a",
+  "release": 2109,
+  "sha": "255b4f8ba0",
+  "fullSha": "255b4f8ba015ea45467238864dd8eb2699d26856",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-131-211",
-  "pushedAt": "2026-12-03T16:37:02+00:00",
-  "commits": [{"sha":"bd3448f77e","message":"Tesla poller: per-vehicle cadence (Casper+Sloop 5 min, others 20 min)","author":"Blotto"}]
+  "machine": "runnervm3lb7s",
+  "pushedAt": "2026-12-03T17:35:32+00:00",
+  "commits": [{"sha":"255b4f8ba0","message":"Add both Set 32 CMYK print editions to the poster archive","author":"Blotto"}]
 }
