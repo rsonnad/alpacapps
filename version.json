@@ -1,12 +1,12 @@
 {
-  "version": "v261203.04 12:24p",
-  "release": 2111,
-  "sha": "98d198864a",
-  "fullSha": "98d198864a0a63a4fb3cb2a1f6433c1430d649fa",
+  "version": "v261203.05 12:29p",
+  "release": 2112,
+  "sha": "e040a3feb4",
+  "fullSha": "e040a3feb48b7ad1c3d0858764bab1d02d38a423",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-03T18:24:46+00:00",
-  "commits": [{"sha":"98d198864a","message":"Ignite email v2: rendered hero, chart and icons; numbered sections","author":"Blotto"}]
+  "pushedAt": "2026-12-03T18:29:56+00:00",
+  "commits": [{"sha":"e040a3feb4","message":"Ignite email: cache-bust image URLs","author":"Blotto"}]
 }
