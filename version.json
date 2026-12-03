@@ -1,12 +1,12 @@
 {
-  "version": "v261203.03 12:16p",
-  "release": 2110,
-  "sha": "6cbd444519",
-  "fullSha": "6cbd444519ad7a3bf920c01e9a030cd965356774",
+  "version": "v261203.04 12:24p",
+  "release": 2111,
+  "sha": "98d198864a",
+  "fullSha": "98d198864a0a63a4fb3cb2a1f6433c1430d649fa",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-03T18:16:07+00:00",
-  "commits": [{"sha":"6cbd444519","message":"Add Ignite Health campaign concept: landing page and sample email","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-03T18:24:46+00:00",
+  "commits": [{"sha":"98d198864a","message":"Ignite email v2: rendered hero, chart and icons; numbered sections","author":"Blotto"}]
 }
