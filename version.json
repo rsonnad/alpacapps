@@ -1,12 +1,12 @@
 {
-  "version": "v261203.11 2:54p",
-  "release": 2118,
-  "sha": "1ce933eaa3",
-  "fullSha": "1ce933eaa346d67ea8c0a7f49ea246d111d6027d",
+  "version": "v261203.12 5:06p",
+  "release": 2119,
+  "sha": "4e89f0a7a1",
+  "fullSha": "4e89f0a7a118201dfc6b046cb8aa7bfa0688d937",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-143-32",
-  "pushedAt": "2026-12-03T20:54:13+00:00",
-  "commits": [{"sha":"1ce933eaa3","message":"Publish Set 33 Internal ImageGen concert poster and print files","author":"Blotto"}]
+  "machine": "ip-10-0-142-53",
+  "pushedAt": "2026-12-03T23:06:36+00:00",
+  "commits": [{"sha":"4e89f0a7a1","message":"Add Set 34 audience poses and Al Franken cameo","author":"Blotto"}]
 }
