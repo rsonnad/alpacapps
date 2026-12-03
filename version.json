@@ -1,12 +1,12 @@
 {
-  "version": "v261203.02 11:35a",
-  "release": 2109,
-  "sha": "255b4f8ba0",
-  "fullSha": "255b4f8ba015ea45467238864dd8eb2699d26856",
+  "version": "v261203.03 12:16p",
+  "release": 2110,
+  "sha": "6cbd444519",
+  "fullSha": "6cbd444519ad7a3bf920c01e9a030cd965356774",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-03T17:35:32+00:00",
-  "commits": [{"sha":"255b4f8ba0","message":"Add both Set 32 CMYK print editions to the poster archive","author":"Blotto"}]
+  "pushedAt": "2026-12-03T18:16:07+00:00",
+  "commits": [{"sha":"6cbd444519","message":"Add Ignite Health campaign concept: landing page and sample email","author":"Blotto"}]
 }
