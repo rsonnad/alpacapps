@@ -1,12 +1,17 @@
 // Renders the US-visit questionnaire from questions.js, autosaves a draft on
 // this device, and sends the answers to the mistiq-apply edge function
 // (action "visa_survey"), which stores them and emails the team.
-import { SECTIONS, DOC_OPTS } from './questions.js?v=6'; // bump ?v= with every change to either file (browsers cache them)
+//
+// The same script runs other question sets (for example followup/): the page's
+// <form> names its question file, draft key and tracking page in data-*.
+const form = document.getElementById('vq-form');
+const CFG = form.dataset;
+// bump ?v= with every change to a question file or this one (browsers cache them)
+const { SECTIONS, DOC_OPTS = [] } = await import(CFG.questions || './questions.js?v=6');
 
 const EDGE_FN = 'https://aphrrfprbixmhissnjfn.supabase.co/functions/v1/mistiq-apply';
-const DRAFT_KEY = 'mistiq-visaqs-draft-v1';
-
-const form = document.getElementById('vq-form');
+const DRAFT_KEY = CFG.draftKey || 'mistiq-visaqs-draft-v1';
+const PAGE = CFG.page || 'visaqs';
 const fill = document.getElementById('vq-progress-fill');
 const progressText = document.getElementById('vq-progress-text');
 
@@ -236,5 +241,5 @@ form.addEventListener('submit', async (e) => {
 fetch(EDGE_FN, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ action: 'track', event_type: 'pageview', page: 'visaqs', language: 'th', referrer: document.referrer || null }),
+  body: JSON.stringify({ action: 'track', event_type: 'pageview', page: PAGE, language: 'th', referrer: document.referrer || null }),
 }).catch(() => {});
