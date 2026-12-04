@@ -1,12 +1,12 @@
 {
-  "version": "v261204.05 3:18a",
-  "release": 2137,
-  "sha": "d5bdda8a19",
-  "fullSha": "d5bdda8a19311a9ff145906b0c2b511163f770ea",
+  "version": "v261204.06 3:44a",
+  "release": 2138,
+  "sha": "d6c627769a",
+  "fullSha": "d6c627769a5ecfa7fc09c926d719107d15e5e193",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T09:18:22+00:00",
-  "commits": [{"sha":"d5bdda8a19","message":"Add Set 40 air-guitar hand display preview","author":"Blotto"}]
+  "pushedAt": "2026-12-04T09:44:03+00:00",
+  "commits": [{"sha":"d6c627769a","message":"Mistiq visaqs follow-up: first-person wording, drop how-do-you-know-us","author":"Blotto"}]
 }
