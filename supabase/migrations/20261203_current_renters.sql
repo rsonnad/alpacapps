@@ -45,13 +45,13 @@ select 'lodging'::text as kind,
   from assignments a
   join people p on p.id = a.person_id, win
  where a.type::text = 'dwelling'
-   and a.status::text in ('active', 'completed')
    and not coalesce(a.is_free, false)
    and a.airbnb_uid is null
    and coalesce(a.rate_term::text, 'monthly') = 'monthly'
    and coalesce(a.monthly_rent, a.rate_amount, 0) > 0
    and a.start_date <= current_date
-   and (a.end_date is null or a.end_date >= win.since)
+   and ((a.status::text = 'active' and (a.end_date is null or a.end_date >= win.since))
+        or (a.status::text = 'completed' and a.end_date >= win.since))
 union all
 -- 2. Cars
 select 'vehicle', vr.id, vr.person_id,
@@ -67,8 +67,8 @@ select 'vehicle', vr.id, vr.person_id,
  where vr.status in ('active', 'ended')
    and coalesce(vr.current_monthly_rate, 0) > 0
    and vr.start_date <= current_date
-   and (coalesce(vr.end_date, vr.ended_at::date) is null
-        or coalesce(vr.end_date, vr.ended_at::date) >= win.since)
+   and ((vr.status = 'active' and (vr.end_date is null or vr.end_date >= win.since))
+        or (vr.status = 'ended' and coalesce(vr.end_date, vr.ended_at::date) >= win.since))
 union all
 -- 3. Leases on other properties
 select 'lease', l.id, l.person_ids[1],
@@ -89,6 +89,7 @@ revoke all on public.current_renters from anon, authenticated;
 -- up in the owner digest instead of silently dropping out (e.g. a prospect who moved in, or an
 -- active stay with no rent amount).
 create or replace view public.renter_gaps with (security_invoker = true) as
+-- Lodging records that look like a tenant but cannot be checked
 select a.id as source_id,
        trim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')) as name,
        coalesce((select string_agg(s.name, ', ' order by s.name)
@@ -99,6 +100,8 @@ select a.id as source_id,
        a.end_date,
        case when a.status::text in ('prospect', 'pending_contract', 'contract_sent')
               then 'still marked ' || a.status::text || ' after the start date'
+            when coalesce(a.rate_term::text, 'monthly') <> 'monthly'
+              then 'rent is ' || a.rate_term::text || ', which the monthly check does not cover'
             else 'active with no monthly rent amount' end as reason
   from assignments a
   join people p on p.id = a.person_id
@@ -108,6 +111,38 @@ select a.id as source_id,
    and a.start_date <= current_date
    and (a.end_date is null or a.end_date >= current_date - 31)
    and (a.status::text in ('prospect', 'pending_contract', 'contract_sent')
-        or (a.status::text = 'active' and coalesce(a.monthly_rent, a.rate_amount, 0) <= 0));
+        or (a.status::text = 'active' and (coalesce(a.monthly_rent, a.rate_amount, 0) <= 0
+                                            or coalesce(a.rate_term::text, 'monthly') <> 'monthly')))
+union all
+-- Car rentals still marked active with no monthly rate
+select vr.id, vr.renter_name, coalesce(v.name, 'Vehicle'), vr.status, vr.start_date, vr.end_date,
+       'car rental still active with no monthly rate'
+  from vehicle_rentals vr
+  left join vehicles v on v.id = vr.vehicle_id
+ where vr.status = 'active'
+   and coalesce(vr.current_monthly_rate, 0) <= 0
+   and vr.start_date <= current_date
+   and (vr.end_date is null or vr.end_date >= current_date - 31)
+union all
+-- Signed, approved applications whose person is not a current renter (lease never turned into a record)
+select ra.id,
+       trim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')),
+       coalesce(s.name, '?'),
+       'application ' || ra.application_status::text,
+       null::date,
+       ra.approved_lease_end,
+       'signed lease (' || coalesce(ra.approved_rate::text, '?') || ' ' || coalesce(ra.approved_rate_term::text, '') ||
+       ') with no active rental record'
+  from rental_applications ra
+  join people p on p.id = ra.person_id
+  left join spaces s on s.id = ra.approved_space_id
+ where ra.application_status::text = 'approved'
+   and ra.agreement_status::text = 'signed'
+   and (ra.approved_lease_end is null or ra.approved_lease_end >= current_date - 31)
+   and not exists (select 1 from public.current_renters c where c.person_id = ra.person_id)
+   and not exists (select 1 from public.property_leases l where ra.person_id = any(l.person_ids))
+   and not exists (select 1 from assignments a2 where a2.person_id = ra.person_id
+                     and a2.status::text in ('active', 'prospect', 'pending_contract', 'contract_sent')
+                     and a2.airbnb_uid is null);
 
 revoke all on public.renter_gaps from anon, authenticated;

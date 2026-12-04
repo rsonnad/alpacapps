@@ -1003,3 +1003,9 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 
 **Why:** Rahul asked for 15-minute location history without big gaps, while cutting usage to 4,000 calls a month for just these three cars plus a daily Cygnus check. The old poller only wrote a row after a full fetch, so it covered 5–15% of 15-minute slots, with gaps up to 51 hours. Carried rows close those gaps at zero API cost. Tesla bills every request below HTTP 500, including 408 from a sleeping car, and says vehicle_data "should never be polled regularly". The list call alone is about 2,980 a month, so about 930 a month are left for data fetches. Fleet Telemetry (the car pushes its location) would be cheaper per update, but it needs a self-hosted mTLS server and a paired virtual key on each car, so it is deferred.
 
+
+## Rent check reads live lease records (2026-12-03)
+
+**Decision:** The owner rent digest no longer reads the hand-kept `rent_watch` list. It reads the view `current_renters`, built from lodging assignments, car rentals and a `property_leases` table for other properties (Sharingwood). Renters join when their record starts and drop off a month after it ends. A second view, `renter_gaps`, names records that look like a tenant but can't be checked: a prospect past move-in, an active stay with no rent amount, a signed lease with no rental record. The digest lists those every day until they are fixed. Deposits and fees never count as rent.
+
+**Why:** The hand-kept list missed tenants (Curran in Fuego) and needed editing whenever someone moved. The owner wants a query against live data that covers both lodging and cars.
