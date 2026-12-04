@@ -1,12 +1,12 @@
 {
-  "version": "v261204.02 3:02a",
-  "release": 2134,
-  "sha": "c48aac9bf4",
-  "fullSha": "c48aac9bf4f40b62723182ee8163bf9ac6076231",
+  "version": "v261204.03 3:06a",
+  "release": 2135,
+  "sha": "2a978f9f20",
+  "fullSha": "2a978f9f2063e15125d8fa12b709213dea942e4c",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T09:02:36+00:00",
-  "commits": [{"sha":"c48aac9bf4","message":"Record Sharingwood (property lease) rent from Venmo/Zelle emails and pai@ forwards","author":"Blotto"}]
+  "pushedAt": "2026-12-04T09:06:42+00:00",
+  "commits": [{"sha":"2a978f9f20","message":"Tenant reminders: update lease skip wording","author":"Blotto"}]
 }
