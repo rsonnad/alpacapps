@@ -1,12 +1,12 @@
 {
-  "version": "v261203.22 6:30p",
-  "release": 2129,
-  "sha": "db2b7acee9",
-  "fullSha": "db2b7acee9e13b4877265b86fd3881aa3119b63b",
+  "version": "v261203.24 6:49p",
+  "release": 2131,
+  "sha": "1b6501b899",
+  "fullSha": "1b6501b899c6e32601879072b14e7ae2c426f059",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T00:30:59+00:00",
-  "commits": [{"sha":"db2b7acee9","message":"Tenant rent reminders from current_renters, preview-only","author":"Blotto"}]
+  "pushedAt": "2026-12-04T00:49:44+00:00",
+  "commits": [{"sha":"1b6501b899","message":"Refine the foreground silhouettes in Set 38 previews","author":"Blotto"}]
 }
