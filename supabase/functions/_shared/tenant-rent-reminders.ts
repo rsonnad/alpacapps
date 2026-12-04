@@ -7,16 +7,17 @@
  * and 7 days after it. The highest stage reached and not yet sent goes out, once per stage.
  * Paid / not paid: the same checkPeriod() the owner rent digest uses (ledger + bank feed).
  *
- * PREVIEW-ONLY BY DEFAULT. A reminder reaches a tenant only when that renter has a row in
- * public.rent_reminder_settings with send_to_tenant = true. Everyone else gets a [PREVIEW] copy
- * sent to the owner instead, naming the tenant it would have gone to. Renters are skipped
+ * Direct renters (kind lodging / vehicle) are switched on by default, including new ones; a row in
+ * public.rent_reminder_settings with send_to_tenant = false switches one off. Other-property leases
+ * need a row with send_to_tenant = true. A renter not switched on gets a [PREVIEW] copy sent to the
+ * owner instead, naming the tenant it would have gone to. Renters are skipped
  * entirely when their settings row has a skip_reason, and other-property leases (kind 'lease')
  * are skipped unless their row sets include_lease, because those payments are not in the ledger.
  *
  * Every send or preview is logged in payment_reminders (source_type 'rent_tenant', status 'sent'
  * or 'preview'); previews and real sends are deduplicated separately.
  * The cron passes preview_only: true, which forces previews even for renters switched on;
- * a real tenant send needs both send_to_tenant = true and the cron body changed.
+ * real tenant sends start only when the cron body drops preview_only.
  * Sample for the owner: POST {"mode":"tenant_rent_reminders","sample":true,"today":"2027-01-01"}
  * Test without sending: POST {"mode":"tenant_rent_reminders","dry_run":true,"today":"2026-12-02"}
  */
@@ -178,7 +179,10 @@ export async function runTenantRentReminders(supabase: any, body: any): Promise<
       const rawFirst = (person?.first_name || r.name.split(/[ &]/)[0] || "there").trim();
       const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase();
       const email = person?.email || null;
-      const live = !previewOnly && !!setting?.send_to_tenant && !!email;
+      // Direct renters (lodging, cars) are on by default, so new renters are covered without a settings
+      // row; a row with send_to_tenant = false turns one off. Other-property leases need send_to_tenant.
+      const switchedOn = setting ? setting.send_to_tenant : r.kind !== "lease";
+      const live = !previewOnly && switchedOn && !!email;
       const status = live ? "sent" : "preview";
 
       for (const res of candidates) {
@@ -189,9 +193,9 @@ export async function runTenantRentReminders(supabase: any, body: any): Promise<
 
         const mail = buildTenantEmail(firstName, r.rental, res, stage, methods || []);
         const to = live ? email! : PREVIEW_TO;
-        const why = !email ? "no email on file for this renter" : previewOnly ? "the scheduled run is preview-only" : "send_to_tenant is off for this renter";
+        const why = !email ? "no email on file for this renter" : previewOnly ? "the scheduled run is preview-only" : "reminders are switched off for this renter";
         const subject = live ? mail.subject : `[PREVIEW]${sample ? ` [SAMPLE as of ${today}]` : ""} Rent reminder for ${r.name}: ${mail.subject}`;
-        const banner = `PREVIEW for Rahul only. Not sent to the tenant (${why}).\nWould go to: ${r.name} <${email || "no email"}>\nRenter: ${label}, ${monthName(res.month)}, stage ${stage} (${res.state}${res.daysLate ? `, ${res.daysLate} days late` : ""}), open ${money(res.owed)}.\nTo let this go to the tenant, set send_to_tenant = true in rent_reminder_settings for source_id ${r.source_id}.`;
+        const banner = `PREVIEW for Rahul only. Not sent to the tenant (${why}).\nWould go to: ${r.name} <${email || "no email"}>\nRenter: ${label}, ${monthName(res.month)}, stage ${stage} (${res.state}${res.daysLate ? `, ${res.daysLate} days late` : ""}), open ${money(res.owed)}.\nSwitch for this renter: rent_reminder_settings, source_id ${r.source_id}.`;
         const html = live ? mail.html
           : `<div style="font-family:-apple-system,sans-serif;background:#fff4d6;border:1px solid #e6c46a;border-radius:8px;padding:12px 14px;margin-bottom:16px;white-space:pre-line;font-size:13px;">${esc(banner)}</div>${mail.html}`;
         const text = live ? mail.text : `${banner}\n\n----- Email as the tenant would see it -----\nSubject: ${mail.subject}\n\n${mail.text}`;
