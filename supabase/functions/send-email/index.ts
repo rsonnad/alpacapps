@@ -122,6 +122,11 @@ const PUBLIC_EMAIL_TYPES: Record<string, { to: string; anonymous: boolean } | un
   access_request: { to: "team@alpacaplayhouse.com", anonymous: false }, // shared/*-shell.js
 };
 
+// Work summaries an associate's own browser may send (associates/worktracking.js), about a
+// time entry they own. Recipients are fixed server-side; see the caller check below.
+const WORK_SUMMARY_TYPES = new Set(["work_clockin_summary", "work_checkout_summary"]);
+const WORK_SUMMARY_ARCHIVE = ["alpacaplayhouse@gmail.com", "alpacaautomatic@gmail.com"];
+
 interface EmailTemplate {
   subject: string;
   html: string;
@@ -3045,7 +3050,42 @@ serve(async (req) => {
     const authSb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { caller } = await resolveFunctionCaller(req, authSb);
     const trusted = !!caller && (caller.isServiceRole || ["admin", "oracle", "staff"].includes(caller.appUser?.role || ""));
-    if (!trusted) {
+    if (!trusted && WORK_SUMMARY_TYPES.has(type)) {
+      // Associate clock-in / clock-out summaries. Allowed only for a signed-in user sending
+      // about a time entry they own; recipients are decided here, never by the browser.
+      if (!caller) {
+        return new Response(JSON.stringify({ error: "Authentication required" }),
+          { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+      }
+      const entryId = typeof data?.time_entry_id === "string" ? data.time_entry_id : "";
+      const { data: entry } = entryId
+        ? await authSb.from("time_entries")
+          .select("id, associate:associate_id(app_user_id)")
+          .eq("id", entryId).maybeSingle()
+        : { data: null };
+      const me = caller.appUser;
+      if (!me || !entry || (entry as any).associate?.app_user_id !== me.id) {
+        return new Response(JSON.stringify({ error: "Not allowed to send this email type" }),
+          { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+      }
+      // Delivery switch (secret WORK_SUMMARY_DELIVERY): unset/"off" = send nothing,
+      // "archive" = owner archive inboxes only, "all" = archive inboxes + the associate.
+      const delivery = (Deno.env.get("WORK_SUMMARY_DELIVERY") || "off").trim().toLowerCase();
+      if (delivery !== "archive" && delivery !== "all") {
+        console.log(`Work summary not sent (WORK_SUMMARY_DELIVERY=${delivery}): type=${type}, entry=${entryId}`);
+        return new Response(JSON.stringify({ success: true, status: "delivery_disabled" }),
+          { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+      }
+      const recipients = [...WORK_SUMMARY_ARCHIVE];
+      if (delivery === "all" && me.email) recipients.unshift(me.email);
+      to = recipients;
+      data.associate_email = me.email || null;
+      data.associate_user_id = me.id;
+      customSubject = undefined;
+      from = undefined;
+      cc = undefined;
+      bcc = undefined;
+    } else if (!trusted) {
       const fixedRecipient = PUBLIC_EMAIL_TYPES[type];
       const allowed = !!fixedRecipient && (fixedRecipient.anonymous || !!caller);
       if (!allowed) {

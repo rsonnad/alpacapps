@@ -502,6 +502,7 @@ async function sendCheckoutSummaryEmail(entry, spaceId, taskId, rate, descriptio
     }
 
     const emailData = {
+      time_entry_id: entry.id,
       associate_email: authState.appUser.email,
       first_name: authState.appUser.first_name || authState.appUser.display_name || 'Team Member',
       date: HoursService.formatDate(new Date(entry.clock_in).toLocaleDateString('en-CA', { timeZone: AUSTIN_TIMEZONE })),
@@ -517,7 +518,7 @@ async function sendCheckoutSummaryEmail(entry, spaceId, taskId, rate, descriptio
       cumulative,
     };
 
-    await emailService.sendWorkCheckoutSummary(emailData);
+    await sendWorkSummaryEmail('work_checkout_summary', emailData);
   } catch (err) {
     console.warn('Checkout summary email failed (non-critical):', err.message);
   }
@@ -771,6 +772,7 @@ async function sendClockInEmail() {
   const spaceName = spaceSel?.options[spaceSel.selectedIndex]?.text || '';
 
   const emailData = {
+    time_entry_id: activeEntry?.id,
     associate_email: authState.appUser.email,
     associate_user_id: authState.appUser.id,
     first_name: authState.appUser.first_name || authState.appUser.display_name || 'Team Member',
@@ -780,20 +782,29 @@ async function sendClockInEmail() {
     tasks: taskList,
   };
 
-  // Send via edge function
-  await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+  await sendWorkSummaryEmail('work_clockin_summary', emailData);
+}
+
+/**
+ * Send a clock-in / clock-out summary through send-email with the signed-in user's token.
+ * The server checks the time entry belongs to this user and picks the recipients itself.
+ */
+async function sendWorkSummaryEmail(type, emailData) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) throw new Error('Not signed in');
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      'Authorization': `Bearer ${session.access_token}`,
       'apikey': SUPABASE_ANON_KEY,
     },
-    body: JSON.stringify({
-      type: 'work_clockin_summary',
-      to: [authState.appUser.email, 'alpacaautomatic@gmail.com'].filter(Boolean),
-      data: emailData,
-    }),
+    body: JSON.stringify({ type, to: 'server-decides', data: emailData }),
   });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`send-email ${res.status}: ${body.slice(0, 200)}`);
+  }
 }
 
 /** Set the photo type selector to a specific type */
