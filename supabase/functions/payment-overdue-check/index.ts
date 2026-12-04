@@ -17,6 +17,7 @@ import { SENDER_MAP } from "../_shared/template-engine.ts";
 import { ROUTES, absoluteUrl } from "../_shared/routes.ts";
 import { requireCronOrRoles } from "../_shared/require-auth.ts";
 import { runRentWatchDigest } from "../_shared/rent-watch-digest.ts";
+import { runTenantRentReminders } from "../_shared/tenant-rent-reminders.ts";
 const TEAM_EMAIL = 'team@alpacaplayhouse.com';
 const ESCALATION_DAYS = [1, 3, 5, 7]; // days after due date
 const PAY_BASE_URL = 'https://alpacaplayhouse.com/pay/';
@@ -323,6 +324,9 @@ Deno.serve(async (req) => {
     // Owner-only rent digest (separate cron job, 15:10 UTC). Never emails tenants.
     const peek = await req.clone().json().catch(() => null);
     if (peek && peek.mode === 'rent_watch') return await runRentWatchDigest(supabase, peek);
+    // Tenant rent reminders from current_renters (cron 00:00 UTC = 6 PM CST). Preview-only unless
+    // rent_reminder_settings.send_to_tenant is set for that renter.
+    if (peek && peek.mode === 'tenant_rent_reminders') return await runTenantRentReminders(supabase, peek);
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
     if (!RESEND_API_KEY) {

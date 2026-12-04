@@ -1015,3 +1015,9 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 **Decision:** The clock-in and clock-out summary emails (`work_clockin_summary`, `work_checkout_summary`) are sent from the associate's browser with their own session token, not the anon key. `send-email` accepts these two types from a non-staff caller only when `data.time_entry_id` belongs to that caller's associate profile. It ignores the browser's `to`, subject, sender, cc and bcc, and fills in the associate's email from their account. A secret, `WORK_SUMMARY_DELIVERY`, decides who receives them: unset or `off` sends nothing (200 `delivery_disabled`), `archive` sends to alpacaplayhouse@ and alpacaautomatic@ only, `all` adds the associate.
 
 **Why:** The Oct 17 security change (anon key may only send the contact form) made both sends fail with 401, and the app hid the error, so the owner stopped getting Justin's daily notes and photos after Oct 16. Adding the types to the anon allow-list would have reopened the open-relay hole; tying them to a signed-in user and an entry they own does not. The switch starts closed because nothing goes to an associate until Rahul has approved a [PREVIEW] (standing order 2026-11-27).
+
+## Tenant rent reminders, preview-first (2026-12-03)
+
+**Decision:** Tenant rent reminders run as mode `tenant_rent_reminders` of payment-overdue-check, driven by the view `current_renters`. A friendly note goes out on the due date at 6 PM Central, then reminders 1, 3, 5 and 7 days late. Every email goes to the owner as a [PREVIEW] unless that renter has `send_to_tenant` set in `rent_reminder_settings`. The scheduled run also passes `preview_only`, so a real tenant send needs both switches. Other-property leases (Sharingwood) and renters with a `skip_reason` are left out.
+
+**Why:** The owner reviews every outgoing message before it reaches a tenant. Leases whose payments aren't in the ledger would get false late notices.
