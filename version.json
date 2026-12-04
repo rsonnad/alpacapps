@@ -1,12 +1,12 @@
 {
-  "version": "v261203.15 6:06p",
-  "release": 2122,
-  "sha": "85d4fe22af",
-  "fullSha": "85d4fe22af6b29c90da89a113203874cc2dab605",
+  "version": "v261203.16 6:15p",
+  "release": 2123,
+  "sha": "8e006e626b",
+  "fullSha": "8e006e626bcbccb1a749bddeff14039886405204",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-132-4",
-  "pushedAt": "2026-12-04T00:06:37+00:00",
-  "commits": [{"sha":"85d4fe22af","message":"Add Set 37 foreground air-guitar review poster","author":"Blotto"}]
+  "machine": "ip-10-0-135-96",
+  "pushedAt": "2026-12-04T00:15:08+00:00",
+  "commits": [{"sha":"8e006e626b","message":"docs: replace plaintext HAOS root SSH password with bw-read lookup","author":"Blotto"}]
 }
