@@ -1,12 +1,12 @@
 {
-  "version": "v261203.25 11:10p",
-  "release": 2132,
-  "sha": "75e5d47ba3",
-  "fullSha": "75e5d47ba39b8210809a2257c37e55aa28ca8580",
+  "version": "v261204.01 2:59a",
+  "release": 2133,
+  "sha": "58a6bd36b8",
+  "fullSha": "58a6bd36b8b552f82d304a86c88dab6844e2cd87",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-04T05:10:46+00:00",
-  "commits": [{"sha":"75e5d47ba3","message":"Add Set 39 from the selected Set 38 pose","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-04T08:59:59+00:00",
+  "commits": [{"sha":"58a6bd36b8","message":"Mistiq visaqs: Thai follow-up page for gaps in a first submission","author":"Blotto"}]
 }
