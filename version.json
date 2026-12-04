@@ -1,12 +1,12 @@
 {
-  "version": "v261204.07 3:47a",
-  "release": 2139,
-  "sha": "7ddc2afedc",
-  "fullSha": "7ddc2afedc5ea0cbb7a1b249b2df5e2fa78ec68b",
+  "version": "v261204.08 3:56a",
+  "release": 2140,
+  "sha": "024af724a6",
+  "fullSha": "024af724a67615cf00e89d85ec5190475eebd894",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T09:47:04+00:00",
-  "commits": [{"sha":"7ddc2afedc","message":"Mistiq visaqs follow-up: intro no longer says the answers were read","author":"Blotto"}]
+  "pushedAt": "2026-12-04T09:56:29+00:00",
+  "commits": [{"sha":"024af724a6","message":"Add Set 41 standing-stage review poster","author":"Blotto"}]
 }
