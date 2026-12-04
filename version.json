@@ -1,12 +1,12 @@
 {
-  "version": "v261203.14 5:23p",
-  "release": 2121,
-  "sha": "06ce7e9884",
-  "fullSha": "06ce7e9884100650e5e382e5dfb3f5b792c0fbac",
+  "version": "v261203.15 6:06p",
+  "release": 2122,
+  "sha": "85d4fe22af",
+  "fullSha": "85d4fe22af6b29c90da89a113203874cc2dab605",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-03T23:23:27+00:00",
-  "commits": [{"sha":"06ce7e9884","message":"Add review poster with relaxed hand and revised crowd placement","author":"Blotto"}]
+  "machine": "ip-10-0-132-4",
+  "pushedAt": "2026-12-04T00:06:37+00:00",
+  "commits": [{"sha":"85d4fe22af","message":"Add Set 37 foreground air-guitar review poster","author":"Blotto"}]
 }
