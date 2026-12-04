@@ -1,12 +1,12 @@
 {
-  "version": "v261203.17 6:17p",
-  "release": 2124,
-  "sha": "247ff65f44",
-  "fullSha": "247ff65f440e4d3ebb37b20614269c2cc448e447",
+  "version": "v261203.18 6:22p",
+  "release": 2125,
+  "sha": "d326c47683",
+  "fullSha": "d326c47683e6772dfae6233c4aa12323fa2cd381",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm3lb7s",
-  "pushedAt": "2026-12-04T00:17:53+00:00",
-  "commits": [{"sha":"247ff65f44","message":"docs: remove HA admin web password from rendered LIGHTINGAUTOMATION.html","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-04T00:22:17+00:00",
+  "commits": [{"sha":"d326c47683","message":"Rent check reads live lease records instead of a hand-kept list","author":"Blotto"}]
 }
