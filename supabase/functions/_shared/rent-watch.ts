@@ -12,6 +12,7 @@ export interface RentWatch {
   prepay_days: number;         // a payment this many days before the 1st still counts for the month
   starts_on: string | null;
   ends_on: string | null;
+  person_id?: string | null;   // ledger rows with this person_id count even if the name differs
 }
 
 export interface LedgerRow {
@@ -23,7 +24,15 @@ export interface LedgerRow {
   status: string;
   is_test: boolean;
   direction: string;
+  person_id?: string | null;
+  category?: string | null;
 }
+
+/** Money that is not rent: deposits, fees and refunds never count toward a month's rent. */
+const NOT_RENT = new Set([
+  "security_deposit", "move_in_deposit", "pet_deposit", "application_fee", "refund",
+  "event_rental_fee", "event_reservation_fee", "event_cleaning_deposit",
+]);
 
 export type RentState = "paid" | "partial" | "waiting" | "due_today" | "late" | "inactive";
 
@@ -61,8 +70,10 @@ function round2(n: number): number { return Math.round(n * 100) / 100; }
 
 function countsForMonth(w: RentWatch, r: LedgerRow, month: string): boolean {
   if (r.direction !== "income" || r.is_test || !COUNTS.has(r.status)) return false;
+  if (r.category && NOT_RENT.has(r.category)) return false;
   const name = (r.person_name || "").toLowerCase();
-  if (!w.match_names.some((n) => name.includes(n.toLowerCase()))) return false;
+  const byPerson = !!w.person_id && r.person_id === w.person_id;
+  if (!byPerson && !w.match_names.some((n) => n && name.includes(n.toLowerCase()))) return false;
   const start = monthStart(month);
   const end = monthEnd(month);
   if (r.period_start) {

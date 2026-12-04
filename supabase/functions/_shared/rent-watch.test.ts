@@ -85,3 +85,14 @@ Deno.test("digest is sent on the 1st and 2nd always, later only when something i
   assertEquals(shouldSendDigest("2026-11-03", true), true);
   assertEquals(shouldSendDigest("2026-11-28", true), true);
 });
+
+Deno.test("deposits and fees never count as rent", () => {
+  const r = checkPeriod(watch, [row({ category: "security_deposit" })], "2026-11", "2026-11-10");
+  assertEquals(r.state, "late");
+});
+
+Deno.test("a ledger row with the renter's person_id counts even under another name", () => {
+  const w = { ...watch, person_id: "p1" };
+  const r = checkPeriod(w, [row({ person_name: "Someone Else", person_id: "p1" })], "2026-11", "2026-11-10");
+  assertEquals(r.state, "paid");
+});
