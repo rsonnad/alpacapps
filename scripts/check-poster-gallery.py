@@ -55,7 +55,12 @@ for version in reversed(ids[:ids.index(current)]):
         sibling = (same_set and same_set == previous.get("data-comparison-set")
                    and parent == previous.get("data-parent")
                    and title.split(" · ")[0] == previous["title"].split(" · ")[0])
-        assert engine and (parent in (current, latest_edition.get(engine)) or sibling), f"Missing current source or engine for {version}"
+        selected = gallery.entries[parent]
+        selected_sibling = (previous.get("data-comparison-set")
+                            and selected.get("data-comparison-set") == previous["data-comparison-set"]
+                            and selected.get("data-engine") == engine
+                            and selected.get("data-parent") == previous.get("data-parent"))
+        assert engine and (parent in (current, latest_edition.get(engine)) or sibling or selected_sibling), f"Missing current source or engine for {version}"
         latest_edition[engine] = version
         assert title.endswith(" · " + entry["data-engine"]), f"Missing engine in {version} caption"
     else:
