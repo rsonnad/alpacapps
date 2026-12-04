@@ -65,8 +65,8 @@ form.innerHTML = SECTIONS.map((s, i) => `
   <div class="vq-error" id="vq-error" role="alert"></div>
   <div class="vq-actions">
     <button type="submit" class="vq-submit" id="vq-submit">ส่งคำตอบ · Send answers</button>
-    <p class="vq-note">คำตอบจะส่งถึงทีม Mistique Journey เท่านั้น และจะไม่เปิดเผยต่อผู้อื่น<br>
-      <span class="vq-en">Your answers go only to the Mistique Journey team and are kept private.</span></p>
+    <p class="vq-note">${esc(CFG.noteTh || 'คำตอบจะส่งถึงทีม Mistique Journey เท่านั้น และจะไม่เปิดเผยต่อผู้อื่น')}<br>
+      <span class="vq-en">${esc(CFG.noteEn || 'Your answers go only to the Mistique Journey team and are kept private.')}</span></p>
   </div>`;
 
 // ── Draft: saved on this device only ────────────────────────────────────────

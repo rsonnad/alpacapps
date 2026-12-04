@@ -173,9 +173,6 @@ export const SECTIONS = [
       { id: 'us_friends', type: 'textarea',
         en: 'Your friends in the USA: who, which city, and how you know them',
         th: 'เพื่อนที่อยู่ในอเมริกา: เป็นใคร อยู่เมืองไหน และรู้จักกันอย่างไร' },
-      { id: 'how_know_us', type: 'textarea',
-        en: 'How do you know our team, and who have you met in person?',
-        th: 'รู้จักทีมเราจากใคร และเคยเจอใครตัวจริงบ้าง' },
     ],
   },
   {
