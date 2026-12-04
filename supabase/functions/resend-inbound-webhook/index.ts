@@ -1601,6 +1601,12 @@ async function handlePaiEmail(
     return;
   }
 
+  // Admin forwarding a Venmo/Zelle notice for a property lease (e.g. Sharingwood rent) -> record it.
+  if (await handleForwardedLeasePayment(supabase, resendApiKey, emailRecord, verifiedUser)) {
+    await sendPaiReply(resendApiKey, senderEmail, "Got it. I recorded that payment as rent in accounting; the daily rent check counts it now.", subject, bodyText || bodyHtml || "");
+    return;
+  }
+
   if (classification.type === "receipt" && hasAttachments) {
     // === RECEIPT: Extract vendor info, create purchase record, upload receipt ===
     console.log("Processing receipt email...");
@@ -1917,6 +1923,139 @@ async function handlePaiEmail(
       console.log(`PAI email forwarded to admin (classified as 'other')`);
     }
   }
+}
+
+// =============================================
+// PROPERTY LEASE PAYMENTS (e.g. Sharingwood)
+// =============================================
+// Leases on other properties live in property_leases (no assignment/people rows needed). A payment
+// whose sender name contains one of a lease's payer_names is that lease's rent: record it straight
+// away so the daily rent check (view current_renters) sees it, and tell the team.
+
+interface IncomingPayment {
+  amount: number;
+  senderName: string;
+  method: "venmo" | "zelle";
+  txnId: string | null;
+  memo?: string | null;
+}
+
+function addDaysIso(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().split("T")[0];
+}
+
+/** Returns true when the payment matched a property lease and was recorded (or was already recorded). */
+async function recordPropertyLeasePayment(
+  supabase: any,
+  resendApiKey: string,
+  pay: IncomingPayment,
+  forwardedBy?: string,
+): Promise<boolean> {
+  const sender = (pay.senderName || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!sender || !(pay.amount > 0)) return false;
+  const today = new Date().toISOString().split("T")[0];
+  const { data: leases } = await supabase
+    .from("property_leases")
+    .select("id, property, unit, tenant_names, person_ids, payer_names, monthly_rent, end_date")
+    .lte("start_date", today);
+  const lease = (leases || []).find((l: any) =>
+    (!l.end_date || l.end_date >= addDaysIso(today, -62)) &&
+    (l.payer_names || []).some((n: string) => n && sender.includes(n.toLowerCase())));
+  if (!lease) return false;
+
+  const label = `${lease.property} ${lease.unit}`;
+  const note = pay.txnId
+    ? `${pay.method === "venmo" ? "Venmo receipt" : "Zelle conf"}: ${pay.txnId}`
+    : `${pay.method} ${label} ${pay.senderName} ${pay.amount} ${today}`;
+  const { data: existing } = await supabase.from("ledger").select("id").eq("notes", note).limit(1).maybeSingle();
+  if (existing) {
+    console.log(`Lease payment ${note} already recorded, skipping`);
+    return true;
+  }
+
+  const memoStr = pay.memo ? ` — "${pay.memo}"` : "";
+  const { error } = await supabase.from("ledger").insert({
+    direction: "income",
+    category: "rent",
+    amount: pay.amount,
+    payment_method: pay.method,
+    transaction_date: today,
+    person_id: lease.person_ids?.[0] || null,
+    person_name: pay.senderName,
+    status: "pending",
+    description: `${label} rent (${lease.tenant_names}) by ${pay.method} from ${pay.senderName}${memoStr}`,
+    notes: note,
+    recorded_by: forwardedBy ? `system:lease-payment-forward:${forwardedBy}` : "system:lease-payment-email",
+    is_test: false,
+  });
+  if (error) {
+    console.error(`Lease payment insert failed: ${error.message}`);
+    return false;
+  }
+  console.log(`Recorded ${label} rent: $${pay.amount} from ${pay.senderName}`);
+
+  const amt = `$${pay.amount.toFixed(2)}`;
+  const vs = Number(lease.monthly_rent) !== pay.amount ? ` (lease rent is $${Number(lease.monthly_rent).toFixed(2)})` : "";
+  try {
+    await fetch(`${RESEND_API_URL}/emails`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: SENDER_MAP.pai.from,
+        reply_to: SENDER_MAP.pai.reply_to,
+        to: ["team@alpacaplayhouse.com"],
+        subject: `${label} rent recorded: ${amt} from ${pay.senderName}`,
+        text: `Recorded ${amt}${vs} by ${pay.method} from ${pay.senderName} as ${label} rent ` +
+          `(${lease.tenant_names}) on ${today}${pay.memo ? `, memo "${pay.memo}"` : ""}.` +
+          `${forwardedBy ? `\nForwarded by ${forwardedBy}.` : ""}\n\nThe daily rent check counts it from now on. ` +
+          `Accounting: ${absoluteUrl(ROUTES.admin.accounting)}`,
+      }),
+    });
+  } catch (err) {
+    console.error("Lease payment notice failed:", err);
+  }
+  return true;
+}
+
+/** Common Zelle alert wordings not covered by parseZellePayment ("NAME sent you $X", "You received $X from NAME"). */
+function parseZelleForwardLoose(text: string): ZellePayment | null {
+  const t = text.replace(/\s+/g, " ");
+  let m = t.match(/([A-Z][A-Za-z&.' -]{2,60}?) sent you \$([\d,]+\.\d{2})/);
+  if (m) return { amount: parseFloat(m[2].replace(/,/g, "")), senderName: m[1].trim(), confirmationNumber: null, bank: "zelle" };
+  m = t.match(/You (?:have )?received \$([\d,]+\.\d{2}) from ([A-Za-z&.' -]{2,60}?)(?: with Zelle| via Zelle|\.|,| on | -|$)/i);
+  if (m) return { amount: parseFloat(m[1].replace(/,/g, "")), senderName: m[2].trim(), confirmationNumber: null, bank: "zelle" };
+  return null;
+}
+
+/**
+ * pai@ forwards: an admin (DMARC-verified) forwards a Venmo or Zelle notice from their own account.
+ * Parse the forwarded text and record it if it is a property-lease payment. Returns true if handled.
+ */
+async function handleForwardedLeasePayment(
+  supabase: any,
+  resendApiKey: string,
+  emailRecord: any,
+  user: any,
+): Promise<boolean> {
+  if (!user || user.role !== "admin") return false;
+  const text = (emailRecord.body_text?.trim() ? emailRecord.body_text : htmlToPlainText(emailRecord.body_html || "")) +
+    "\n" + (emailRecord.subject || "");
+  if (!/venmo|zelle/i.test(text)) return false;
+  let pay: IncomingPayment | null = null;
+  const v = parseVenmoPayment(text, "venmo.com");
+  if (v) pay = { amount: v.amount, senderName: v.senderName, method: "venmo", txnId: v.transactionId, memo: v.memo };
+  if (!pay) {
+    const z = parseZellePayment(text) || parseZelleForwardLoose(text);
+    if (z) pay = { amount: z.amount, senderName: z.senderName, method: "zelle", txnId: z.confirmationNumber };
+  }
+  if (!pay) return false;
+  const ok = await recordPropertyLeasePayment(supabase, resendApiKey, pay, user.email);
+  if (ok) {
+    await supabase.from("inbound_emails").update({ route_action: "lease_payment_recorded" }).eq("id", emailRecord.id);
+  }
+  return ok;
 }
 
 // =============================================
@@ -3232,6 +3371,8 @@ async function handlePaymentEmail(
 
   console.log(`Parsed Zelle payment: $${parsed.amount} from ${parsed.senderName}, conf#${parsed.confirmationNumber}`);
 
+  if (await recordPropertyLeasePayment(supabase, resendApiKey, { amount: parsed.amount, senderName: parsed.senderName, method: "zelle", txnId: parsed.confirmationNumber })) return;
+
   // 2. Tier 1: Name match
   const nameMatch = await matchByName(supabase, parsed.senderName);
 
@@ -3708,6 +3849,8 @@ async function handleParsedVenmoPayment(
       return;
     }
   }
+
+  if (await recordPropertyLeasePayment(supabase, resendApiKey, { amount: venmo.amount, senderName: venmo.senderName, method: "venmo", txnId: venmo.transactionId, memo: venmo.memo })) return;
 
   const nameMatch = await matchByName(supabase, venmo.senderName);
   const today = new Date().toISOString().split("T")[0];
