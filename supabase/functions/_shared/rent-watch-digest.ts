@@ -91,7 +91,7 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
     const { data: gapRows, error: gErr } = await supabase.from("renter_gaps").select("*");
     if (gErr) throw gErr;
     const gaps: string[] = (gapRows || []).map((g: any) =>
-      `${g.name} (${g.rental}, ${g.start_date} to ${g.end_date || "open"}): ${g.reason}, so rent is not being checked`);
+      `${g.name} (${g.rental}${g.start_date ? `, ${g.start_date}` : ""}${g.end_date ? ` to ${g.end_date}` : g.start_date ? " onward" : ""}): ${g.reason}, so rent is not being checked`);
     if (!watches.length && !gaps.length) return json({ ok: true, note: "no current renters", today });
 
     const since = new Date(Date.parse(`${prev}-01T12:00:00Z`) - 20 * 86400000).toISOString().slice(0, 10);
