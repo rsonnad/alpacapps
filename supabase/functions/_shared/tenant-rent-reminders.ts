@@ -12,7 +12,7 @@
  * need a row with send_to_tenant = true. A renter not switched on gets a [PREVIEW] copy sent to the
  * owner instead, naming the tenant it would have gone to. Renters are skipped
  * entirely when their settings row has a skip_reason, and other-property leases (kind 'lease')
- * are skipped unless their row sets include_lease, because those payments are not in the ledger.
+ * are skipped unless their row sets include_lease (Rahul manages those tenants himself).
  *
  * Every send or preview is logged in payment_reminders (source_type 'rent_tenant', status 'sent'
  * or 'preview'); previews and real sends are deduplicated separately.
@@ -166,7 +166,7 @@ export async function runTenantRentReminders(supabase: any, body: any): Promise<
       const label = `${r.name} (${r.rental})`;
       if (setting?.skip_reason) { report.push({ renter: label, skipped: setting.skip_reason }); continue; }
       if (r.kind === "lease" && !setting?.include_lease) {
-        report.push({ renter: label, skipped: "other-property lease; payments are not recorded in the ledger" });
+        report.push({ renter: label, skipped: "other-property lease; tenant reminders are off unless include_lease is set" });
         continue;
       }
       const watch: RentWatch = {
