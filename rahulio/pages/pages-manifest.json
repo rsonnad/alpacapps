@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-04T00:59:56.857Z",
+  "generatedAt": "2026-12-04T05:11:48.729Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
     {
-      "path": "daveposters/index.html",
-      "title": "Acoustic Reckoning · Woodstock poster gallery",
-      "section": null,
-      "modifiedAt": "2026-12-04T00:49:44.000Z"
-    },
-    {
       "path": "daveposters/full-poster-comparison.html",
       "title": "Full poster comparison",
       "section": null,
-      "modifiedAt": "2026-12-04T00:42:35.000Z"
+      "modifiedAt": "2026-12-04T05:10:46.000Z"
+    },
+    {
+      "path": "daveposters/index.html",
+      "title": "Acoustic Reckoning · Woodstock poster gallery",
+      "section": null,
+      "modifiedAt": "2026-12-04T05:10:46.000Z"
     },
     {
       "path": "daveposters/studies.html",

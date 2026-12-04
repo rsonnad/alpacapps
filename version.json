@@ -1,12 +1,12 @@
 {
-  "version": "v261203.24 6:49p",
-  "release": 2131,
-  "sha": "1b6501b899",
-  "fullSha": "1b6501b899c6e32601879072b14e7ae2c426f059",
+  "version": "v261203.25 11:10p",
+  "release": 2132,
+  "sha": "75e5d47ba3",
+  "fullSha": "75e5d47ba39b8210809a2257c37e55aa28ca8580",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T00:49:44+00:00",
-  "commits": [{"sha":"1b6501b899","message":"Refine the foreground silhouettes in Set 38 previews","author":"Blotto"}]
+  "machine": "runnervm3lb7s",
+  "pushedAt": "2026-12-04T05:10:46+00:00",
+  "commits": [{"sha":"75e5d47ba3","message":"Add Set 39 from the selected Set 38 pose","author":"Blotto"}]
 }
