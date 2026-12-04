@@ -1,12 +1,12 @@
 {
-  "version": "v261204.08 3:56a",
-  "release": 2140,
-  "sha": "024af724a6",
-  "fullSha": "024af724a67615cf00e89d85ec5190475eebd894",
+  "version": "v261204.09 2:30p",
+  "release": 2141,
+  "sha": "5ccb8516d3",
+  "fullSha": "5ccb8516d30fc1380b444c767afe1dc9f021c8ce",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T09:56:29+00:00",
-  "commits": [{"sha":"024af724a6","message":"Add Set 41 standing-stage review poster","author":"Blotto"}]
+  "pushedAt": "2026-12-04T20:30:43+00:00",
+  "commits": [{"sha":"5ccb8516d3","message":"Mistiq visaqs: short second follow-up page (Kuwait dates, job history, income docs, family ties)","author":"Blotto"}]
 }
