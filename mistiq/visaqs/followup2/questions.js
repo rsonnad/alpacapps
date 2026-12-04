@@ -1,0 +1,138 @@
+// Mistiq US-visit questionnaire — second follow-up (Thai first, English below).
+// Short page: only the details still needed after the first follow-up.
+// Rendered by ../visaqs.js; same types as ../questions.js.
+// This page is public: no names or answers from any submission appear here.
+
+export const SECTIONS = [
+  {
+    id: 'kuwait',
+    en: 'Working in Kuwait',
+    th: 'การทำงานที่คูเวต',
+    intro: {
+      th: 'ใบสมัครวีซ่าต้องใช้วันที่ที่ถูกต้อง ให้ดูจากวีซ่าคูเวตและตราเข้าออกในพาสปอร์ตเล่มเก่า แล้วถ่ายรูปหน้านั้นส่งทาง WhatsApp ด้วย',
+      en: 'The visa form needs exact dates. Check the Kuwait visa and the entry/exit stamps in your old passport, and send a photo of those pages on WhatsApp too.',
+    },
+    questions: [
+      { id: 'kuwait_start', type: 'text',
+        en: 'When did you go to Kuwait? (month and year)',
+        th: 'ไปคูเวตเมื่อไร (เดือนและปี)' },
+      { id: 'kuwait_end', type: 'text',
+        en: 'When did you come back to Thailand? (month and year)',
+        th: 'กลับมาไทยเมื่อไร (เดือนและปี)' },
+      { id: 'kuwait_calendar', type: 'radio',
+        en: 'Which calendar are the years you wrote in?',
+        th: 'ปีที่เขียนมา เป็นปีแบบไหน',
+        opts: [
+          ['Thai year (B.E., e.g. 2560)', 'ปี พ.ศ. (เช่น 2560)'],
+          ['Western year (A.D., e.g. 2017)', 'ปี ค.ศ. (เช่น 2017)'],
+        ] },
+    ],
+  },
+  {
+    id: 'jobs',
+    en: 'Your jobs in the last 10 years',
+    th: 'งานที่ทำใน 10 ปีที่ผ่านมา',
+    intro: {
+      th: 'เขียนทุกที่ที่เคยทำ ตั้งแต่กลับจากคูเวตจนถึงที่ทำงานตอนนี้ ถ้ามีช่วงที่ไม่ได้ทำงาน บอกตรงๆ ว่าทำอะไรอยู่ ช่วงว่างไม่ผิด แต่ช่วงที่หายไปเฉยๆ ดูไม่ดี',
+      en: 'List every job from your return from Kuwait up to your current job. If there was time without work, say what you were doing. A gap is fine; missing years look bad.',
+    },
+    questions: [
+      { id: 'job_history', type: 'textarea',
+        en: 'Each job: workplace name, city, start year, end year',
+        th: 'แต่ละงาน: ชื่อที่ทำงาน เมือง ปีเริ่ม ปีออก' },
+      { id: 'job_gaps', type: 'textarea',
+        en: 'Any time without work: when, and what you were doing',
+        th: 'ช่วงที่ไม่ได้ทำงาน: ช่วงไหน และทำอะไรอยู่' },
+    ],
+  },
+  {
+    id: 'contact',
+    en: 'Email and name',
+    th: 'อีเมลและชื่อ',
+    questions: [
+      { id: 'full_name', type: 'text', req: true,
+        en: 'Your full name in Thai',
+        th: 'ชื่อ-นามสกุล ภาษาไทย' },
+      { id: 'email', type: 'text',
+        en: 'Your email address, typed carefully letter by letter',
+        th: 'อีเมลที่ใช้อยู่ พิมพ์ให้ถูกทุกตัวอักษร' },
+    ],
+  },
+  {
+    id: 'income',
+    en: 'Your income',
+    th: 'รายได้',
+    intro: {
+      th: 'ตัวเลขจากเอกสารน่าเชื่อกว่าการกะประมาณ กรุณาส่งรูปสลิปเงินเดือน 3–6 เดือนล่าสุด และรายการเดินบัญชี (statement) 6 เดือน จากธนาคารที่เงินเดือนเข้า ทาง WhatsApp',
+      en: 'Numbers from documents are more credible than estimates. Please send photos of your last 3–6 payslips and 6 months of statements from the bank your pay goes into, on WhatsApp.',
+    },
+    questions: [
+      { id: 'income_meaning', type: 'radio', other: true, detailFor: ['Other'],
+        en: 'The 25,000–40,000 baht you wrote before: what is it?',
+        th: 'ตัวเลข 25,000–40,000 บาท ที่เขียนมาก่อนหน้านี้ คืออะไร',
+        opts: [
+          ['My total income per month (salary + per-massage pay)', 'รายได้รวมต่อเดือน (เงินเดือน + ค่ามือ)'],
+          ['My fixed salary only', 'เงินเดือนประจำอย่างเดียว'],
+          ['Other', 'อื่นๆ'],
+        ] },
+      { id: 'fixed_salary', type: 'text',
+        en: 'Fixed salary per month, if any (baht)',
+        th: 'เงินเดือนประจำต่อเดือน ถ้ามี (บาท)' },
+      { id: 'payslips_can_send', type: 'radio',
+        en: 'Can you send payslips and bank statements?',
+        th: 'ส่งสลิปเงินเดือนและ statement ธนาคารได้ไหม',
+        opts: [
+          ['Yes, I will send them on WhatsApp', 'ได้ จะส่งทาง WhatsApp'],
+          ['Payslips only', 'ส่งได้แค่สลิปเงินเดือน'],
+          ['Bank statements only', 'ส่งได้แค่ statement'],
+          ['Not sure', 'ไม่แน่ใจ'],
+        ] },
+    ],
+  },
+  {
+    id: 'family',
+    en: 'Family and life in Thailand',
+    th: 'ครอบครัวและชีวิตที่ไทย',
+    intro: {
+      th: 'เจ้าหน้าที่สถานทูตจะดูว่าชีวิตที่ไทยมีอะไรให้กลับมา ตอบตามความจริง แต่ให้ครบ',
+      en: 'The embassy officer looks at what in your life in Thailand brings you back. Answer truthfully, but completely.',
+    },
+    questions: [
+      { id: 'family_khonkaen', type: 'textarea',
+        en: 'Who in your family lives in Khon Kaen or elsewhere in Thailand? (parents, children, brothers, sisters)',
+        th: 'ครอบครัวที่ขอนแก่นหรือที่อื่นในไทย มีใครบ้าง (พ่อแม่ ลูก พี่น้อง)' },
+      { id: 'support_family', type: 'radio',
+        en: 'Do you send money to your family?',
+        th: 'ส่งเงินให้ครอบครัวไหม',
+        opts: [
+          ['Yes, by bank transfer', 'ส่ง โอนผ่านธนาคาร'],
+          ['Yes, in cash', 'ส่ง เป็นเงินสด'],
+          ['No', 'ไม่ได้ส่ง'],
+        ] },
+      { id: 'support_amount', type: 'text',
+        en: 'If yes: about how much, and how often?',
+        th: 'ถ้าส่ง: ประมาณเท่าไร บ่อยแค่ไหน' },
+      { id: 'house_registration', type: 'radio',
+        en: 'Is your name in a house registration (ทะเบียนบ้าน)? Where?',
+        th: 'มีชื่อในทะเบียนบ้านไหม ที่ไหน',
+        other: true, detailFor: ['Yes, somewhere else'],
+        opts: [
+          ['Yes, in Khon Kaen', 'มี ที่ขอนแก่น'],
+          ['Yes, somewhere else', 'มี ที่อื่น'],
+          ['Not sure', 'ไม่แน่ใจ'],
+        ] },
+      { id: 'property', type: 'textarea',
+        en: 'Anything you own or pay for in Thailand: land, house, car, motorbike, savings, loans you are paying off',
+        th: 'สิ่งที่มีหรือต้องผ่อนที่ไทย: ที่ดิน บ้าน รถยนต์ มอเตอร์ไซค์ เงินออม หนี้ที่ต้องผ่อน' },
+      { id: 'future_plans', type: 'textarea',
+        en: 'Your plans for your life in Thailand in the next few years',
+        th: 'แผนชีวิตที่ไทยในอีกไม่กี่ปีข้างหน้า' },
+      { id: 'anything_else', type: 'textarea',
+        en: 'Anything else you want to add or correct',
+        th: 'มีอะไรอยากเพิ่มเติมหรือแก้ไขไหม' },
+      { id: 'consent', type: 'consent', req: true,
+        en: 'My answers are true as far as I know. I agree that these answers may be kept privately to plan my visit.',
+        th: 'คำตอบของฉันเป็นความจริงเท่าที่ทราบ และฉันยินยอมให้เก็บคำตอบนี้ไว้เป็นความลับ เพื่อวางแผนการเดินทางของฉัน' },
+    ],
+  },
+];
