@@ -1,12 +1,12 @@
 {
-  "version": "v261204.03 3:06a",
-  "release": 2135,
-  "sha": "2a978f9f20",
-  "fullSha": "2a978f9f2063e15125d8fa12b709213dea942e4c",
+  "version": "v261204.04 3:09a",
+  "release": 2136,
+  "sha": "e7010d3a70",
+  "fullSha": "e7010d3a70f1e25ffd9dab09ed0a0bb2d59c575b",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T09:06:42+00:00",
-  "commits": [{"sha":"2a978f9f20","message":"Tenant reminders: update lease skip wording","author":"Blotto"}]
+  "pushedAt": "2026-12-04T09:09:36+00:00",
+  "commits": [{"sha":"e7010d3a70","message":"Mistiq visaqs follow-up: detailed income section","author":"Blotto"}]
 }
