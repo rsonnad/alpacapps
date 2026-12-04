@@ -1,12 +1,12 @@
 {
-  "version": "v261203.18 6:22p",
-  "release": 2125,
-  "sha": "d326c47683",
-  "fullSha": "d326c47683e6772dfae6233c4aa12323fa2cd381",
+  "version": "v261203.22 6:30p",
+  "release": 2129,
+  "sha": "db2b7acee9",
+  "fullSha": "db2b7acee9e13b4877265b86fd3881aa3119b63b",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T00:22:17+00:00",
-  "commits": [{"sha":"d326c47683","message":"Rent check reads live lease records instead of a hand-kept list","author":"Blotto"}]
+  "pushedAt": "2026-12-04T00:30:59+00:00",
+  "commits": [{"sha":"db2b7acee9","message":"Tenant rent reminders from current_renters, preview-only","author":"Blotto"}]
 }
