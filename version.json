@@ -1,12 +1,12 @@
 {
-  "version": "v261204.09 2:30p",
-  "release": 2141,
-  "sha": "5ccb8516d3",
-  "fullSha": "5ccb8516d30fc1380b444c767afe1dc9f021c8ce",
+  "version": "v261205.01 12:29p",
+  "release": 2142,
+  "sha": "5829780b64",
+  "fullSha": "5829780b64b3f147fe2f52cfed39ea2efaacd070",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-04T20:30:43+00:00",
-  "commits": [{"sha":"5ccb8516d3","message":"Mistiq visaqs: short second follow-up page (Kuwait dates, job history, income docs, family ties)","author":"Blotto"}]
+  "pushedAt": "2026-12-05T18:29:47+00:00",
+  "commits": [{"sha":"5829780b64","message":"Publish pondside bird feeder designs and composite tray plans","author":"Blotto"}]
 }
