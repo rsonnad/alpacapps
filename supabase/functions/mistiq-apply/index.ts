@@ -173,6 +173,69 @@ serve(async (req) => {
       })
     }
 
+    // --- VISA_PHOTO: one document photo or PDF from /mistiq/visaqs/photos/ ---
+    // Saved to the private R2 bucket and emailed as an attachment. Every file
+    // of one sending shares a batch id, so Gmail threads them together.
+    if (action === 'visa_photo') {
+      const MAX_BYTES = 8 * 1024 * 1024
+      const TYPES: Record<string, string> = {
+        'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+        'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf',
+      }
+      const bad = (msg: string) => new Response(JSON.stringify({ error: msg }), {
+        status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      })
+      const type = String(data.type || '')
+      const ext = TYPES[type]
+      if (!ext) return bad('unsupported file type')
+      let bytes: Uint8Array
+      try {
+        const bin = atob(String(data.data || ''))
+        bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+      } catch { return bad('bad file data') }
+      if (bytes.length === 0 || bytes.length > MAX_BYTES) return bad('file too large')
+
+      const clip = (v: unknown, n: number) => String(v ?? '').slice(0, n)
+      const batch = clip(data.batch, 40).replace(/[^a-zA-Z0-9-]/g, '') || crypto.randomUUID()
+      const name = clip(data.name, 80) || 'Unknown'
+      const note = clip(data.note, 1000)
+      const index = Number(data.index) || 1
+      const total = Number(data.total) || 1
+      const origName = clip(data.filename, 120).replace(/[^\p{L}\p{N}._ -]/gu, '_') || `file.${ext}`
+
+      const day = new Date().toISOString().slice(0, 10)
+      const r2Key = `visaqs/photos/${day}-${batch}/${String(index).padStart(2, '0')}.${ext}`
+      await uploadToR2(r2Key, bytes, type, { bucket: VISAQS_BUCKET, envPrefix: 'MISTIQ_' })
+
+      const { error: dbError } = await supabase.from('mistiq_events').insert({
+        event_type: 'visa_photo',
+        page: 'visaqs-photos',
+        lang: 'th',
+        metadata: { r2_bucket: VISAQS_BUCKET, r2_key: r2Key, batch, index, total },
+      })
+      if (dbError) console.error('visa_photo event insert error:', dbError)
+
+      const emailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: 'Mistique Journey <noreply@alpacaplayhouse.com>',
+          to: ['rahulioson@gmail.com'],
+          subject: `US visit documents — ${name} (${batch.slice(0, 8)})`,
+          html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#3d3d3d;">
+            <p><b>File ${index} of ${total}</b> from ${escHtml(name)}: ${escHtml(origName)}</p>
+            ${note ? `<p style="white-space:pre-wrap;"><b>Note:</b> ${escHtml(note)}</p>` : ''}
+            <p style="font-size:12px;color:#6b6b6b;">Saved privately in R2: ${escHtml(VISAQS_BUCKET)}/${escHtml(r2Key)}</p></div>`,
+          attachments: [{ filename: `${String(index).padStart(2, '0')}-${origName}`, content: String(data.data) }],
+        }),
+      })
+      if (!emailRes.ok) console.error('visa_photo Resend error:', await emailRes.text())
+
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      })
+    }
+
     return new Response(JSON.stringify({ error: 'Unknown action' }), {
       status: 400,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
