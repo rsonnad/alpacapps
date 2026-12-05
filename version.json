@@ -1,12 +1,12 @@
 {
-  "version": "v261205.01 12:29p",
-  "release": 2142,
-  "sha": "5829780b64",
-  "fullSha": "5829780b64b3f147fe2f52cfed39ea2efaacd070",
+  "version": "v261205.02 1:05p",
+  "release": 2143,
+  "sha": "665c8b31f5",
+  "fullSha": "665c8b31f5deafbda7982ddb17c6e2f9c08f36a7",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-05T18:29:47+00:00",
-  "commits": [{"sha":"5829780b64","message":"Publish pondside bird feeder designs and composite tray plans","author":"Blotto"}]
+  "pushedAt": "2026-12-05T19:05:38+00:00",
+  "commits": [{"sha":"665c8b31f5","message":"Mistiq visaqs: private document photo upload page (R2 + emailed attachments)","author":"Blotto"}]
 }
