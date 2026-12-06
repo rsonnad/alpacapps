@@ -1,12 +1,12 @@
 {
-  "version": "v261206.01 5:25p",
-  "release": 2144,
-  "sha": "7668b17f4a",
-  "fullSha": "7668b17f4a20048e1fac623ae0f08af820fb2060",
+  "version": "v261206.02 5:27p",
+  "release": 2145,
+  "sha": "7003f9852e",
+  "fullSha": "7003f9852ed872d0084382c88973dc85d2b6f94f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-06T23:25:16+00:00",
-  "commits": [{"sha":"7668b17f4a","message":"Add synchronized visual track for Night Comes On","author":"Blotto"}]
+  "pushedAt": "2026-12-06T23:27:38+00:00",
+  "commits": [{"sha":"7003f9852e","message":"Add companion controls when recording embeds are blocked","author":"Blotto"}]
 }
