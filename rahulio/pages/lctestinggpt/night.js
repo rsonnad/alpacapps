@@ -36,6 +36,10 @@ const position = document.getElementById("position");
 const note = document.getElementById("player-note");
 const audioFile = document.getElementById("audio-file");
 const localAudio = document.getElementById("local-audio");
+const playerFrame = document.querySelector(".player-frame");
+const companion = document.getElementById("companion");
+const visualPlay = document.getElementById("visual-play");
+const visualSeek = document.getElementById("visual-seek");
 const buttons = [...document.querySelectorAll("#chapters button")];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const atlas = new Image();
@@ -45,6 +49,7 @@ let player;
 let localSourceUrl;
 let ready = false;
 let previewTime = 0;
+let visualStartedAt;
 let activeScene = -1;
 let lastFrame = "";
 let queuedTime;
@@ -109,7 +114,10 @@ function drawAtmosphere(shot, time, width, height) {
 }
 
 function display(time) {
-  position.textContent = formatTime(time);
+  const elapsed = formatTime(time);
+  if (position.textContent !== elapsed) position.textContent = elapsed;
+  if (!companion.hidden && document.activeElement !== visualSeek) visualSeek.value = time;
+  visualSeek.setAttribute("aria-valuetext", elapsed);
   const index = shots.findLastIndex(shot => time >= shot.at);
   const shot = shots[index];
   if (time < lastTime || time - lastTime > .55) dissolve = false;
@@ -143,11 +151,18 @@ function display(time) {
   if (!reduceMotion.matches) drawAtmosphere(shot, time, width, height);
 }
 
+function updateVisualClock(running) {
+  previewTime = readClock();
+  if (running && previewTime >= 280) previewTime = 0;
+  visualStartedAt = running ? performance.now() : undefined;
+  visualPlay.textContent = running ? "Pause visuals" : previewTime > 0 && previewTime < 280 ? "Resume visuals" : "Start visuals";
+}
+
 function readClock() {
   const time = localSourceUrl
     ? localAudio.currentTime
-    : ready ? player.getCurrentTime() : previewTime;
-  return Number.isFinite(time) ? Math.max(0, time) : 0;
+    : ready ? player.getCurrentTime() : previewTime + (visualStartedAt === undefined ? 0 : (performance.now() - visualStartedAt) / 1000);
+  return Number.isFinite(time) ? clamp(time, 0, 280) : 0;
 }
 
 function tick(now) {
@@ -155,6 +170,7 @@ function tick(now) {
   if (now - lastPoll < 42) return;
   lastPoll = now;
   const time = readClock();
+  if (visualStartedAt !== undefined && time >= 280) updateVisualClock(false);
   const key = [time.toFixed(2), canvas.clientWidth, canvas.clientHeight, reduceMotion.matches].join(":");
   if (key !== lastFrame) {
     display(time);
@@ -164,8 +180,10 @@ function tick(now) {
 
 function playbackUnavailable() {
   ready = false;
+  playerFrame.hidden = true;
   if (localSourceUrl) return;
-  note.textContent = "YouTube playback is unavailable here. Choose the studio recording as an audio file to play it in sync.";
+  note.textContent = "YouTube doesn’t allow this recording to play here. Use an audio file for automatic sync, or run the visuals alongside your player.";
+  companion.hidden = false;
   document.getElementById("local-source").open = true;
 }
 
@@ -183,16 +201,27 @@ buttons.forEach(button => {
         player.seekTo(time, true);
       }
     } else {
+      visualSeek.value = time;
+      if (visualStartedAt !== undefined) visualStartedAt = performance.now();
       queuedTime = time;
     }
     display(time);
   });
 });
 
+visualPlay.addEventListener("click", () => updateVisualClock(visualStartedAt === undefined));
+visualSeek.addEventListener("input", () => {
+  previewTime = Number(visualSeek.value);
+  if (visualStartedAt !== undefined) visualStartedAt = performance.now();
+  display(previewTime);
+});
+
 audioFile.addEventListener("change", () => {
   const [file] = audioFile.files;
   if (!file) return;
   if (ready) player.pauseVideo();
+  updateVisualClock(false);
+  companion.hidden = true;
   if (localSourceUrl) URL.revokeObjectURL(localSourceUrl);
   localSourceUrl = URL.createObjectURL(file);
   localAudio.src = localSourceUrl;
@@ -209,6 +238,7 @@ localAudio.addEventListener("error", () => {
   localSourceUrl = undefined;
   localAudio.hidden = true;
   note.textContent = "This browser could not play the selected audio file. Try an MP3 or M4A copy of the studio recording.";
+  companion.hidden = ready;
 });
 
 atlas.addEventListener("load", () => { lastFrame = ""; });
@@ -227,7 +257,10 @@ window.onYouTubeIframeAPIReady = () => {
     events: {
       onReady() {
         clearTimeout(playerTimeout);
+        updateVisualClock(false);
         ready = true;
+        playerFrame.hidden = false;
+        companion.hidden = true;
         player.getIframe().title = "Leonard Cohen — Night Comes On, official recording";
         if (!localSourceUrl) {
           note.textContent = "Use the YouTube player to start. The visuals follow as you play, pause or seek.";

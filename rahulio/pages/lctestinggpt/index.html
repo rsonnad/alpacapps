@@ -43,6 +43,15 @@
           <h2>Play the recording</h2>
           <p id="player-note" role="status">Use the YouTube player to start. The visuals follow as you play, pause or seek.</p>
           <p><a href="https://www.youtube.com/watch?v=a_liGf7sZx8" target="_blank" rel="noopener">Open the official recording on YouTube ↗</a></p>
+          <details id="companion" hidden>
+            <summary>Follow playback in another tab or app</summary>
+            <p>Start both at 0:00. If you pause or seek in your player, match its position here.</p>
+            <div class="companion-controls">
+              <button id="visual-play" type="button">Start visuals</button>
+              <label for="visual-seek" class="visually-hidden">Visual playback position</label>
+              <input id="visual-seek" type="range" min="0" max="280" step=".1" value="0">
+            </div>
+          </details>
           <details id="local-source">
             <summary>Use an audio file</summary>
             <label for="audio-file">Choose the 4:40 studio recording from <cite>Various Positions</cite></label>
