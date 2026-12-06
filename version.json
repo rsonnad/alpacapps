@@ -1,12 +1,12 @@
 {
-  "version": "v261205.02 1:05p",
-  "release": 2143,
-  "sha": "665c8b31f5",
-  "fullSha": "665c8b31f5deafbda7982ddb17c6e2f9c08f36a7",
+  "version": "v261206.01 5:25p",
+  "release": 2144,
+  "sha": "7668b17f4a",
+  "fullSha": "7668b17f4a20048e1fac623ae0f08af820fb2060",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-05T19:05:38+00:00",
-  "commits": [{"sha":"665c8b31f5","message":"Mistiq visaqs: private document photo upload page (R2 + emailed attachments)","author":"Blotto"}]
+  "pushedAt": "2026-12-06T23:25:16+00:00",
+  "commits": [{"sha":"7668b17f4a","message":"Add synchronized visual track for Night Comes On","author":"Blotto"}]
 }
