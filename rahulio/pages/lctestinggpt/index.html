@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="An animated visual accompaniment to Leonard Cohen’s 1984 studio recording of Night Comes On.">
+  <title>Night Comes On · Leonard Cohen</title>
+  <link rel="preload" href="./night-scenes.webp" as="image">
+  <link rel="stylesheet" href="./night.css">
+  <script src="./night.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <p>Leonard Cohen <span>·</span> <cite>Various Positions</cite> <span>·</span> 1984</p>
+      <h1>Night Comes On</h1>
+    </header>
+
+    <section aria-label="Synchronized visual track" class="screening">
+      <div class="stage">
+        <canvas id="stage" role="img" aria-label="Snow falls over a marble headstone at dusk"></canvas>
+        <div class="stage-text">
+          <p id="scene-name" aria-live="polite">Marble and snow</p>
+          <time id="position">0:00</time>
+        </div>
+      </div>
+
+      <nav class="chapters" id="chapters" aria-label="Jump to a scene">
+        <button type="button" data-time="0" aria-current="true"><span>0:00</span>Marble and snow</button>
+        <button type="button" data-time="55.33"><span>0:55</span>Egypt</button>
+        <button type="button" data-time="103.44"><span>1:43</span>The kitchen</button>
+        <button type="button" data-time="152.67"><span>2:33</span>The willow</button>
+        <button type="button" data-time="202.20"><span>3:22</span>Evening bells</button>
+        <button type="button" data-time="244.62"><span>4:05</span>Back into the world</button>
+      </nav>
+
+      <div class="listening">
+        <div class="player-frame">
+          <div id="recording"></div>
+        </div>
+        <div class="listening-copy">
+          <h2>Play the recording</h2>
+          <p id="player-note" role="status">Use the YouTube player to start. The visuals follow as you play, pause or seek.</p>
+          <p><a href="https://www.youtube.com/watch?v=a_liGf7sZx8" target="_blank" rel="noopener">Open the official recording on YouTube ↗</a></p>
+          <details id="local-source">
+            <summary>Use an audio file</summary>
+            <label for="audio-file">Choose the 4:40 studio recording from <cite>Various Positions</cite></label>
+            <input id="audio-file" type="file" accept="audio/*,.m4a,.mp3,.flac,.wav,.aac,.ogg">
+            <audio id="local-audio" controls hidden></audio>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Listening notes</h2>
+      <div class="note">
+        <span>0:00 · 4:05</span>
+        <p>The mother’s voice joins the first and last scenes. Snow absorbs the light at the grave. At the end, the same blue night holds an open street and lights in the windows. The image follows the song’s turn from seeking shelter to going back among the living.</p>
+      </div>
+      <div class="note">
+        <span>0:55</span>
+        <p>The Egypt verse places the narrator’s father beside a broken promise of peace. Cohen performed for Israeli troops in the Sinai during the 1973 Yom Kippur War. That experience gives the desert scene historical resonance. The father belongs to the ballad’s story. <a href="https://mattifriedman.com/who-by-fire/">Matti Friedman’s <cite>Who By Fire</cite></a></p>
+      </div>
+      <div class="note">
+        <span>1:43 · 2:33</span>
+        <p>The children pull the narrator out of the kitchen and into play. The willow and fountain carry his longing back into prayer. Cohen published <cite>Book of Mercy</cite>, a collection of psalms, in the same year as <cite>Various Positions</cite>. <a href="https://tools.library.utoronto.ca/sites/default/public/finding_aids/brown286.pdf#page=10">University of Toronto’s Cohen papers</a></p>
+      </div>
+      <div class="note">
+        <span>3:22</span>
+        <p>Bells, a neighborhood bar and the possibility of seeing friends bring the song back to ordinary life. The final scene leaves the door light behind and follows the wet street out into the night.</p>
+      </div>
+      <p class="credits"><a href="https://www.leonardcohen.com/music/various-positions">Album credits</a> <span>·</span> <a href="https://www.lyricdown.com/lrc/leonard-cohen-night-comes-on-49208">Lyric cue reference</a></p>
+    </section>
+  </main>
+</body>
+</html>
