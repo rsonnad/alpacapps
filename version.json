@@ -1,12 +1,12 @@
 {
-  "version": "v261206.03 8:15p",
-  "release": 2146,
-  "sha": "319e85ef44",
-  "fullSha": "319e85ef44b2fb78696675d1e7389803d07c91eb",
+  "version": "v261207.01 3:50p",
+  "release": 2147,
+  "sha": "fe7576d7e1",
+  "fullSha": "fe7576d7e1587af114568e72f947c90ff4a117e8",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-07T02:15:33+00:00",
-  "commits": [{"sha":"319e85ef44","message":"Sharingwood: mark Unit 1B (Sauna House) rented from 12/1/2026, remove from listings","author":"Blotto"}]
+  "pushedAt": "2026-12-07T21:50:15+00:00",
+  "commits": [{"sha":"fe7576d7e1","message":"Govee watchdog: auto-reload the HA Govee integration when its lights die","author":"Muse (Almusca)"}]
 }
