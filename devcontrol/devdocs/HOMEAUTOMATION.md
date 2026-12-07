@@ -460,6 +460,18 @@ sudo launchctl list | grep homeassistant
 
 ---
 
+### Govee lights all `unavailable` (Govee watchdog)
+
+If Govee's cloud is slow while HA starts, HA cancels the Govee integration setup and its lights stay `unavailable` until the config entry is reloaded.
+
+- **Self-healing:** `scripts/govee-watchdog/govee-watchdog.py`, deployed to `~/scripts/govee-watchdog.py` on Alpuca, runs from the user crontab every 5 min. Log: `~/logs/govee-watchdog.log`. State and alert recipient: `~/.govee-watchdog/`.
+- **Reload signal:** entry not `loaded`, `light.string_lights` unavailable, 100+ Govee lights unavailable, or any dead "restored" placeholder. About 30 Govee lights are normally unavailable (offline devices).
+- **Limits:** confirmed on 2 checks, 9 min cooldown, max 3 per hour, hourly after 3 failed attempts (stops there if only placeholders remain), one alert email per incident. Never restarts HA.
+- **Check by hand:** `/usr/bin/python3 ~/scripts/govee-watchdog.py status`
+- **Disable:** remove its line with `crontab -e`.
+
+---
+
 ## 11. Quick Reference Commands
 
 > **For all lighting commands → `docs/LIGHTINGAUTOMATION.md`**
