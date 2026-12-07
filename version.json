@@ -1,12 +1,12 @@
 {
-  "version": "v261206.02 5:27p",
-  "release": 2145,
-  "sha": "7003f9852e",
-  "fullSha": "7003f9852ed872d0084382c88973dc85d2b6f94f",
+  "version": "v261206.03 8:15p",
+  "release": 2146,
+  "sha": "319e85ef44",
+  "fullSha": "319e85ef44b2fb78696675d1e7389803d07c91eb",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-06T23:27:38+00:00",
-  "commits": [{"sha":"7003f9852e","message":"Add companion controls when recording embeds are blocked","author":"Blotto"}]
+  "pushedAt": "2026-12-07T02:15:33+00:00",
+  "commits": [{"sha":"319e85ef44","message":"Sharingwood: mark Unit 1B (Sauna House) rented from 12/1/2026, remove from listings","author":"Blotto"}]
 }
