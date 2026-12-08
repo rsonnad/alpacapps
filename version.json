@@ -1,12 +1,12 @@
 {
-  "version": "v261208.01 2:20a",
-  "release": 2148,
-  "sha": "8bb2a7d385",
-  "fullSha": "8bb2a7d385a11568a3ff95137b66d72941912a06",
+  "version": "v261208.02 2:34a",
+  "release": 2149,
+  "sha": "3cb6904b7c",
+  "fullSha": "3cb6904b7c9b69564ab2a95c14b19d77da32424f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-128-43",
-  "pushedAt": "2026-12-08T08:20:19+00:00",
-  "commits": [{"sha":"8bb2a7d385","message":"Mistiq visaqs: private applicant portal (Google sign-in, open questions, document uploads, earlier answers)","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-08T08:34:17+00:00",
+  "commits": [{"sha":"3cb6904b7c","message":"Mistiq visaqs photos page: point applicants with a portal to it","author":"Blotto"}]
 }
