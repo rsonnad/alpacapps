@@ -92,6 +92,7 @@ function render() {
     <form class="vq-section" id="pt-qs" novalidate>
       <h2>คำถามที่ยังต้องตอบ <span class="pt-status ${todo ? 'todo' : 'done'}" id="pt-todo">${todo ? `เหลือ ${todo} ข้อ` : 'ตอบครบแล้ว ✓'}</span>
         <span class="vq-en">Open questions</span></h2>
+      ${data.actor === 'owner' && todo === open.length ? `<p class="pt-sent" style="background:#fff4e5">ยังไม่ได้ตอบในหน้านี้ <span class="vq-en">Owner view: none of these have been answered on the portal yet. Her earlier answers are at the bottom.</span></p>` : ''}
       ${open.map((q) => `
         <div class="vq-q" data-q="${esc(q.id)}">
           <label class="vq-label" for="pt-q-${esc(q.id)}"><span>${esc(q.th)}</span><span class="vq-en">${esc(q.en)}</span></label>
@@ -109,6 +110,8 @@ function render() {
 
     <div class="vq-section">
       <h2>ส่งรูปเอกสาร <span class="vq-en">Document photos</span></h2>
+      ${data.files.length ? `<p class="pt-sent">✓ ส่งมาแล้ว ${data.files.length} ไฟล์ <span class="vq-en">${data.files.length} file(s) already received, shown under each item below.</span></p>
+      <div class="pt-files pt-all">${data.files.map(fileTile).join('')}</div>` : ''}
       <p class="vq-section-intro">ถ่ายให้ชัด เห็นตัวหนังสือครบ ส่งรูปหรือไฟล์ PDF ได้หลายไฟล์ต่อหัวข้อ
         <span class="vq-en" style="display:block">Make the text clear and complete. You can send several photos or PDFs per item.</span></p>
       ${data.docs.map((d) => `
@@ -122,7 +125,7 @@ function render() {
     </div>
 
     <h2 style="color:var(--mistiq-accent);font-size:1.25rem;margin:28px 0 10px">คำตอบที่ส่งมาแล้ว <span class="vq-en" style="display:block;font-size:1rem;font-weight:400">Your earlier answers</span></h2>
-    ${data.forms.map((f) => formBlock(f)).join('')}
+    ${data.forms.map((f, i) => formBlock(f, data.actor === 'owner' || i === data.forms.length - 1)).join('')}
   `;
 
   $('pt-signout').onclick = signOut;
@@ -137,7 +140,7 @@ function fileTile(f) {
   return f.url ? `<a class="pt-file" href="${esc(f.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="pt-file">${inner}</div>`;
 }
 
-function formBlock(f) {
+function formBlock(f, open = false) {
   const date = new Date(f.submitted_at).toLocaleDateString('th-TH', { dateStyle: 'medium' });
   let lastSection = null;
   const rows = f.answers.map((a) => {
@@ -145,7 +148,7 @@ function formBlock(f) {
     lastSection = a.section;
     return `${head}<div class="pt-ans"><div class="q">${esc(a.q_th)} · ${esc(a.q_en)}</div><div class="a">${esc(a.answer)}</div></div>`;
   }).join('');
-  return `<details class="pt-form"><summary>${esc(f.title_th)} · ${esc(f.title_en)} (${esc(date)})</summary>${rows}</details>`;
+  return `<details class="pt-form"${open ? ' open' : ''}><summary>${esc(f.title_th)} · ${esc(f.title_en)} (${esc(date)})</summary>${rows}</details>`;
 }
 
 async function saveAnswers(e) {
