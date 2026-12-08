@@ -1,12 +1,12 @@
 {
-  "version": "v261208.02 2:34a",
-  "release": 2149,
-  "sha": "3cb6904b7c",
-  "fullSha": "3cb6904b7c9b69564ab2a95c14b19d77da32424f",
+  "version": "v261208.03 9:43a",
+  "release": 2150,
+  "sha": "69c0a11172",
+  "fullSha": "69c0a111729476d434386219a64d8ba65db3dee1",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-08T08:34:17+00:00",
-  "commits": [{"sha":"3cb6904b7c","message":"Mistiq visaqs photos page: point applicants with a portal to it","author":"Blotto"}]
+  "pushedAt": "2026-12-08T15:43:09+00:00",
+  "commits": [{"sha":"69c0a11172","message":"Restore the earlier standing pose in a US Letter Set 42 preview","author":"Blotto"}]
 }
