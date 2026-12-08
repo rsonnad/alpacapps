@@ -1,12 +1,12 @@
 {
-  "version": "v261208.04 10:03a",
-  "release": 2151,
-  "sha": "002f7a8d18",
-  "fullSha": "002f7a8d181161d56e269980031680d91f786f0d",
+  "version": "v261208.05 10:48a",
+  "release": 2152,
+  "sha": "dc57dcc9e1",
+  "fullSha": "dc57dcc9e1d541201c0d39dfd05ba0ca74f09d00",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-135-80",
-  "pushedAt": "2026-12-08T16:03:49+00:00",
-  "commits": [{"sha":"002f7a8d18","message":"Restore Gillian’s original overhead pose on US Letter in Set 43","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-08T16:48:12+00:00",
+  "commits": [{"sha":"dc57dcc9e1","message":"Mistiq visaqs portal: show received files at top of documents, owner notice when unanswered, earlier answers expanded","author":"Blotto"}]
 }
