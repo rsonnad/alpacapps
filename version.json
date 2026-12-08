@@ -1,12 +1,12 @@
 {
-  "version": "v261207.01 3:50p",
-  "release": 2147,
-  "sha": "fe7576d7e1",
-  "fullSha": "fe7576d7e1587af114568e72f947c90ff4a117e8",
+  "version": "v261208.01 2:20a",
+  "release": 2148,
+  "sha": "8bb2a7d385",
+  "fullSha": "8bb2a7d385a11568a3ff95137b66d72941912a06",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-07T21:50:15+00:00",
-  "commits": [{"sha":"fe7576d7e1","message":"Govee watchdog: auto-reload the HA Govee integration when its lights die","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-128-43",
+  "pushedAt": "2026-12-08T08:20:19+00:00",
+  "commits": [{"sha":"8bb2a7d385","message":"Mistiq visaqs: private applicant portal (Google sign-in, open questions, document uploads, earlier answers)","author":"Blotto"}]
 }
