@@ -1,12 +1,12 @@
 {
-  "version": "v261208.05 10:48a",
-  "release": 2152,
-  "sha": "dc57dcc9e1",
-  "fullSha": "dc57dcc9e1d541201c0d39dfd05ba0ca74f09d00",
+  "version": "v261208.06 8:28p",
+  "release": 2153,
+  "sha": "0f80bcf546",
+  "fullSha": "0f80bcf546b8d63b1d37a519b671579d8741a172",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-08T16:48:12+00:00",
-  "commits": [{"sha":"dc57dcc9e1","message":"Mistiq visaqs portal: show received files at top of documents, owner notice when unanswered, earlier answers expanded","author":"Blotto"}]
+  "pushedAt": "2026-12-09T02:28:45+00:00",
+  "commits": [{"sha":"0f80bcf546","message":"Parse U.S. Bank received-Zelle alerts (\"A new payment of $X from NAME was deposited\")","author":"Blotto"}]
 }
