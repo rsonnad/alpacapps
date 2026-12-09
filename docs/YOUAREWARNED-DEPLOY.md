@@ -18,3 +18,11 @@ wrangler pages deploy . --project-name youarewarned --branch main --commit-dirty
 Run Wrangler from inside `sites/youarewarned/`; otherwise Pages does not discover the `functions/` directory.
 
 After deployment, verify the custom-domain page, existing warning, contact API, `robots.txt`, sitemap, and an unknown-path 404 separately.
+
+## OLarry article
+
+The article at `/taxprofessionals/olarry` is deployed independently from `cloudflare/youarewarned-olarry/`. The Worker also adds the article URL to the existing Pages sitemap. A deployment of this Worker leaves the Pages deployment in place.
+
+```bash
+wrangler deploy --config cloudflare/youarewarned-olarry/wrangler.toml
+```
