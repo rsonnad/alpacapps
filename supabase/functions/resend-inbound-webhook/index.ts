@@ -2048,7 +2048,7 @@ async function handleForwardedLeasePayment(
   if (v) pay = { amount: v.amount, senderName: v.senderName, method: "venmo", txnId: v.transactionId, memo: v.memo };
   if (!pay) {
     const z = parseZellePayment(text) || parseZelleForwardLoose(text);
-    if (z) pay = { amount: z.amount, senderName: z.senderName, method: "zelle", txnId: z.confirmationNumber };
+    if (z) pay = { amount: z.amount, senderName: z.senderName, method: "zelle", txnId: z.confirmationNumber, memo: z.memo };
   }
   if (!pay) return false;
   const ok = await recordPropertyLeasePayment(supabase, resendApiKey, pay, user.email);
@@ -2067,6 +2067,7 @@ interface ZellePayment {
   senderName: string;
   confirmationNumber: string | null;
   bank: string;
+  memo?: string | null;
 }
 
 /**
@@ -2106,6 +2107,22 @@ function parseZellePayment(bodyText: string): ZellePayment | null {
       senderName: chaseMatch[2].trim(),
       confirmationNumber: null,
       bank: "chase",
+    };
+  }
+
+  // US Bank receiving format (owner account, e.g. property-lease rent):
+  // "A new payment of $1,000.00 from Jane Doe Llc was deposited in your account."
+  // "Message from Jane Doe Llc: dec rent"
+  const usbankReceived = /A new (?:Zelle\S{0,2} )?payment of \$([\d,]+\.\d{2}) from (.+?) was deposited/i;
+  const usbankReceivedMatch = normalized.match(usbankReceived);
+  if (usbankReceivedMatch) {
+    const memoMatch = normalized.match(/Message from .+?: (.+?)(?: The money is| \*|$)/i);
+    return {
+      amount: parseFloat(usbankReceivedMatch[1].replace(/,/g, "")),
+      senderName: usbankReceivedMatch[2].trim(),
+      confirmationNumber: null,
+      bank: "usbank",
+      memo: memoMatch ? memoMatch[1].trim().slice(0, 140) : null,
     };
   }
 
@@ -3371,7 +3388,7 @@ async function handlePaymentEmail(
 
   console.log(`Parsed Zelle payment: $${parsed.amount} from ${parsed.senderName}, conf#${parsed.confirmationNumber}`);
 
-  if (await recordPropertyLeasePayment(supabase, resendApiKey, { amount: parsed.amount, senderName: parsed.senderName, method: "zelle", txnId: parsed.confirmationNumber })) return;
+  if (await recordPropertyLeasePayment(supabase, resendApiKey, { amount: parsed.amount, senderName: parsed.senderName, method: "zelle", txnId: parsed.confirmationNumber, memo: parsed.memo })) return;
 
   // 2. Tier 1: Name match
   const nameMatch = await matchByName(supabase, parsed.senderName);
