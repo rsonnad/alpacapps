@@ -78,6 +78,8 @@ function render() {
   const open = data.open_questions;
   const todo = open.filter((q) => questionStatus(q) === 'todo').length;
   const filesByDoc = (id) => data.files.filter((f) => f.doc === id);
+  const docMissing = (d) => d.id !== 'other' && (d.still_needed || !filesByDoc(d.id).length);
+  const missingDocs = data.docs.filter(docMissing);
 
   app.innerHTML = `
     <div class="pt-bar">${esc(data.email)}${data.actor === 'owner' ? ' (owner view)' : ''} · <button type="button" id="pt-signout">ออกจากระบบ · Sign out</button></div>
@@ -88,6 +90,13 @@ function render() {
       <p>ตอบตามความจริง ข้อไหนไม่แน่ใจ บอกว่าไม่แน่ใจ ไม่ต้องใส่เลขที่เอกสารใดๆ
         <span class="vq-en">Answer truthfully. If you're not sure, say so. Don't type any document numbers.</span></p>
     </div>
+
+    ${todo || missingDocs.length ? `<div class="pt-missing" id="pt-missing">
+      <h2>ยังขาดอะไรบ้าง <span class="vq-en">Still missing</span></h2>
+      ${todo ? `<p><b>คำถามที่ยังไม่ได้ตอบ ${todo} ข้อ</b> <span class="vq-en">${todo} question(s) not answered yet (below)</span></p>` : ''}
+      ${missingDocs.length ? `<p><b>เอกสารที่ยังขาด ${missingDocs.length} รายการ</b> <span class="vq-en">${missingDocs.length} document(s) still needed:</span></p>
+      <ul>${missingDocs.map((d) => `<li>${esc(d.th)}${d.note_th ? ` — ${esc(d.note_th)}` : ''}<span class="vq-en">${esc(d.en)}${d.note_en ? ` — ${esc(d.note_en)}` : ''}</span></li>`).join('')}</ul>` : ''}
+    </div>` : `<div class="pt-missing pt-complete"><h2>ครบแล้ว ✓ <span class="vq-en">Everything received</span></h2></div>`}
 
     <form class="vq-section" id="pt-qs" novalidate>
       <h2>คำถามที่ยังต้องตอบ <span class="pt-status ${todo ? 'todo' : 'done'}" id="pt-todo">${todo ? `เหลือ ${todo} ข้อ` : 'ตอบครบแล้ว ✓'}</span>
@@ -117,7 +126,7 @@ function render() {
       ${data.docs.map((d) => `
         <div class="pt-doc" data-doc="${esc(d.id)}">
           <div class="pt-doc-head">
-            <div class="pt-doc-name">${filesByDoc(d.id).length ? '✓ ' : ''}${bi(d.th, d.en)}</div>
+            <div class="pt-doc-name">${docMissing(d) ? '<span class="pt-status todo">ยังขาด · Missing</span> ' : (filesByDoc(d.id).length ? '✓ ' : '')}${bi(d.th, d.en)}${d.note_th ? `<div class="pt-doc-note">${bi(d.note_th, d.note_en || '')}</div>` : ''}</div>
             <label class="pt-up">📷 ส่ง · Add<input type="file" multiple accept="image/*,application/pdf" data-doc="${esc(d.id)}"></label>
           </div>
           <div class="pt-files">${filesByDoc(d.id).map(fileTile).join('')}</div>
@@ -235,8 +244,13 @@ async function uploadFiles(input) {
       tile.querySelector('.pt-busy').textContent = 'ไม่สำเร็จ';
     }
   }
-  const name = input.closest('.pt-doc').querySelector('.pt-doc-name');
-  if (data.files.some((f) => f.doc === doc) && !name.textContent.startsWith('✓')) name.insertAdjacentText('afterbegin', '✓ ');
+  // Redraw so the "Still missing" box and badges update, keeping any typed answers.
+  const typed = {};
+  for (const q of data.open_questions) { const el = $(`pt-q-${q.id}`); if (el) typed[q.id] = el.value; }
+  const y = window.scrollY;
+  render();
+  for (const [id, v] of Object.entries(typed)) { const el = $(`pt-q-${id}`); if (el) el.value = v; }
+  window.scrollTo(0, y);
   if (failed) showError(`ส่งไม่สำเร็จ ${failed} ไฟล์ ลองใหม่ หรือส่งทาง WhatsApp (ส่งได้เฉพาะรูปหรือ PDF ไม่เกิน 8 MB)`,
     `${failed} file(s) failed. Try again, or send on WhatsApp (photos or PDFs up to 8 MB only).`);
 }

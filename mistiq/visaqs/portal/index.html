@@ -81,6 +81,14 @@
     .pt-status.todo { background:#fbecea; color:#8a3324; }
     .pt-status.done { background:#e6f0e3; color:#3d6b36; }
     .pt-saved { font-size:.8rem; color:#3d6b36; margin-top:4px; }
+    .pt-missing { background:#fdf0ee; border:1px solid #e9b8b0; border-radius:12px; padding:14px 18px; margin-bottom:20px; }
+    .pt-missing h2 { margin:0 0 8px; color:#9b3b2e; font-size:1.15rem; }
+    .pt-missing.pt-complete { background:#eef6ea; border-color:#b9d8ad; }
+    .pt-missing.pt-complete h2 { color:#3f6b33; }
+    .pt-missing ul { margin:6px 0 0 18px; padding:0; }
+    .pt-missing li { margin-bottom:6px; }
+    .pt-missing .vq-en { display:block; }
+    .pt-doc-note { font-size:.9rem; font-weight:400; color:#9b3b2e; margin-top:4px; }
     .pt-sent { background:#eef6ea; border-radius:8px; padding:8px 12px; margin:6px 0 10px; font-weight:600; }
     .pt-sent .vq-en { display:block; font-weight:400; }
     .pt-all { margin-bottom:14px; }
@@ -145,6 +153,6 @@
   </footer>
 
   <script src="/vendor/supabase-js-2.39.3.min.js"></script>
-  <script type="module" src="/mistiq/visaqs/portal/portal.js?v=2"></script>
+  <script type="module" src="/mistiq/visaqs/portal/portal.js?v=3"></script>
 </body>
 </html>
