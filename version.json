@@ -1,12 +1,12 @@
 {
-  "version": "v261209.02 5:50p",
-  "release": 2155,
-  "sha": "018882767a",
-  "fullSha": "018882767a2e8574f62082e819a84320194db2e2",
+  "version": "v261209.03 6:44p",
+  "release": 2156,
+  "sha": "3481190951",
+  "fullSha": "34811909512ba1d61e48d4fa57db52f66f5657b0",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-09T23:50:56+00:00",
-  "commits": [{"sha":"018882767a","message":"Present OLarry consultation as a two-star review","author":"Blotto"}]
+  "machine": "runnervmr193z",
+  "pushedAt": "2026-12-10T00:44:54+00:00",
+  "commits": [{"sha":"3481190951","message":"Add OLarry listing links and improve review metadata","author":"Blotto"}]
 }
