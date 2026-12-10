@@ -1,12 +1,12 @@
 {
-  "version": "v261209.03 6:44p",
-  "release": 2156,
-  "sha": "3481190951",
-  "fullSha": "34811909512ba1d61e48d4fa57db52f66f5657b0",
+  "version": "v261209.04 7:39p",
+  "release": 2157,
+  "sha": "f7663c182a",
+  "fullSha": "f7663c182a36de4db62da8c4279473129712c47f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmr193z",
-  "pushedAt": "2026-12-10T00:44:54+00:00",
-  "commits": [{"sha":"3481190951","message":"Add OLarry listing links and improve review metadata","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-10T01:39:02+00:00",
+  "commits": [{"sha":"f7663c182a","message":"Mistiq visaqs portal: 'Still missing' summary at top, Missing badges and notes per document, redraw after upload","author":"Blotto"}]
 }
