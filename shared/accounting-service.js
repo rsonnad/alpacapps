@@ -25,6 +25,7 @@ export const CATEGORY = {
   DAMAGE_DEDUCTION: 'damage_deduction',
   LATE_FEE: 'late_fee',
   ASSOCIATE_PAYMENT: 'associate_payment',
+  MAIL_SERVICE: 'mail_service',
   OTHER: 'other'
 };
 
@@ -43,6 +44,7 @@ export const CATEGORY_LABELS = {
   late_fee: 'Late Fee',
   associate_payment: 'Associate Payment',
   merchandise: 'Merchandise/Supplies',
+  mail_service: 'Mail Service',
   other: 'Other'
 };
 
