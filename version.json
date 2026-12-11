@@ -1,12 +1,12 @@
 {
-  "version": "v261209.04 7:39p",
-  "release": 2157,
-  "sha": "f7663c182a",
-  "fullSha": "f7663c182a36de4db62da8c4279473129712c47f",
+  "version": "v261211.01 3:00p",
+  "release": 2158,
+  "sha": "7d27f66856",
+  "fullSha": "7d27f66856c43008be456cfeffb1c2c5e1cfadaf",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-10T01:39:02+00:00",
-  "commits": [{"sha":"f7663c182a","message":"Mistiq visaqs portal: 'Still missing' summary at top, Missing badges and notes per document, redraw after upload","author":"Blotto"}]
+  "pushedAt": "2026-12-11T21:00:12+00:00",
+  "commits": [{"sha":"7d27f66856","message":"Add Set 44 Letter preview with closer audience","author":"Blotto"}]
 }
