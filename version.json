@@ -1,12 +1,12 @@
 {
-  "version": "v261212.07 2:38p",
-  "release": 2165,
-  "sha": "f12bc1dfcd",
-  "fullSha": "f12bc1dfcdb64b20d9155f9f2cdad1a6bf77b9b1",
+  "version": "v261212.10 2:49p",
+  "release": 2168,
+  "sha": "9d14fcc5c5",
+  "fullSha": "9d14fcc5c5bc60752393c7d7e88bd448b8abaa16",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-143-91",
-  "pushedAt": "2026-12-12T20:38:02+00:00",
-  "commits": [{"sha":"f12bc1dfcd","message":"Consolidate Sonos monitoring and distinguish playing groups from idle RF noise","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-12T20:49:19+00:00",
+  "commits": [{"sha":"9d14fcc5c5","message":"Schedule quarter-hour Sonos checks with launchd for speaker LAN access","author":"Blotto"}]
 }
