@@ -4,6 +4,7 @@ import ipaddress
 import json
 import logging.handlers
 import os
+import subprocess
 import time
 import urllib.parse
 import urllib.request
@@ -27,18 +28,27 @@ def context(zone):
                 estimated_seconds=state.get("elapsedTime"), track_number=state.get("trackNo"))
 
 
-def soap(ip, service, action, args=""):
+def speaker_request(ip, path, body=None, headers=()):
+    """Alpuca's system curl reaches the speaker LAN under both cron and launchd."""
     if ipaddress.ip_address(ip) not in ipaddress.ip_network("192.168.1.0/24"):
         raise ValueError("Unexpected Sonos network")
+    cmd = ["/usr/bin/curl", "-q", "--noproxy", "*", "--fail", "--silent", "--show-error",
+           "--max-time", "4", "--max-filesize", "1048576", f"http://{ip}:1400/{path}"]
+    for header in headers:
+        cmd.extend(["--header", header])
+    if body is not None:
+        cmd.extend(["--data-binary", "@-"])
+    return subprocess.run(cmd, input=body, capture_output=True, timeout=5, check=True).stdout
+
+
+def soap(ip, service, action, args=""):
     urn = f"urn:schemas-upnp-org:service:{service}:1"
     path = "MediaRenderer/AVTransport" if service == "AVTransport" else service
     body = ('<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>'
             f'<u:{action} xmlns:u="{urn}">{args}</u:{action}></s:Body></s:Envelope>')
-    req = urllib.request.Request(f"http://{ip}:1400/{path}/Control", data=body.encode(),
-                                 headers={"Content-Type": 'text/xml; charset="utf-8"',
-                                          "SOAPAction": f'"{urn}#{action}"'})
-    with urllib.request.urlopen(req, timeout=2) as response:
-        return ET.fromstring(response.read())
+    headers = ('Content-Type: text/xml; charset="utf-8"', f'SOAPAction: "{urn}#{action}"')
+    return ET.fromstring(speaker_request(ip, path + "/Control", body.encode(), headers))
+
 
 
 def addresses():

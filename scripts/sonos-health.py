@@ -42,7 +42,7 @@ import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from sonos_playback import BRIDGE, context
+from sonos_playback import BRIDGE, context, speaker_request
 
 PROJ_REF = "aphrrfprbixmhissnjfn"
 SQL_URL = f"https://api.supabase.com/v1/projects/{PROJ_REF}/database/query"
@@ -256,9 +256,7 @@ HOMECH_RE = re.compile(r"Home channel is (\d+)")
 def probe_speaker(ip: str):
     """SonosNet radio stats. Reading resets the PHY counter, so this is a rate."""
     try:
-        req = urllib.request.Request(f"http://{ip}:1400/status/proc/ath_rincon/status")
-        with urllib.request.urlopen(req, timeout=4) as r:
-            body = r.read().decode(errors="replace")
+        body = speaker_request(ip, "status/proc/ath_rincon/status").decode(errors="replace")
     except Exception as exc:
         return {"probe_error": type(exc).__name__}
     phy = PHY_RE.search(body)
