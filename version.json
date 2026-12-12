@@ -1,12 +1,12 @@
 {
-  "version": "v261212.06 2:31p",
-  "release": 2164,
-  "sha": "cfcf654974",
-  "fullSha": "cfcf654974256ee6ec1b88a8711d2d07b2d6e3d1",
+  "version": "v261212.07 2:38p",
+  "release": 2165,
+  "sha": "f12bc1dfcd",
+  "fullSha": "f12bc1dfcdb64b20d9155f9f2cdad1a6bf77b9b1",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-12T20:31:58+00:00",
-  "commits": [{"sha":"cfcf654974","message":"Cleaning checklist for Amber — Dec 12, 2026, organized by space with photos, check-off and comments","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-143-91",
+  "pushedAt": "2026-12-12T20:38:02+00:00",
+  "commits": [{"sha":"f12bc1dfcd","message":"Consolidate Sonos monitoring and distinguish playing groups from idle RF noise","author":"Blotto"}]
 }
