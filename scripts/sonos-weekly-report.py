@@ -9,9 +9,7 @@ cannot:
   1. Did the UDM reboot, and did the kernel multicast fix survive it?
      This is the whole point of udm-boot.service. A reboot is the only real
      test of persistence, and it may be weeks between reboots.
-  2. Does retry rate actually worsen as more zones are grouped?
-     This decides whether the channel-1 rebalance is worth doing. If retry
-     stays flat as group size grows, congestion was never the constraint.
+  2. What retries coincide with each playing group size?
   3. Which speakers are trending worse, and is SonosNet interference growing?
 
 Emails the digest via Resend. Intended for Monday 08:00 America/Chicago cron on
@@ -24,6 +22,8 @@ Usage:
 """
 
 import argparse
+import datetime
+from sonos_playback import BRIDGE, LOG
 import json
 import os
 import sys
@@ -67,6 +67,48 @@ def section(title):
     return f"\n{title}\n{'-' * len(title)}"
 
 
+def timeline(days, log=LOG):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cutoff = now - datetime.timedelta(days=days)
+    latest = None
+    samples = active = measured = errors = 0
+    stalls = {}
+    for path in sorted(log.parent.glob(log.name + "*")):
+        if path.stat().st_mtime < cutoff.timestamp():
+            continue
+        with path.open() as lines:
+            for line in lines:
+                try:
+                    event = json.loads(line)
+                    stamp = datetime.datetime.fromisoformat(event["utc"])
+                except (ValueError, KeyError):
+                    errors += 1
+                    continue
+                if stamp < cutoff:
+                    continue
+                samples += 1
+                if "api_error" in event:
+                    errors += 1
+                    continue
+                latest = max(stamp, latest or stamp)
+                for row in event.get("groups", []):
+                    if row["playback"] == "PLAYING":
+                        active += 1
+                        measured += int("seconds" in row)
+                    duration = row.get("possible_stall_seconds", 0)
+                    leader = row["coordinator"]
+                    if duration > stalls.get(leader, (0, None))[0]:
+                        stalls[leader] = (duration, stamp)
+    summary = [f"  {samples} polls, {errors} API or record errors, {active} playing group observations",
+               f"  {measured} with player-reported position. Silence in a room may go undetected."]
+    for leader, (duration, stamp) in stalls.items():
+        summary.append(f"  {leader}: longest unchanged position {duration}s ending {stamp.isoformat()}")
+    stale = latest is None or (now - latest).total_seconds() > 120
+    if stale:
+        summary.append("  Playback monitor has no successful poll in the last two minutes.")
+    return summary, stale or bool(stalls)
+
+
 def build_report(token: str, days: int) -> tuple[str, bool]:
     """Returns (report_text, any_problem)."""
     L = [f"Sonos health — last {days} days", "=" * 40]
@@ -96,6 +138,15 @@ def build_report(token: str, days: int) -> tuple[str, bool]:
         problem = True
     if n < expected * 0.8:
         L.append(f"  ⚠ coverage below 80% — {expected - n} samples missing")
+
+    L.append(section("Local playback monitor"))
+    try:
+        lines, investigate = timeline(days)
+        L.extend(lines)
+        problem |= investigate
+    except OSError as exc:
+        L.append(f"  Could not read playback log ({type(exc).__name__})")
+        problem = True
 
     # -- Persistence. A reboot is the only genuine test of udm-boot.service.
     L.append(section("Reboot / persistence check"))
@@ -161,53 +212,43 @@ def build_report(token: str, days: int) -> tuple[str, bool]:
     if len(fws) > 1:
         L.append("  ⚠ firmware changed this window — /etc/systemd/system was likely wiped")
 
-    # -- The channel-1 question.
-    L.append(section("Does grouping drive retry rate? (channel-1 decision)"))
+    L.append(section("Playing groups by size and coordinator"))
     grp = sql(token, f"""
-        select largest_group_size gs, count(*) n,
-               round(avg(max_retry_pct)::numeric, 1) avg_worst,
-               round(max(max_retry_pct)::numeric, 1) peak
-        from public.sonos_health_samples
-        where sampled_at > now() - interval '{days} days'
-          and largest_group_size is not null and max_retry_pct is not null
-        group by largest_group_size order by largest_group_size
+        with playing as (
+            select id, sp->>'coordinator' leader, (sp->>'group_size')::int gs,
+                   max((sp->>'retry_pct_interval')::numeric) worst
+            from public.sonos_health_samples,
+                 lateral jsonb_array_elements(detail->'speakers') sp
+            where sampled_at > now() - interval '{days} days'
+              and sp->>'playback' = 'PLAYING'
+            group by 1,2,3
+        )
+        select leader, gs, count(*) n, count(worst) measured,
+               round(avg(worst), 1) avg_worst
+        from playing group by leader, gs order by gs, leader
     """)
-    if len(grp) < 2:
-        L.append("  Not enough variation in group size yet — play 3-5 grouped zones")
-        L.append("  during the week so this comparison becomes meaningful.")
-        for g in grp:
-            L.append(f"   group size {g['gs']}: {g['n']} samples, avg worst retry {g['avg_worst']}%")
-    else:
-        for g in grp:
-            L.append(f"   group size {g['gs']:>2}: {g['n']:>4} samples, "
-                     f"avg worst retry {g['avg_worst']:>5}%, peak {g['peak']}%")
-        solo = next((g for g in grp if num(g["gs"]) == 1), None)
-        big = max(grp, key=lambda g: num(g["gs"]))
-        if solo and num(big["gs"]) > 1 and solo["avg_worst"] is not None:
-            delta = num(big["avg_worst"]) - num(solo["avg_worst"])
-            L.append("")
-            L.append(f"  Grouped ({big['gs']} zones) vs solo: {delta:+.1f} pct-pt on worst retry.")
-            if delta >= 8:
-                L.append("  → Grouping clearly degrades RF. The ch1 rebalance is JUSTIFIED:")
-                L.append("    move the Garage Mahal AP from 2.4GHz ch1 to ch6 and re-measure.")
-            elif delta <= 3:
-                L.append("  → Retry barely moves with group size. Congestion is NOT the")
-                L.append("    binding constraint; skip the rebalance and leave channels alone.")
-            else:
-                L.append("  → Inconclusive. Keep collecting.")
+    if not grp:
+        L.append("  No groups observed playing during sampling.")
+    for g in grp:
+        retry = f"{g['avg_worst']}%" if g['measured'] else "n/a"
+        L.append(f"  {g['leader']} ({g['gs']} rooms): {g['n']} observations, "
+                 f"{g['measured']} with Wi-Fi data, mean worst retry {retry}")
+    L.append("  Playback is sampled at interval end. Retries cover the preceding interval.")
 
     # -- Per-speaker trend.
-    L.append(section("Per-speaker retry (worst first)"))
+    L.append(section("Per-speaker interval retries including idle rooms"))
     sp = sql(token, f"""
         select sp->>'room' room, sp->>'channel' ch, sp->>'ap' ap,
                count(*) n,
-               round(avg((sp->>'retry_pct')::numeric), 1) avg_retry,
-               round(max((sp->>'retry_pct')::numeric), 1) max_retry,
+               round(avg((sp->>'retry_pct_interval')::numeric), 1) avg_retry,
+               round(max((sp->>'retry_pct_interval')::numeric), 1) max_retry,
                round(avg((sp->>'rssi')::numeric), 0) avg_rssi
         from public.sonos_health_samples,
              lateral jsonb_array_elements(detail->'speakers') sp
         where sampled_at > now() - interval '{days} days'
-          and sp->>'retry_pct' is not null
+          and sp->>'retry_pct_interval' is not null
+          and sp->>'monitor_only' is distinct from 'true'
+          and (sp ? 'monitor_only' or sp->>'mac' is distinct from '{BRIDGE}')
         group by 1,2,3 order by avg_retry desc nulls last limit 14
     """)
     for s in sp:
@@ -216,8 +257,20 @@ def build_report(token: str, days: int) -> tuple[str, bool]:
                  f"avg {s['avg_retry']:>5}%  peak {s['max_retry']:>5}%  "
                  f"{s['avg_rssi']} dBm  via {(s['ap'] or '?')[:22]}{flag}")
 
+    bridge = sql(token, f"""
+        select count(*) n, round(avg((sp->>'retry_pct_interval')::numeric), 1) avg_retry
+        from public.sonos_health_samples, lateral jsonb_array_elements(detail->'speakers') sp
+        where sampled_at > now() - interval '{days} days'
+          and sp->>'mac' = '{BRIDGE}'
+          and sp->>'retry_pct_interval' is not null
+          and (sp->>'monitor_only' = 'true' or not (sp ? 'monitor_only'))
+    """)[0]
+    if bridge['n']:
+        L.append(f"  Garage Bridge (idle or historical): {bridge['n']} intervals, "
+                 f"mean retry {bridge['avg_retry']}%")
+
     # -- SonosNet interference, only over valid intervals.
-    L.append(section("SonosNet PHY errors (valid intervals only)"))
+    L.append(section("Radio PHY errors (consecutive readings only)"))
     phy = sql(token, f"""
         select sp->>'room' room,
                round(avg((sp->>'phy_errors')::numeric)) avg_phy,
@@ -225,7 +278,7 @@ def build_report(token: str, days: int) -> tuple[str, bool]:
         from public.sonos_health_samples,
              lateral jsonb_array_elements(detail->'speakers') sp
         where sampled_at > now() - interval '{days} days'
-          and (detail->>'phy_threshold_evaluated')::boolean is true
+          and sp->>'phy_interval_valid' = 'true'
           and sp->>'phy_errors' is not null
         group by 1 order by avg_phy desc nulls last limit 8
     """)
@@ -233,7 +286,7 @@ def build_report(token: str, days: int) -> tuple[str, bool]:
         L.append("  No valid-interval samples yet (needs consecutive 15-min runs).")
     else:
         for p in phy:
-            L.append(f"   {(p['room'] or '?')[:24]:24s} avg {int(num(p['avg_phy'])):>12,} per 15 min")
+            L.append(f"   {(p['room'] or '?')[:24]:24s} avg {int(num(p['avg_phy'])):>12,} per interval")
         L.append("  Reference: the 2026-05-06 incident peaked at 12.8M on the mesh root.")
 
     # -- Open violations.
@@ -242,6 +295,9 @@ def build_report(token: str, days: int) -> tuple[str, bool]:
         select v, count(*) n, max(sampled_at) last_seen
         from public.sonos_health_samples, lateral unnest(rule_violations) v
         where sampled_at > now() - interval '{days} days'
+          and not (v like 'SonosNet PHY errors above %' and not (detail->'speakers'->0 ? 'phy_interval_valid'))
+          and not (v like 'Garage Bridge - no sound retry rate %'
+                   and not (detail->'speakers'->0 ? 'monitor_only'))
         group by v order by n desc limit 10
     """)
     if not viol:

@@ -42,6 +42,7 @@ import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from sonos_playback import BRIDGE, context
 
 PROJ_REF = "aphrrfprbixmhissnjfn"
 SQL_URL = f"https://api.supabase.com/v1/projects/{PROJ_REF}/database/query"
@@ -50,8 +51,8 @@ UDM_HOST = "192.168.1.1"
 #   SONOS_API=http://192.168.1.200:5005 python3 scripts/sonos-health.py --dry-run
 SONOS_API = os.environ.get("SONOS_API", "http://127.0.0.1:5005")
 
-# SonosNet's home channel. Rule #8: no UniFi 2.4 GHz AP may sit on it.
-SONOSNET_CHANNEL = 11
+# Both wired radios are disabled. Set only when a SonosNet mesh is enabled.
+SONOSNET_CHANNEL = os.getenv('SONOSNET_CHANNEL')
 
 # Retry-rate thresholds. The docs note >5% is audible, but 5% is currently the
 # steady state for most speakers, so alerting there would be pure noise. These
@@ -242,7 +243,7 @@ def pull_zones():
                 by_mac[mac] = {
                     "room": m.get("roomName"),
                     "group_size": len(members),
-                    "playback": (z.get("coordinator", {}).get("state", {}) or {}).get("playbackState"),
+                    **context(z),
                 }
     return by_mac, len(zones), grouped, largest, None
 
@@ -258,8 +259,8 @@ def probe_speaker(ip: str):
         req = urllib.request.Request(f"http://{ip}:1400/status/proc/ath_rincon/status")
         with urllib.request.urlopen(req, timeout=4) as r:
             body = r.read().decode(errors="replace")
-    except Exception:
-        return {}
+    except Exception as exc:
+        return {"probe_error": type(exc).__name__}
     phy = PHY_RE.search(body)
     noise = NOISE_RE.search(body)
     home = HOMECH_RE.search(body)
@@ -343,7 +344,7 @@ def evaluate(state: dict, zones_by_mac: dict, probe: bool, phy_window_ok: bool =
             violations.append(f"Black Rock City: 2.4GHz min rate {minrate} kbps exceeds 6000")
 
     # --- AP channels (rule #8: nothing may share SonosNet's channel)
-    ap_names, ap_channels = {}, {}
+    ap_names, ap_channels, utilization = {}, {}, {}
     for d in state["devices"]:
         if d.get("type") != "uap":
             continue
@@ -352,7 +353,8 @@ def evaluate(state: dict, zones_by_mac: dict, probe: bool, phy_window_ok: bool =
             if r.get("radio") == "ng":
                 ch = r.get("channel")
                 ap_channels[d.get("name")] = ch
-                if str(ch) == str(SONOSNET_CHANNEL):
+                utilization[d.get("mac")] = r.get("cu_total")
+                if SONOSNET_CHANNEL and str(ch) == SONOSNET_CHANNEL:
                     violations.append(
                         f"AP '{d.get('name')}' is on 2.4GHz ch{ch}, colliding with SonosNet"
                     )
@@ -367,8 +369,11 @@ def evaluate(state: dict, zones_by_mac: dict, probe: bool, phy_window_ok: bool =
         rec = {
             "mac": mac,
             "ip": s.get("ip"),
+            **zinfo,
             "room": zinfo.get("room"),
             "group_size": zinfo.get("group_size"),
+            "monitor_only": mac == BRIDGE and zinfo.get("group_size") == 1
+                            and zinfo.get("playback") in ("STOPPED", "PAUSED_PLAYBACK"),
             "wired": bool(s.get("is_wired")),
         }
         if s.get("is_wired"):
@@ -394,6 +399,7 @@ def evaluate(state: dict, zones_by_mac: dict, probe: bool, phy_window_ok: bool =
 
             rec.update({
                 "channel": s.get("channel"),
+                "ap_utilization_pct": utilization.get(s.get("ap_mac")),
                 "rssi": s.get("signal"),
                 # retry_pct is the metric everything downstream judges on: the
                 # interval rate when we have a prior sample, else lifetime.
@@ -424,6 +430,7 @@ def evaluate(state: dict, zones_by_mac: dict, probe: bool, phy_window_ok: bool =
     judged = [s for s in speakers if not s["wired"]
               and s.get("retry_basis") == "interval" and s.get("retry_pct") is not None]
     warming_up = bool([s for s in speakers if not s["wired"]]) and not judged
+    judged = [s for s in judged if not s["monitor_only"]]
     over_warn = [s for s in judged if s["retry_pct"] >= RETRY_WARN_PCT]
     worst = max(judged, key=lambda s: s["retry_pct"], default=None)
 
@@ -440,12 +447,17 @@ def evaluate(state: dict, zones_by_mac: dict, probe: bool, phy_window_ok: bool =
     # accumulated since the LAST read — not an absolute. A first run, or a run
     # after the cron has been down, covers hours or days and would trip any
     # threshold. Only judge it when the preceding sample was one cron tick ago.
-    phy_bad = [s for s in speakers if (s.get("phy_errors") or 0) >= PHY_ERR_CRIT]
-    if phy_bad and phy_window_ok:
+    for sp in speakers:
+        previous = (prev_counters or {}).get(sp["mac"], {})
+        sp["phy_interval_valid"] = (phy_window_ok and sp.get("phy_errors") is not None
+                                    and previous.get("phy_read") is True)
+    phy_bad = [s for s in speakers if s["phy_interval_valid"] and not s["monitor_only"]
+               and s["phy_errors"] >= PHY_ERR_CRIT]
+    if phy_bad:
         names = ", ".join(f"{s.get('room') or s['ip']} {s['phy_errors']:,}" for s in phy_bad)
         violations.append(
-            f"SonosNet PHY errors above {PHY_ERR_CRIT:,} this interval: {names} "
-            "(ch11 interference — check for non-UniFi sources)"
+            f"Radio PHY errors above {PHY_ERR_CRIT:,} this interval: {names} "
+            "(check the active radio channel for interference)"
         )
 
     uptime = kernel.get("uptime")
@@ -757,7 +769,7 @@ def main():
         "speakers": r["speakers"],
         "ap_channels": r["ap_channels"],
         "interval_minutes": round(mins, 1) if mins is not None else None,
-        "phy_threshold_evaluated": phy_window_ok,
+        "phy_threshold_evaluated": any(s["phy_interval_valid"] for s in r["speakers"]),
         "udm_firmware": r.get("udm_firmware"),
         "remediation": remediation,
         "thresholds": {
@@ -772,7 +784,8 @@ def main():
 
     st = load_state()
     st["last_sample"] = now.isoformat()
-    st["counters"] = {sp["mac"]: {"tx_retries": sp["tx_retries"], "tx_packets": sp["tx_packets"]}
+    st["counters"] = {sp["mac"]: {"tx_retries": sp["tx_retries"], "tx_packets": sp["tx_packets"],
+                                  "phy_read": sp.get("phy_errors") is not None}
                       for sp in r["speakers"] if sp.get("tx_packets") is not None}
     save_state(st)
 

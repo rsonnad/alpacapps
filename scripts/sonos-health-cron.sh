@@ -9,7 +9,7 @@
 # execute scripts under ~/Documents/ without Full Disk Access. Deploy a copy to
 # /Users/alpuca/scripts/ and point cron at that. See service-access.md §0.
 #
-#   cp scripts/sonos-health-cron.sh scripts/sonos-health.py /Users/alpuca/scripts/
+#   cp scripts/sonos-health-cron.sh scripts/sonos-health.py scripts/sonos_playback.py /Users/alpuca/scripts/
 #
 # Crontab line (Alpuca):
 #   */15 * * * * PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin /Users/alpuca/scripts/sonos-health-cron.sh >> /Users/alpuca/logs/sonos-health.log 2>&1

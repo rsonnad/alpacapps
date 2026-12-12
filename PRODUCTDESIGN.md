@@ -1,5 +1,11 @@
 # Product Design Decisions
 
+## Sonos reliability monitoring, December 12, 2026
+
+**Decision** — Keep a short local playback timeline alongside 15-minute network samples. Report playing groups by coordinator and separate the silent Garage Bridge only when it is confirmed idle and alone.
+
+**Why** — Group membership persists while paused. A high retry rate on an unused player can hide a problem in a listening room. A stationary playback clock is a reason to investigate, and cannot establish whether anyone heard silence.
+
 ## New Cedar Creek agreements and public waiver, November 24, 2026
 
 **Decision** — Retain the packet shown at issuance and collect a property waiver with each new Texas agreement. Visitors can also sign individually at /waiver/ with their name, email and phone. Record partial receipts, require allocation before pursuing rent and keep formal notice decisions with staff.

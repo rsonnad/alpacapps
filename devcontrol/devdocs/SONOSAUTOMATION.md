@@ -3,6 +3,16 @@
 > 14 Sonos zones on UniFi Dream Machine Pro network. This doc covers network configuration,
 > troubleshooting history, and best practices for reliable multi-room audio.
 
+## Current monitoring on Alpuca, December 12, 2026
+
+The system LaunchDaemon owns com.sonos.httpapi on port 5005. Leave the identically named GUI job disabled. Verify one listener and check /zones after maintenance. Both wired radios were off at inspection. Only set SONOSNET_CHANNEL when operating an actual mesh.
+
+Deploy scripts/sonos_playback.py alongside sonos-health.py and sonos-weekly-report.py in ~/scripts before updating either one. Install scripts/com.alpacapps.sonos-playback.plist as root-owned mode 644 in /Library/LaunchDaemons and bootstrap in the system domain. Check launchctl print system/com.alpacapps.sonos-playback and ~/logs/sonos-playback.jsonl. After replacing the monitor, restart that job with launchctl kickstart -k. Keep the separate 15-minute health cron and Monday report.
+
+The private local JSON lines rotate at UTC midnight with 14 backups. Polls run every 15 seconds idle and five during playback. The API clock is an estimate. For playing coordinators the monitor reads GetPositionInfo directly, resolving addresses via Living Sound (SONOS_SEED override). Missing or unsupported positions remain unknown. An unchanged timed track for 15 seconds is flagged for investigation. Pauses, sample gaps, group changes and track changes reset detection. Local monitoring cannot hear a silent member. No automatic regrouping or playback restart occurs.
+
+Use sonos-health-cron.sh --dry-run --no-probe to check discovery without resetting speaker counters, and sonos-weekly-report.sh --print to preview without delivery. Only consecutive successful per-player radio reads qualify for PHY alerts. The first manual sample on December 12 at 20:36 UTC predates this guard and includes accumulated counts after missing probes.
+
 ## Speaker Inventory
 
 | Room | MAC | Connection | Switch/Port | Model Era |
