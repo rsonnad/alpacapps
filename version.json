@@ -1,12 +1,12 @@
 {
-  "version": "v261212.01 11:40a",
-  "release": 2159,
-  "sha": "211d5035b7",
-  "fullSha": "211d5035b77c5de3dc6d7be4eaf1740fa2062fd8",
+  "version": "v261212.02 12:07p",
+  "release": 2160,
+  "sha": "c155f5478f",
+  "fullSha": "c155f5478fedd2af57a043e5e98704eb2f9cf70d",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-12T17:40:33+00:00",
-  "commits": [{"sha":"211d5035b7","message":"Publish Brother printer setup transcript","author":"Blotto"}]
+  "pushedAt": "2026-12-12T18:07:15+00:00",
+  "commits": [{"sha":"c155f5478f","message":"Rent check: tables with receipt dates, unpaid first; clear stale renter gaps","author":"Blotto"}]
 }
