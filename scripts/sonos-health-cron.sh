@@ -11,9 +11,8 @@
 #
 #   cp scripts/sonos-health-cron.sh scripts/sonos-health.py scripts/sonos_playback.py /Users/alpuca/scripts/
 #
-# Crontab line (Alpuca):
-#   */15 * * * * PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin /Users/alpuca/scripts/sonos-health-cron.sh >> /Users/alpuca/logs/sonos-health.log 2>&1
-#
+# Scheduled by the system LaunchDaemon com.alpacapps.sonos-health.plist.
+# Do not also install a crontab entry. Cron cannot reach the speaker LAN.
 # Credentials: ~/.unifi-snapshot.env (UDM_SSH_PASS, UDM_WEB_PASS, SUPA_TOKEN) —
 # the same file the nightly snapshot uses. No separate secret to rotate.
 #

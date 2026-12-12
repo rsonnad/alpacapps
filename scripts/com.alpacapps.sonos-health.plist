@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.alpacapps.sonos-health</string>
+  <key>UserName</key><string>alpuca</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOME</key><string>/Users/alpuca</string>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>ProgramArguments</key><array>
+    <string>/bin/bash</string>
+    <string>/Users/alpuca/scripts/sonos-health-cron.sh</string>
+    <string>--remediate</string>
+  </array>
+  <key>StartCalendarInterval</key><array>
+    <dict><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Minute</key><integer>45</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/Users/alpuca/logs/sonos-health.log</string>
+  <key>StandardErrorPath</key><string>/Users/alpuca/logs/sonos-health.log</string>
+</dict></plist>
