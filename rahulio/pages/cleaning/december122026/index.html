@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleaning Tasks for Amber — December 12, 2026</title>
+<meta name="description" content="Cleaning checklist for Amber, December 12, 2026 — organized by space, with photos, check-off boxes and comments.">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f4ef;color:#1c1917}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #e7e0d4;padding:14px 16px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#57534e;font-size:14px;margin:0}
+.progress{height:10px;background:#e7e0d4;border-radius:99px;margin-top:10px;overflow:hidden}
+.progress i{display:block;height:100%;background:#15803d;width:0;transition:width .2s}
+.progress-text{font-size:13px;color:#44403c;margin-top:6px}
+main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
+section h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #d6cfc0}
+section h2 .count{color:#78716c;font-size:14px;font-weight:500}
+.task{display:flex;gap:12px;background:#fff;border:1px solid #e7e0d4;border-radius:14px;padding:14px;margin:10px 0}
+.task.done-task{opacity:.62}
+.task.done-task h3{text-decoration:line-through}
+.checkwrap{flex:0 0 auto;padding-top:2px}
+.checkwrap input{position:absolute;opacity:0;width:34px;height:34px;margin:0}
+.box{display:block;width:34px;height:34px;border:2px solid #a8a29e;border-radius:9px;background:#fff;position:relative}
+.checkwrap input:checked + .box{background:#15803d;border-color:#15803d}
+.checkwrap input:checked + .box::after{content:"✓";color:#fff;font-size:24px;line-height:30px;display:block;text-align:center;font-weight:700}
+.body{flex:1;min-width:0}
+h3{margin:0 0 6px;font-size:17px;line-height:1.3}
+.num{color:#78716c}
+ul{margin:0 0 8px;padding-left:18px;color:#44403c;font-size:15px;line-height:1.45}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.photos img{width:150px;height:150px;object-fit:cover;border-radius:10px;border:1px solid #e7e0d4}
+.comment{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid #d6cfc0;border-radius:9px;background:#faf9f7;resize:vertical}
+.actions{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;padding:10px 16px;border-radius:99px;border:1px solid #a8a29e;background:#fff;color:#1c1917}
+button.primary{background:#1c1917;color:#fff;border-color:#1c1917}
+footer{color:#78716c;font-size:13px;text-align:center;padding:20px}
+@media print{
+ header{position:static} .comment{border:1px solid #999} .actions{display:none} .task{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cleaning Tasks for Amber</h1>
+  <p class="sub">Saturday, December 12, 2026 · Alpaca Playhouse · 23 tasks, organized by space</p>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="progress-text" id="ptext">0 of 23 done</div>
+  <div class="actions">
+    <button class="primary" onclick="window.print()">Print</button>
+    <button id="clear">Clear all checks / comments</button>
+  </div>
+</header>
+<main>
+
+    <section>
+      <h2>Kitchen <span class="count" data-space="Kitchen"></span></h2>
+      
+      <article class="task" data-task="1">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="1">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">1.</span> Fridge — clean out</h3>
+          <ul><li>Clean out anything nasty in the fridge, especially the bottom drawer (Moist Balance Crisper).</li><li>Throw everything away that looks old.</li></ul>
+          <div class="photos"><a href="img/01-fridge.jpg" target="_blank"><img src="img/01-fridge.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="1" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="2">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="2">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">2.</span> Kitchen trash can — deep clean</h3>
+          <ul><li>Remove the bag.</li><li>Clean the bottom of the trash can — there&#x27;s a bunch of leaked stuff in there.</li><li>Wipe down the rim and lid edges.</li></ul>
+          <div class="photos"><a href="img/02-trash-can.jpg" target="_blank"><img src="img/02-trash-can.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="2" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="3">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="3">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">3.</span> Small fridge — clean out</h3>
+          <ul><li>Clean out leaky junk in the fridge.</li><li>Figure out why it smells.</li><li>Throw anything bad / leaking away.</li></ul>
+          <div class="photos"><a href="img/10-mini-fridge.jpg" target="_blank"><img src="img/10-mini-fridge.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="3" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="4">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="4">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">4.</span> Kitchen corner under counter — remove all this</h3>
+          <ul><li>Remove all this — box, cooler, bags and items on the floor under the kitchen counter.</li></ul>
+          <div class="photos"><a href="img/15-kitchen-corner.jpg" target="_blank"><img src="img/15-kitchen-corner.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="4" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>Bathroom <span class="count" data-space="Bathroom"></span></h2>
+      
+      <article class="task" data-task="5">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="5">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">5.</span> Bathtub — clean out</h3>
+          <ul><li>Clean out the jetted bathtub.</li><li>Try the Waterpik on the jets — see if it works on the little nozzles.</li></ul>
+          <div class="photos"><a href="img/06-bathtub.jpg" target="_blank"><img src="img/06-bathtub.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="5" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="6">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="6">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">6.</span> Shower — brush out grime</h3>
+          <ul><li>Brush out grime in the shower — floor tiles, grout and drain area.</li></ul>
+          <div class="photos"><a href="img/09-shower.jpg" target="_blank"><img src="img/09-shower.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="6" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="7">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="7">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">7.</span> Laundry basket — clean out</h3>
+          <ul><li>Clean out the basket so it&#x27;s not grimy at the bottom.</li></ul>
+          <div class="photos"><a href="img/08-laundry-basket.jpg" target="_blank"><img src="img/08-laundry-basket.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="7" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>Master Bedroom &amp; Closet <span class="count" data-space="Master Bedroom &amp; Closet"></span></h2>
+      
+      <article class="task" data-task="8">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="8">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">8.</span> Master bedroom — dust surfaces</h3>
+          <ul><li>Dust surfaces in the master bedroom — shelves, cabinets, desk, tops and objects.</li></ul>
+          <div class="photos"><a href="img/05a-master-bedroom.jpg" target="_blank"><img src="img/05a-master-bedroom.jpg" alt="" loading="lazy"></a><a href="img/05b-master-bedroom.jpg" target="_blank"><img src="img/05b-master-bedroom.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="8" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="9">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="9">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">9.</span> Closet — hang all clothes</h3>
+          <ul><li>Hang all clothes in the closet.</li><li>They are all clean — pile on the closet floor.</li></ul>
+          <div class="photos"><a href="img/07-closet-clothes.jpg" target="_blank"><img src="img/07-closet-clothes.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="9" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="10">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="10">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">10.</span> Master bedroom carpet — steam clean</h3>
+          <ul><li>Steam clean the master bedroom carpet.</li></ul>
+          
+          <textarea class="comment" data-task="10" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>Living Room <span class="count" data-space="Living Room"></span></h2>
+      
+      <article class="task" data-task="11">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="11">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">11.</span> Massage table — extra blanket</h3>
+          <ul><li>Put extra blanket at the foot of the bed / massage table.</li></ul>
+          <div class="photos"><a href="img/04-massage-table.jpg" target="_blank"><img src="img/04-massage-table.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="11" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="12">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="12">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">12.</span> Vacuum kitchen / living room</h3>
+          <ul><li>Vacuum kitchen / living room.</li></ul>
+          
+          <textarea class="comment" data-task="12" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="13">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="13">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">13.</span> Sideboard — dust and clear</h3>
+          <ul><li>Dust and remove all stray items.</li><li>Throw away old bottles.</li></ul>
+          <div class="photos"><a href="img/17-sideboard.jpg" target="_blank"><img src="img/17-sideboard.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="13" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="14">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="14">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">14.</span> Under-table junk — sort out</h3>
+          <ul><li>Sort out this junk — boxes, candles, papers under the wooden table.</li></ul>
+          <div class="photos"><a href="img/18-junk-shelf.jpg" target="_blank"><img src="img/18-junk-shelf.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="14" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="15">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="15">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">15.</span> Fake candles — remove and store in attic</h3>
+          <ul><li>Get rid of all fake candles.</li><li>Store them somewhere in the attic.</li></ul>
+          <div class="photos"><a href="img/19-fake-candles.jpg" target="_blank"><img src="img/19-fake-candles.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="15" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="16">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="16">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">16.</span> Boxes — remove empty boxes</h3>
+          <ul><li>Remove empty boxes — pile of Amazon boxes / mailers on the floor.</li><li>Save some packaging, or great boxes.</li></ul>
+          <div class="photos"><a href="img/21-boxes.jpg" target="_blank"><img src="img/21-boxes.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="16" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="17">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="17">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">17.</span> Windowsills — brush off with a sponge</h3>
+          <ul><li>Brush off the windowsills with a sponge.</li></ul>
+          <div class="photos"><a href="img/12-windowsills.jpg" target="_blank"><img src="img/12-windowsills.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="17" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="18">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="18">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">18.</span> Plant — water</h3>
+          <ul><li>Water the plant — potted plant on the wooden shelf by the frosted window.</li></ul>
+          <div class="photos"><a href="img/11-plant.jpg" target="_blank"><img src="img/11-plant.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="18" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="19">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="19">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">19.</span> Potted Christmas tree — remove labels</h3>
+          <ul><li>Remove labels — sticker on the red pot.</li></ul>
+          <div class="photos"><a href="img/16-tree-labels.jpg" target="_blank"><img src="img/16-tree-labels.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="19" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>Back Patio <span class="count" data-space="Back Patio"></span></h2>
+      
+      <article class="task" data-task="20">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="20">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">20.</span> Back patio tables — clean up and dust</h3>
+          <ul><li>Clean up the back table.</li><li>Air-blow all the stuff / dust off.</li><li>Dust off all the tables back there.</li><li>Set it up so it looks nice.</li></ul>
+          <div class="photos"><a href="img/03-back-patio.jpg" target="_blank"><img src="img/03-back-patio.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="20" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+      <article class="task" data-task="21">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="21">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">21.</span> Back windows — quick clean only</h3>
+          <ul><li>Quick cleaning of the back windows, not complete.</li><li>Just get the big spit chunks off.</li></ul>
+          <div class="photos"><a href="img/13-back-windows.jpg" target="_blank"><img src="img/13-back-windows.jpg" alt="" loading="lazy"></a></div>
+          <textarea class="comment" data-task="21" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>Laundry Room <span class="count" data-space="Laundry Room"></span></h2>
+      
+      <article class="task" data-task="22">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="22">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">22.</span> Laundry room — clean up clutter</h3>
+          <ul><li>Clean up all the clutter in the laundry room — random stuff sitting where it shouldn&#x27;t be.</li></ul>
+          
+          <textarea class="comment" data-task="22" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>Garage <span class="count" data-space="Garage"></span></h2>
+      
+      <article class="task" data-task="23">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="23">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">23.</span> Garage — straighten up</h3>
+          <ul><li>Straighten up everything in the garage.</li><li>Get rid of any extraneous junk, or make it very cleanly packed.</li></ul>
+          
+          <textarea class="comment" data-task="23" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
+</main>
+<footer>Check a box when a task is done. Comments save automatically on this device.</footer>
+<script>
+const KEY='amber-cleaning-2026-12-12-v1';
+let state={};
+try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ state={}; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); update(); }
+function update(){
+  let done=0,total=23;
+  document.querySelectorAll('.task').forEach(el=>{
+    const n=el.dataset.task, s=state[n]||{};
+    const cb=el.querySelector('.done'), ta=el.querySelector('.comment');
+    if(cb) cb.checked=!!s.done;
+    if(ta && ta.value!==(s.comment||'')) ta.value=s.comment||'';
+    el.classList.toggle('done-task', !!s.done);
+    if(s.done) done++;
+  });
+  document.getElementById('bar').style.width=(total?done/total*100:0)+'%';
+  document.getElementById('ptext').textContent=done+' of '+total+' done';
+}
+document.addEventListener('change', e=>{
+  if(e.target.classList.contains('done')){ const n=e.target.dataset.task; state[n]=state[n]||{}; state[n].done=e.target.checked; save(); }
+});
+document.addEventListener('input', e=>{
+  if(e.target.classList.contains('comment')){ const n=e.target.dataset.task; state[n]=state[n]||{}; state[n].comment=e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); }
+});
+document.getElementById('clear').addEventListener('click', ()=>{
+  if(confirm('Clear all checks and comments?')){ state={}; save(); document.querySelectorAll('.comment').forEach(t=>t.value=''); update(); }
+});
+update();
+</script>
+</body>
+</html>
