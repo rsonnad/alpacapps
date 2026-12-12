@@ -233,7 +233,7 @@ async function sendPaymentConfirmation(
         spaceName = String(rental.renter.rental).replace(/[<>&]/g, '');
         if (!snapshot.feedError && !snapshot.reviewCount && !rental.periods.some(p=>p.state==='review')) {
           summary = rental.periods.filter(p=>p.state!=='inactive' && p.state!=='waiting')
-            .map(p=>p.month+' rent credited '+formatCurrency(p.received)+' of '+formatCurrency(p.expected)).join(' • ');
+            .map(p=>p.month+' rent credited '+formatCurrency(p.received)+' of '+formatCurrency(p.expected)+(p.bill?' · '+p.bill.detail:'')).join(' • ');
         }
       }
     } catch { console.warn('Rental summary unavailable. Sending receipt only.'); }

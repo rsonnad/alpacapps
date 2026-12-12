@@ -6,6 +6,8 @@ import {
 } from "./rent-watch.ts";
 import { dedupeAgainstLedger, fetchBankFeed } from "./rent-watch-bank-feed.ts";
 
+import { loadVehicleTerms, vehicleBill } from "./vehicle-billing.ts";
+
 export function chicagoDate() {
   return new Date().toLocaleDateString("en-CA", {
     timeZone: "America/Chicago",
@@ -17,30 +19,32 @@ export async function rentalBalances(db: any, today = chicagoDate()) {
   const [y, m] = month.split("-").map(Number);
   const prev = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
   const since = new Date(Date.UTC(y, m - 2, -14)).toISOString().slice(0, 10);
-  const [renters, settings, cars, ledger, feed, reviews] = await Promise.all([
-    db.from("current_renters").select("*"),
-    db.from("rent_reminder_settings").select("*"),
-    db.from("vehicle_rentals").select("id,rate_schedule,status,end_date").eq(
-      "status",
-      "active",
-    ),
-    db.from("ledger").select(
-      "notes,person_name,person_id,category,amount,transaction_date,period_start,period_end,status,is_test,direction,assignment_id,vehicle_rental_id,property_lease_id",
-      { count: "exact" },
-    )
-      .eq("direction", "income").eq("is_test", false).in("status", [
-        "completed",
-        "pending",
-      ])
-      .or(
-        `transaction_date.gte.${since},period_end.gte.${prev}-01,period_start.gte.${prev}-01`,
+  const [renters, settings, cars, ledger, feed, reviews, terms] = await Promise
+    .all([
+      db.from("current_renters").select("*"),
+      db.from("rent_reminder_settings").select("*"),
+      db.from("vehicle_rentals").select("id,rate_schedule,status,end_date").eq(
+        "status",
+        "active",
       ),
-    fetchBankFeed(since),
-    db.from("payment_email_reviews").select("inbound_email_id", {
-      count: "exact",
-      head: true,
-    }).is("resolved_at", null),
-  ]);
+      db.from("ledger").select(
+        "notes,person_name,person_id,category,amount,transaction_date,period_start,period_end,status,is_test,direction,assignment_id,vehicle_rental_id,property_lease_id",
+        { count: "exact" },
+      )
+        .eq("direction", "income").eq("is_test", false).in("status", [
+          "completed",
+          "pending",
+        ])
+        .or(
+          `transaction_date.gte.${since},period_end.gte.${prev}-01,period_start.gte.${prev}-01`,
+        ),
+      fetchBankFeed(since),
+      db.from("payment_email_reviews").select("inbound_email_id", {
+        count: "exact",
+        head: true,
+      }).is("resolved_at", null),
+      loadVehicleTerms(db),
+    ]);
   for (const q of [renters, settings, cars, ledger, reviews]) {
     if (q.error) throw q.error;
   }
@@ -58,6 +62,7 @@ export async function rentalBalances(db: any, today = chicagoDate()) {
     starts_on: r.start_date,
     ends_on: r.end_date,
     person_id: r.person_id,
+    vehicleTerms: terms.filter((t) => t.vehicle_rental_id === r.source_id),
     rates: cars.data.find((v: any) => v.id === r.source_id)?.rate_schedule,
   }));
   const rows: LedgerRow[] = [
@@ -73,6 +78,25 @@ export async function rentalBalances(db: any, today = chicagoDate()) {
     periods: checkMonths(watch, rows, [prev, month], today),
   }));
   const warnings: string[] = [];
+  const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+  for (const w of watches) {
+    if (w.kind !== "vehicle" || (w.ends_on && w.ends_on < next + "-01")) {
+      continue;
+    }
+    const rate = w.rates?.find((t) =>
+      t.from <= next + "-01" && (!t.to || t.to >= next + "-01")
+    );
+    const bill = vehicleBill(
+      Number(rate?.rate ?? w.expected_amount),
+      next,
+      w.vehicleTerms,
+    );
+    warnings.push(
+      w.rental + " · " + next + " estimate $" + bill.total.toFixed(2) + " · " +
+        bill.detail +
+        (bill.fsd ? ". Verify the renewal against Tesla before billing." : ""),
+    );
+  }
   if (feed.error) {
     warnings.push("Bank feed unavailable. Hold reminders. " + feed.error);
   }

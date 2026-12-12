@@ -89,13 +89,14 @@ export function buildTenantEmail(
   const subject = r.received
     ? `${month} rent balance for ${rental}: ${owed}`
     : subjects[stage];
-  const message = r.received
+  const intro = r.received
     ? `Thank you for your payment of ${
       money(r.received)
     } toward ${month} rent of ${
       money(r.expected)
     } for ${rental}. Our records show ${owed} still open. If you have already sent the rest, please reply so we can match it to your account.`
     : intros[stage];
+  const message = r.bill ? intro + " " + r.bill.detail + "." : intro;
   const text = [
     `Hi ${firstName},`,
     "",
@@ -198,6 +199,9 @@ export async function runTenantRentReminders(
         continue;
       }
       const reasons = candidates.flatMap((p) => p.review || []);
+      if (candidates.some((p) => p.bill?.taxMode === "review" && p.owed > 0)) {
+        reasons.push("Verify rental tax before billing");
+      }
       if (feedError || reviewCount || reasons.length) {
         report.push({
           renter: label,

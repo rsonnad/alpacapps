@@ -21,6 +21,7 @@ import { SENDER_MAP } from "../_shared/template-engine.ts";
 import { ROUTES, absoluteUrl } from "../_shared/routes.ts";
 
 import { extractVenmoMemo, parseVenmoPayment, parseZellePayment, type ZellePayment } from "../_shared/payment-email-parse.ts";
+import { loadVehicleTerms } from "../_shared/vehicle-billing.ts";
 import { routePayment, type IncomingPayment, type Rental } from "../_shared/payment-routing.ts";
 import { recordEmailPayment } from "../_shared/payment-ledger.ts";
 import { computePaymentDueAtSigning } from "../_shared/payment-due.ts";
@@ -2016,6 +2017,10 @@ async function captureVerifiedReceipt(
     }
   }
   const rentals: Rental[] = [...renters.data];
+  if (rentals.some(r=>r.kind==="vehicle")) {
+    const terms=await loadVehicleTerms(supabase);
+    for(const r of rentals) if(r.kind==="vehicle")r.vehicleTerms=terms.filter(t=>t.vehicle_rental_id===r.source_id);
+  }
   for (const l of future.data) {
     if (!rentals.some((r) => r.source_id === l.id)) {
       rentals.push({
@@ -2098,7 +2103,7 @@ async function captureVerifiedReceipt(
     ? [
       match.reason,
       candidate &&
-      "Check " + candidate.rental + " (scheduled $" + Number(candidate.monthly_rent).toFixed(2) + ")",
+      "Check " + candidate.rental + " (base $" + Number(candidate.monthly_rent).toFixed(2) + ")",
       pay.currency === "USDC" && /^external address$/i.test(pay.senderName) &&
       "Verify whether this is Ai Kordek before assigning",
     ].filter(Boolean).join(". ")

@@ -4,7 +4,10 @@
  * strings (Chicago calendar dates); months are 'YYYY-MM'.
  */
 
+import { vehicleBill, type VehicleTerm } from "./vehicle-billing.ts";
+
 export interface RentWatch {
+  vehicleTerms?: VehicleTerm[];
   source_id?: string;
   kind?: string;
   rates?: { from: string; to: string | null; rate: number }[];
@@ -52,6 +55,7 @@ export type RentState =
   | "inactive";
 
 export interface PeriodResult {
+  bill?: ReturnType<typeof vehicleBill>;
   dueDate?: string;
   review?: string[];
   excess?: number;
@@ -141,12 +145,17 @@ export function checkMonths(
   const periods = [...new Set(months)].sort().map((month): PeriodResult => {
     const due = month + "-" + String(w.due_day).padStart(2, "0");
     const dueDate = w.starts_on && w.starts_on > due ? w.starts_on : due;
-    const amount = expected(w, month);
+    const base = expected(w, month);
+    const bill = base && w.kind === "vehicle"
+      ? vehicleBill(base, month, w.vehicleTerms)
+      : undefined;
+    const amount = bill?.total ?? base;
     return {
       label: w.label,
       name: w.name,
       rental: w.rental,
       month,
+      bill,
       expected: amount,
       received: 0,
       owed: amount,

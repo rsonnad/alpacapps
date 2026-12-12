@@ -116,7 +116,7 @@ function unpaidTable(rows: PeriodResult[]): Table {
       r.name || r.label,
       r.rental || "",
       shortMonth(r.month),
-      money(r.expected),
+      money(r.expected) + (r.bill ? " · " + r.bill.detail : ""),
       r.received ? `${money(r.received)} (${paidOn(r)})` : "none",
       money(r.owed),
       r.state === "due_today" ? "due today" : String(r.daysLate),
@@ -135,7 +135,7 @@ function paidTable(rows: PeriodResult[]): Table {
       r.name || r.label,
       r.rental || "",
       shortMonth(r.month),
-      money(r.received),
+      money(r.received) + (r.bill ? " · " + r.bill.detail : ""),
       paidOn(r) || "?",
     ]),
   };
@@ -152,7 +152,7 @@ function waitingTable(rows: PeriodResult[]): Table {
       r.name || r.label,
       r.rental || "",
       shortMonth(r.month),
-      money(r.expected),
+      money(r.expected) + (r.bill ? " · " + r.bill.detail : ""),
     ]),
   };
 }
@@ -228,7 +228,7 @@ export async function runRentWatchDigest(
         g.end_date ? ` to ${g.end_date}` : g.start_date ? " onward" : ""
       }): ${g.reason}, so rent is not being checked`
     );
-    gaps.push(...warnings);
+
     const results: PeriodResult[] = [];
     const handled: { r: PeriodResult; why: string }[] = [];
     for (const { setting, periods } of balances) {
@@ -298,7 +298,7 @@ export async function runRentWatchDigest(
         ]),
       });
     }
-    const notes: string[] = [];
+    const notes: string[] = [...warnings];
     const subject = unpaid.length
       ? `Rent check ${today}: ${unpaid.length} not received`
       : `Rent check ${today}: ${received} of ${thisMonth.length} received`;

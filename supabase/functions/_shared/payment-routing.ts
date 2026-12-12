@@ -1,5 +1,8 @@
 /** Inbound receipts are pending until reconciled. Match identity and intent separately. */
+import { vehicleBill, type VehicleTerm } from "./vehicle-billing.ts";
+
 export interface Rental {
+  vehicleTerms?: VehicleTerm[];
   source_id: string;
   kind: "lease" | "vehicle" | "lodging";
   person_id: string | null;
@@ -144,11 +147,22 @@ export function routePayment(
     );
   }
   const r = matches[0];
+  const period = memoPeriod(memo, today);
+  if (period === "ambiguous") return review("More than one rental month", r);
+  const amount = r.kind === "vehicle"
+    ? vehicleBill(
+      Number(r.monthly_rent),
+      (period?.period_start || today).slice(0, 7),
+      r.vehicleTerms,
+    ).total
+    : Number(r.monthly_rent);
   if (
-    Math.round(Number(r.monthly_rent) * 100) !== Math.round(pay.amount * 100)
+    Math.round(amount * 100) !== Math.round(pay.amount * 100)
   ) {
     return review(
-      "Amount differs from scheduled rent. Check for partial payment, extras or a rate change",
+      `Amount differs from scheduled total of $${
+        amount.toFixed(2)
+      }. Check the month, partial payment or extras`,
       r,
     );
   }
@@ -158,8 +172,6 @@ export function routePayment(
   ) {
     return review("Memo does not identify rent", r);
   }
-  const period = memoPeriod(memo, today);
-  if (period === "ambiguous") return review("More than one rental month", r);
   if (
     (period?.period_end || today) < r.start_date ||
     (r.end_date && (period?.period_start || today) > r.end_date)

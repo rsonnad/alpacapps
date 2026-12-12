@@ -1037,3 +1037,13 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 **Decision** — Keep recurring rent reminders owner-only. The scheduled preview uses 6 PM Central and a unique claim per rental, period and stage. Existing exclusions and separately managed leases remain excluded. The older job handles nonmonthly rental exceptions for staff and retains event and signing workflows.
 
 **Why** — Staff need to inspect reconciled amounts before any renter receives an automated collection email. A missing configuration flag must never switch on delivery.
+
+## Monthly vehicle subscription charges (2026-12-12)
+
+**Decision** — Keep base rent and optional FSD separate. Use monthly billing terms to record the amount agreed for each period and the latest verified Tesla total for future estimates. Account for any tax in that vendor total once. The same terms drive accounting, receipt matching and owner previews. A memo naming the month selects that month's terms even for prepayments.
+
+**Why** — The quoted subscription price can differ from the charge on the renewal. A payment covering both rent and FSD otherwise appears to be excess rent. Historical amounts must stay stable when pricing changes.
+
+**Decision** — Track vehicle rental tax separately. Hold unpaid vehicle reminders for review until the treatment is known. Only an explicitly configured separate rental tax amount increases the total.
+
+**Why** — A Tesla payment confirmation shows a vendor charge. It does not establish the tax treatment of the rental contract.

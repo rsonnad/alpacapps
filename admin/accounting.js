@@ -1537,7 +1537,7 @@ async function loadRentBalances() {
       const status = b.handled ? 'Handled separately' : p.review?.length ? p.review.join(' · ')
         : ({paid:'Paid', partial:'Partial', waiting:'Upcoming', late:'Open', due_today:'Due today'})[p.state];
       return [b.name, b.rental, p.month, formatCurrency(p.expected), formatCurrency(p.received),
-        b.handled || p.review?.length ? '—' : formatCurrency(p.owed), status];
+        b.handled || p.review?.length ? '—' : formatCurrency(p.owed), p.bill ? status + ' · ' + p.bill.detail : status];
     }));
     target.innerHTML = data.warnings.map(w => '<p>' + escapeHtml(w) + '</p>').join('') +
       '<table class="cc-table"><thead><tr><th>Renter</th><th>Rental</th><th>Month</th><th>Expected</th><th>Credited</th><th>Open</th><th>Status</th></tr></thead><tbody>' +
