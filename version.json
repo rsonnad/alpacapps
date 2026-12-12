@@ -1,12 +1,12 @@
 {
-  "version": "v261212.10 2:49p",
-  "release": 2168,
-  "sha": "9d14fcc5c5",
-  "fullSha": "9d14fcc5c5bc60752393c7d7e88bd448b8abaa16",
+  "version": "v261212.12 2:57p",
+  "release": 2170,
+  "sha": "fa21aba68f",
+  "fullSha": "fa21aba68f611146b96062fc7490f0f9ad2f7ede",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-12T20:49:19+00:00",
-  "commits": [{"sha":"9d14fcc5c5","message":"Schedule quarter-hour Sonos checks with launchd for speaker LAN access","author":"Blotto"}]
+  "machine": "ip-10-0-137-163",
+  "pushedAt": "2026-12-12T20:57:41+00:00",
+  "commits": [{"sha":"fa21aba68f","message":"Split towels into three separate tasks: kitchen, master bedroom, upstairs","author":"Muse (Almusca)"}]
 }
