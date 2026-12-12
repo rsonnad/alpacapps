@@ -1,12 +1,12 @@
 {
-  "version": "v261211.01 3:00p",
-  "release": 2158,
-  "sha": "7d27f66856",
-  "fullSha": "7d27f66856c43008be456cfeffb1c2c5e1cfadaf",
+  "version": "v261212.01 11:40a",
+  "release": 2159,
+  "sha": "211d5035b7",
+  "fullSha": "211d5035b77c5de3dc6d7be4eaf1740fa2062fd8",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-11T21:00:12+00:00",
-  "commits": [{"sha":"7d27f66856","message":"Add Set 44 Letter preview with closer audience","author":"Blotto"}]
+  "pushedAt": "2026-12-12T17:40:33+00:00",
+  "commits": [{"sha":"211d5035b7","message":"Publish Brother printer setup transcript","author":"Blotto"}]
 }
