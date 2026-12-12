@@ -1,12 +1,24 @@
--- 2026-12-12 rent check cleanup (Rahul: none of the "not being checked" people live here any more,
--- except Rahul himself, who doesn't pay rent).
--- 1. Rahul's own Master Pasture Suite stay is free, so it is neither checked nor a gap.
+-- 2026-12-12 rent check cleanup: the owner confirmed none of the "not being checked" records are
+-- current tenants (names live in the database, never in this repo).
+-- 1. The owner's own stay is free, so it is neither checked nor a gap.
 update assignments set is_free = true where id = '7343769b-eff0-4806-97d3-f5ea7766f80d';
--- 2. Andrew Barrett returned the Sloop at the end of the rental (2026-11-16).
+-- 2. A car rental returned at the end of its term (2026-11-16).
 update vehicle_rentals set status = 'ended', ended_at = '2026-11-16T12:00:00-06:00'
  where id = 'bd564e10-67f6-4dc5-9584-e1d28018fd30' and status = 'active';
--- 3. Signed applications whose lease has ended, whose move-in was long ago, or who already
---    moved in and out (Sean McGoldrick, Ai Kordek, Matthew Wieschowski) are past tenants, not gaps.
+-- 3. Three signed applications belong to past tenants: record when each stay ended (two at the end of
+--    their lease terms; the third's date is unknown, so the date the owner confirmed it).
+update rental_applications set stay_ended_at = '2026-11-14T12:00:00-06:00'
+ where id = '026f7d61-eb51-479f-9034-fb164c1287e1' and stay_ended_at is null;
+update rental_applications set stay_ended_at = '2026-06-10T12:00:00-05:00'
+ where id = '602befc4-44ec-4a21-9cbe-007ccd0bdffd' and stay_ended_at is null;
+update rental_applications set stay_ended_at = '2026-12-12T12:00:00-06:00'
+ where id = 'a4ff7d41-8f91-49a5-bc8f-cd8e70959fd3' and stay_ended_at is null;
+-- 4. Settled by a signed move-out agreement: shown as handled separately in the owner digest.
+update rent_reminder_settings
+   set skip_reason = 'signed move-out agreement: out by noon 12/14; December covered by $250 kept from the $1,000 deposit; $750 refund due within 2 business days after move-out',
+       note = coalesce(note, '') || '; agreement completed 2026-12-04'
+ where source_id = '03a0cf65-d066-4ec8-81d1-0d0f1a132283';
+-- 5. Gap view: signed applications whose stay ended or whose lease is over are past tenants, not gaps.
 create or replace view public.renter_gaps with (security_invoker = true) as
 -- Lodging records that look like a tenant but cannot be checked
 select a.id as source_id,
@@ -58,9 +70,8 @@ select ra.id,
  where ra.application_status::text = 'approved'
    and ra.agreement_status::text = 'signed'
    and ra.stay_ended_at is null
-   -- lease still running, and signed recently: an old signed application is a past tenant, not a gap
+   -- lease still running
    and (ra.approved_lease_end is null or ra.approved_lease_end >= current_date)
-   and (ra.approved_move_in is null or ra.approved_move_in >= current_date - 60)
    -- moved in and out already (a finished stay from the move-in date on)
    and not exists (select 1 from assignments a3 where a3.person_id = ra.person_id
                      and a3.status::text = 'completed'

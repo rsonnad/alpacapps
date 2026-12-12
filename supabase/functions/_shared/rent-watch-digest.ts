@@ -17,7 +17,7 @@
 
 import { SENDER_MAP } from "./template-engine.ts";
 import { dedupeAgainstLedger, fetchBankFeed } from "./rent-watch-bank-feed.ts";
-import { checkPeriod, shouldSendDigest, type LedgerRow, type PeriodResult, type RentWatch } from "./rent-watch.ts";
+import { checkMonths, shouldSendDigest, type LedgerRow, type PeriodResult, type RentWatch } from "./rent-watch.ts";
 
 const OWNER_EMAIL = Deno.env.get("RENT_WATCH_TO") || "alpacaplayhouse@gmail.com";
 
@@ -135,6 +135,10 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
     const month = today.slice(0, 7);
     const prev = prevMonth(month);
 
+    // A renter with a skip_reason (e.g. a signed move-out agreement) is shown as handled separately, not as unpaid.
+    const { data: settingRows } = await supabase.from("rent_reminder_settings").select("source_id, skip_reason");
+    const skipBy = new Map<string, string>(
+      (settingRows || []).filter((x: any) => x.skip_reason).map((x: any) => [x.source_id, x.skip_reason]));
     const { data: renters, error: wErr } = await supabase.from("current_renters").select("*");
     if (wErr) throw wErr;
     const watches: RentWatch[] = (renters || [])
@@ -149,6 +153,7 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
         starts_on: r.start_date,
         ends_on: r.end_date,
         person_id: r.person_id,
+        skip_reason: skipBy.get(r.source_id) || null,
       }))
       .sort((a: RentWatch, b: RentWatch) => a.label.localeCompare(b.label));
     const { data: gapRows, error: gErr } = await supabase.from("renter_gaps").select("*");
@@ -170,10 +175,15 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
     const rows = [...ledgerRows, ...dedupeAgainstLedger(feed.rows, ledgerRows)];
 
     const results: PeriodResult[] = [];
-    for (const w of watches) {
-      results.push(checkPeriod(w, rows, month, today));
-      const p = checkPeriod(w, rows, prev, today);
-      if (p.state === "late" || p.state === "partial") results.push(p);
+    const handled: { r: PeriodResult; why: string }[] = [];
+    for (const w of watches as (RentWatch & { skip_reason?: string | null })[]) {
+      const [p, cur] = checkMonths(w, rows, [prev, month], today);
+      for (const r of [p, cur]) {
+        const open = r.state === "late" || r.state === "partial" || r.state === "due_today";
+        if (r !== cur && !open) continue;
+        if (open && w.skip_reason) handled.push({ r, why: w.skip_reason });
+        else results.push(r);
+      }
     }
     const active = results.filter((r) => r.state !== "inactive");
     const unpaid = active.filter((r) => r.state === "late" || r.state === "partial");
@@ -190,6 +200,11 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
     if (paid.length) tables.push(paidTable(paid));
     const waiting = active.filter((r) => r.state === "waiting");
     if (waiting.length) tables.push(waitingTable(waiting));
+    if (handled.length) tables.push({
+      title: "Handled separately", color: "#555",
+      head: ["Renter", "Rental", "Month", "Open on the ledger", "Why"],
+      rows: handled.map(({ r, why }) => [r.name || r.label, r.rental || "", shortMonth(r.month), money(r.owed), why]),
+    });
     const notes: string[] = [];
     if (feed.error) notes.push(`Note: the bank feed could not be read (${feed.error}), so Zelle payments may show as not received.`);
     const subject = unpaid.length

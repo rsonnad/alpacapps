@@ -5,7 +5,7 @@
  * Who: the live view public.current_renters (lodging, cars, other-property leases).
  * When: a friendly note on the due date (the cron runs at 00:00 UTC, 6 PM Central standard time), then reminders 1, 3, 5
  * and 7 days after it. The highest stage reached and not yet sent goes out, once per stage.
- * Paid / not paid: the same checkPeriod() the owner rent digest uses (ledger + bank feed).
+ * Paid / not paid: the same checkMonths() the owner rent digest uses (ledger + bank feed).
  *
  * Direct renters (kind lodging / vehicle) are switched on by default, including new ones; a row in
  * public.rent_reminder_settings with send_to_tenant = false switches one off. Other-property leases
@@ -24,7 +24,7 @@
 
 import { SENDER_MAP } from "./template-engine.ts";
 import { dedupeAgainstLedger, fetchBankFeed } from "./rent-watch-bank-feed.ts";
-import { checkPeriod, type LedgerRow, type PeriodResult, type RentWatch } from "./rent-watch.ts";
+import { checkMonths, type LedgerRow, type PeriodResult, type RentWatch } from "./rent-watch.ts";
 
 const PREVIEW_TO = Deno.env.get("RENT_REMINDER_PREVIEW_TO") || "rahulioson@gmail.com";
 const SOURCE_TYPE = "rent_tenant";
@@ -174,7 +174,7 @@ export async function runTenantRentReminders(supabase: any, body: any): Promise<
         due_day: r.due_day || 1, prepay_days: 14, starts_on: r.start_date, ends_on: r.end_date, person_id: r.person_id,
       };
       // Oldest open month first; one email per renter per run.
-      const candidates = [checkPeriod(watch, rows, prev, today), checkPeriod(watch, rows, month, today)];
+      const candidates = checkMonths(watch, rows, [prev, month], today);
       const person = r.person_id ? personBy.get(r.person_id) : undefined;
       const rawFirst = (person?.first_name || r.name.split(/[ &]/)[0] || "there").trim();
       const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase();

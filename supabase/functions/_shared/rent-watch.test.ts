@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { checkPeriod, shouldSendDigest, type LedgerRow, type RentWatch } from "./rent-watch.ts";
+import { checkMonths, checkPeriod, shouldSendDigest, type LedgerRow, type RentWatch } from "./rent-watch.ts";
 
 const watch: RentWatch = {
   label: "Tenant A", match_names: ["tenant a"], expected_amount: 495, due_day: 1, prepay_days: 14,
@@ -102,4 +102,25 @@ Deno.test("the dates of the counted payments are reported, oldest first", () => 
   const r = checkPeriod(watch, rows, "2026-12", "2026-12-12");
   assertEquals(r.state, "paid");
   assertEquals(r.payments, [{ date: "2026-12-03", amount: 245 }, { date: "2026-12-08", amount: 250 }]);
+});
+
+Deno.test("one undated payment late in a month pays only one month, the oldest still owed", () => {
+  const [nov, dec] = checkMonths(watch, [row({ transaction_date: "2026-11-27" })], ["2026-11", "2026-12"], "2026-12-12");
+  assertEquals(nov.state, "paid");
+  assertEquals(dec.state, "late");
+});
+
+Deno.test("an undated early payment goes to next month when this month is already paid", () => {
+  const rows = [row({ transaction_date: "2026-11-02" }), row({ transaction_date: "2026-11-27" })];
+  const [nov, dec] = checkMonths(watch, rows, ["2026-11", "2026-12"], "2026-12-12");
+  assertEquals(nov.state, "paid");
+  assertEquals(dec.state, "paid");
+  assertEquals(dec.payments, [{ date: "2026-11-27", amount: 495 }]);
+});
+
+Deno.test("rows with a period stay in the month they name", () => {
+  const rows = [row({ transaction_date: "2026-11-20", period_start: "2026-12-01", period_end: "2026-12-31" })];
+  const [nov, dec] = checkMonths(watch, rows, ["2026-11", "2026-12"], "2026-12-12");
+  assertEquals(nov.state, "late");
+  assertEquals(dec.state, "paid");
 });
