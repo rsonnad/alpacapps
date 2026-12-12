@@ -1,12 +1,12 @@
 {
-  "version": "v261212.02 12:07p",
-  "release": 2160,
-  "sha": "c155f5478f",
-  "fullSha": "c155f5478fedd2af57a043e5e98704eb2f9cf70d",
+  "version": "v261212.03 12:13p",
+  "release": 2161,
+  "sha": "528b173cf1",
+  "fullSha": "528b173cf153b1bda76261ae4560d49fdfabdf92",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-12T18:07:15+00:00",
-  "commits": [{"sha":"c155f5478f","message":"Rent check: tables with receipt dates, unpaid first; clear stale renter gaps","author":"Blotto"}]
+  "pushedAt": "2026-12-12T18:13:06+00:00",
+  "commits": [{"sha":"528b173cf1","message":"Rent check: one payment pays one month; settled renters shown separately","author":"Blotto"}]
 }
