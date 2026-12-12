@@ -45,9 +45,9 @@ footer{color:#78716c;font-size:13px;text-align:center;padding:20px}
 <body>
 <header>
   <h1>Cleaning Tasks for Amber</h1>
-  <p class="sub">Saturday, December 12, 2026 · Alpaca Playhouse · 24 tasks, organized by space</p>
+  <p class="sub">Saturday, December 12, 2026 · Alpaca Playhouse · 25 tasks, organized by space</p>
   <div class="progress"><i id="bar"></i></div>
-  <div class="progress-text" id="ptext">0 of 24 done</div>
+  <div class="progress-text" id="ptext">0 of 25 done</div>
   <div class="actions">
     <button class="primary" onclick="window.print()">Print</button>
     <button id="clear">Clear all checks / comments</button>
@@ -371,6 +371,22 @@ footer{color:#78716c;font-size:13px;text-align:center;padding:20px}
         </div>
       </article>
     </section>
+    <section>
+      <h2>Whole House <span class="count" data-space="Whole House"></span></h2>
+      
+      <article class="task" data-task="25">
+        <label class="checkwrap">
+          <input type="checkbox" class="done" data-task="25">
+          <span class="box" aria-hidden="true"></span>
+        </label>
+        <div class="body">
+          <h3><span class="num">25.</span> Put out new towels</h3>
+          <ul><li>Put towels in the master bedroom — everywhere.</li><li>New towels in the kitchen.</li><li>New towels upstairs.</li></ul>
+          
+          <textarea class="comment" data-task="25" rows="2" placeholder="Comment…"></textarea>
+        </div>
+      </article>
+    </section>
 </main>
 <footer>Check a box when a task is done. Comments save automatically on this device.</footer>
 <script>
@@ -379,7 +395,7 @@ let state={};
 try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ state={}; }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); update(); }
 function update(){
-  let done=0,total=24;
+  let done=0,total=25;
   document.querySelectorAll('.task').forEach(el=>{
     const n=el.dataset.task, s=state[n]||{};
     const cb=el.querySelector('.done'), ta=el.querySelector('.comment');
