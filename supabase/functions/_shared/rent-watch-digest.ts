@@ -44,13 +44,74 @@ function days(n: number): string {
 
 function describe(r: PeriodResult): string {
   switch (r.state) {
-    case "paid": return `Received ${money(r.received)}`;
+    case "paid": return `Received ${money(r.received)}${r.payments.length ? ` on ${paidOn(r)}` : ""}`;
     case "waiting": return "Not due yet";
     case "due_today": return `Due today, not received yet (${money(r.expected)})`;
-    case "partial": return `Part paid: ${money(r.received)} received, ${money(r.owed)} still missing, ${days(r.daysLate)} after the due date`;
+    case "partial": return `Part paid: ${money(r.received)} received on ${paidOn(r)}, ${money(r.owed)} still missing, ${days(r.daysLate)} after the due date`;
     case "late": return `Not received, ${money(r.owed)}, ${days(r.daysLate)} after the due date`;
     default: return "Not active";
   }
+}
+
+/** "Dec 3" or "Dec 3 ($500), Dec 8 ($250)" when it came in more than one payment. */
+function shortDate(d: string): string {
+  return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+function paidOn(r: PeriodResult): string {
+  if (!r.payments.length) return "";
+  if (r.payments.length === 1) return shortDate(r.payments[0].date);
+  return r.payments.map((p) => `${shortDate(p.date)} (${money(p.amount)})`).join(", ");
+}
+
+function shortMonth(month: string): string {
+  return new Date(month + "-01T12:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+interface Table { title: string; head: string[]; rows: string[][]; color: string }
+
+function unpaidTable(rows: PeriodResult[]): Table {
+  return {
+    title: "Not received", color: "#b42318",
+    head: ["Renter", "Rental", "Month", "Rent", "Received so far", "Still owed", "Days late"],
+    rows: rows.map((r) => [
+      r.name || r.label, r.rental || "", shortMonth(r.month), money(r.expected),
+      r.received ? `${money(r.received)} (${paidOn(r)})` : "none",
+      money(r.owed), r.state === "due_today" ? "due today" : String(r.daysLate),
+    ]),
+  };
+}
+
+function paidTable(rows: PeriodResult[]): Table {
+  return {
+    title: "Received", color: "#067647",
+    head: ["Renter", "Rental", "Month", "Amount", "Date received"],
+    rows: rows.map((r) => [r.name || r.label, r.rental || "", shortMonth(r.month), money(r.received), paidOn(r) || "?"]),
+  };
+}
+
+function waitingTable(rows: PeriodResult[]): Table {
+  return {
+    title: "Not due yet", color: "#555",
+    head: ["Renter", "Rental", "Month", "Rent"],
+    rows: rows.map((r) => [r.name || r.label, r.rental || "", shortMonth(r.month), money(r.expected)]),
+  };
+}
+
+function tableHtml(t: Table): string {
+  const th = `style="text-align:left;padding:6px 8px;border-bottom:2px solid #ddd;font-size:13px;white-space:nowrap;"`;
+  const td = `style="padding:6px 8px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top;"`;
+  return `<h3 style="margin:18px 0 6px;color:${t.color};">${esc(t.title)} (${t.rows.length})</h3>` +
+    `<table style="border-collapse:collapse;width:100%;"><thead><tr>${t.head.map((h) => `<th ${th}>${esc(h)}</th>`).join("")}</tr></thead>` +
+    `<tbody>${t.rows.map((row) => `<tr>${row.map((c) => `<td ${td}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+/** Plain-text table with padded columns, for mail clients that show the text part. */
+function tableText(t: Table): string[] {
+  const all = [t.head, ...t.rows];
+  const w = t.head.map((_, i) => Math.max(...all.map((r) => (r[i] || "").length)));
+  const line = (r: string[]) => r.map((c, i) => (c || "").padEnd(w[i])).join("  ").trimEnd();
+  return [`${t.title.toUpperCase()} (${t.rows.length})`, line(t.head), w.map((n) => "-".repeat(n)).join("  "), ...t.rows.map(line), ""];
 }
 
 function esc(s: string): string {
@@ -79,6 +140,8 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
     const watches: RentWatch[] = (renters || [])
       .map((r: any) => ({
         label: `${r.name} (${r.rental})`,
+        name: r.name,
+        rental: r.rental,
         match_names: (r.payer_names || []).filter(Boolean),
         expected_amount: Number(r.monthly_rent),
         due_day: r.due_day || 1,
@@ -119,20 +182,29 @@ export async function runRentWatchDigest(supabase: any, body: any): Promise<Resp
     const send = shouldSendDigest(today, unpaid.length > 0 || gaps.length > 0);
 
     const lines = active.map((r) => `${r.label} (${monthName(r.month)}): ${describe(r)}`);
-    if (feed.error) lines.push(`Note: the bank feed could not be read (${feed.error}), so Zelle payments may show as not received.`);
+    const owing = active.filter((r) => r.state === "late" || r.state === "partial" || r.state === "due_today")
+      .sort((a, b) => b.daysLate - a.daysLate || a.label.localeCompare(b.label));
+    const tables: Table[] = [];
+    if (owing.length) tables.push(unpaidTable(owing));
+    const paid = active.filter((r) => r.state === "paid");
+    if (paid.length) tables.push(paidTable(paid));
+    const waiting = active.filter((r) => r.state === "waiting");
+    if (waiting.length) tables.push(waitingTable(waiting));
+    const notes: string[] = [];
+    if (feed.error) notes.push(`Note: the bank feed could not be read (${feed.error}), so Zelle payments may show as not received.`);
     const subject = unpaid.length
       ? `Rent check ${today}: ${unpaid.length} not received`
       : `Rent check ${today}: ${received} of ${thisMonth.length} received`;
-    const gapText = gaps.length ? ["", "Not being checked (fix the record so rent is tracked):", ...gaps] : [];
-    const text = [`Rent check for ${today}`, "", ...lines, ...gapText, "", FOOTER].join("\n");
-    const html = `<div style="font-family:-apple-system,sans-serif;max-width:600px;"><h2 style="margin:0 0 12px;">Rent check ${today}</h2><ul style="padding-left:18px;line-height:1.6;">${
-      active.map((r) => `<li><strong>${esc(r.label)}</strong> (${monthName(r.month)}): ${esc(describe(r))}</li>`).join("")
-    }</ul>${
-      gaps.length ? `<p style="margin:12px 0 4px;"><strong>Not being checked</strong> (fix the record so rent is tracked):</p><ul style="padding-left:18px;line-height:1.6;">${gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` : ""
-    }<p style="color:#555;font-size:13px;">${esc(FOOTER)}</p></div>`;
+    const gapText = gaps.length ? ["NOT BEING CHECKED (fix the record so rent is tracked)", ...gaps, ""] : [];
+    const text = [`Rent check for ${today}`, "", ...tables.flatMap(tableText), ...gapText, ...notes, FOOTER].join("\n");
+    const html = `<div style="font-family:-apple-system,sans-serif;max-width:760px;"><h2 style="margin:0 0 4px;">Rent check ${today}</h2>${
+      tables.map(tableHtml).join("")
+    }${
+      gaps.length ? `<h3 style="margin:18px 0 6px;">Not being checked</h3><p style="margin:0 0 4px;font-size:13px;">Fix the record so rent is tracked:</p><ul style="padding-left:18px;line-height:1.6;font-size:13px;">${gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` : ""
+    }${notes.map((n) => `<p style="color:#b42318;font-size:13px;">${esc(n)}</p>`).join("")}<p style="color:#555;font-size:13px;margin-top:18px;">${esc(FOOTER)}</p></div>`;
 
     if (dryRun || !send) {
-      return json({ ok: true, today, would_send: send, sent: false, dry_run: dryRun, subject, lines, gaps });
+      return json({ ok: true, today, would_send: send, sent: false, dry_run: dryRun, subject, lines, gaps, text });
     }
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");

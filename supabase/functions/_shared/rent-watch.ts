@@ -6,6 +6,8 @@
 
 export interface RentWatch {
   label: string;
+  name?: string;               // renter name alone, for the email table
+  rental?: string;             // what they rent, for the email table
   match_names: string[];       // lowercase substrings matched against ledger.person_name
   expected_amount: number;
   due_day: number;             // day of month rent is due
@@ -44,6 +46,9 @@ export interface PeriodResult {
   received: number;
   owed: number;
   daysLate: number;
+  payments: { date: string; amount: number }[];   // the rows counted for this month, oldest first
+  name?: string;
+  rental?: string;
 }
 
 const COUNTS = new Set(["pending", "completed"]);
@@ -84,11 +89,19 @@ function countsForMonth(w: RentWatch, r: LedgerRow, month: string): boolean {
 }
 
 export function checkPeriod(w: RentWatch, rows: LedgerRow[], month: string, today: string): PeriodResult {
-  const base = { label: w.label, month, expected: w.expected_amount, received: 0, owed: w.expected_amount, daysLate: 0 };
+  const base = {
+    label: w.label, name: w.name, rental: w.rental, month,
+    expected: w.expected_amount, received: 0, owed: w.expected_amount, daysLate: 0,
+    payments: [] as { date: string; amount: number }[],
+  };
   if ((w.starts_on && w.starts_on > monthEnd(month)) || (w.ends_on && w.ends_on < monthStart(month))) {
     return { ...base, state: "inactive", owed: 0 };
   }
-  const received = round2(rows.filter((r) => countsForMonth(w, r, month)).reduce((t, r) => t + (Number(r.amount) || 0), 0));
+  const counted = rows.filter((r) => countsForMonth(w, r, month));
+  base.payments = counted
+    .map((r) => ({ date: r.transaction_date, amount: Number(r.amount) || 0 }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const received = round2(counted.reduce((t, r) => t + (Number(r.amount) || 0), 0));
   const owed = Math.max(0, round2(w.expected_amount - received));
   if (owed === 0) return { ...base, state: "paid", received, owed: 0 };
 

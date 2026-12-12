@@ -96,3 +96,10 @@ Deno.test("a ledger row with the renter's person_id counts even under another na
   const r = checkPeriod(w, [row({ person_name: "Someone Else", person_id: "p1" })], "2026-11", "2026-11-10");
   assertEquals(r.state, "paid");
 });
+
+Deno.test("the dates of the counted payments are reported, oldest first", () => {
+  const rows = [row({ amount: 250, transaction_date: "2026-12-08" }), row({ amount: 245, transaction_date: "2026-12-03" })];
+  const r = checkPeriod(watch, rows, "2026-12", "2026-12-12");
+  assertEquals(r.state, "paid");
+  assertEquals(r.payments, [{ date: "2026-12-03", amount: 245 }, { date: "2026-12-08", amount: 250 }]);
+});

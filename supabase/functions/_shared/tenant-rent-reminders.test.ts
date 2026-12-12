@@ -2,7 +2,7 @@ import { assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.
 import { buildTenantEmail, reminderStage } from "./tenant-rent-reminders.ts";
 import type { PeriodResult } from "./rent-watch.ts";
 
-const base: PeriodResult = { label: "T", month: "2026-12", state: "late", expected: 495, received: 0, owed: 495, daysLate: 0 };
+const base: PeriodResult = { label: "T", month: "2026-12", state: "late", expected: 495, received: 0, owed: 495, daysLate: 0, payments: [] };
 
 Deno.test("stages: due today, then 1, 3, 5, 7+ days late", () => {
   assertEquals(reminderStage({ ...base, state: "due_today" }), 0);
