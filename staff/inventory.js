@@ -355,13 +355,13 @@ const REPOS = [
 ];
 
 const EDGE_FUNCTION_GROUPS = {
-  'Payments (14)': ['process-stripe-payment', 'stripe-payout', 'stripe-webhook', 'stripe-connect-onboard', 'stripe-connect-link', 'process-square-payment', 'square-webhook', 'refund-square-payment', 'paypal-payout', 'paypal-webhook', 'record-payment', 'resolve-payment', 'confirm-deposit-payment', 'event-payment-reminder'],
+  'Payments (13)': ['process-stripe-payment', 'stripe-payout', 'stripe-webhook', 'stripe-connect-onboard', 'process-square-payment', 'square-webhook', 'refund-square-payment', 'paypal-payout', 'paypal-webhook', 'record-payment', 'resolve-payment', 'confirm-deposit-payment', 'event-payment-reminder'],
   'Communications (8)': ['send-email', 'send-sms', 'send-whatsapp', 'resend-inbound-webhook', 'telnyx-webhook', 'approve-email', 'edit-email-template', 'reprocess-pai-email'],
   'Smart Home (12)': ['sonos-control', 'govee-control', 'nest-control', 'nest-token-refresh', 'tesla-command', 'lg-control', 'anova-control', 'glowforge-control', 'printer-control', 'home-assistant-control', 'alexa-room-control', 'gemini-weather'],
   'AI & Documents (6)': ['alpaca-pai', 'verify-identity', 'ask-question', 'vapi-server', 'vapi-webhook', 'error-report'],
-  'Account & Auth (3)': ['create-tesla-account', 'stripe-connect-onboard', 'stripe-connect-link'],
+  'Account & Auth (2)': ['create-tesla-account', 'stripe-connect-onboard'],
   'Scheduling & Sync (7)': ['ical', 'regenerate-ical', 'airbnb-sync', 'generate-daily-fact', 'generate-1099-data', 'weekly-payroll-summary', 'weekly-schedule-report'],
-  'Utility (8)': ['api', 'release-info', 'share-space', 'contact-form', 'guestbook-upload', 'w9-submit', 'lesson-nav', 'audit-email-compliance'],
+  'Utility (7)': ['api', 'share-space', 'contact-form', 'guestbook-upload', 'w9-submit', 'lesson-nav', 'audit-email-compliance'],
 };
 
 const DB_TABLE_GROUPS = [

@@ -497,7 +497,7 @@
       "pai-discord/",
       "image-gen/"
     ],
-    "edgeFunctions": ["mistiq-apply", "mistiq-form", "release-info"],
+    "edgeFunctions": ["mistiq-apply", "mistiq-form"],
     "docs": [
       "PRODUCTDESIGN.md",
       "docs/CHANGELOG.md",
