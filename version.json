@@ -1,12 +1,12 @@
 {
-  "version": "v261212.12 2:57p",
-  "release": 2170,
-  "sha": "fa21aba68f",
-  "fullSha": "fa21aba68f611146b96062fc7490f0f9ad2f7ede",
+  "version": "v261212.13 3:54p",
+  "release": 2171,
+  "sha": "3d01b5a0c1",
+  "fullSha": "3d01b5a0c1df33c3debd17be62f8b6e68ac16984",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-137-163",
-  "pushedAt": "2026-12-12T20:57:41+00:00",
-  "commits": [{"sha":"fa21aba68f","message":"Split towels into three separate tasks: kitchen, master bedroom, upstairs","author":"Muse (Almusca)"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-12T21:54:54+00:00",
+  "commits": [{"sha":"3d01b5a0c1","message":"Reconcile rental receipts atomically and share owner-only rent previews across accounting and statements","author":"Blotto"}]
 }
