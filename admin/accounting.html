@@ -103,6 +103,15 @@
         <button type="button" class="btn-secondary" id="reimbursementQueueMore" hidden>Load more</button>
       </section>
 
+      <section id="rent-balances" class="section" hidden>
+        <div class="section-header">
+          <h2>Rental balances</h2>
+          <button type="button" class="btn-secondary btn-small" id="refreshRent">Refresh balances</button>
+        </div>
+        <p>Previous and current month · Confirmed rent only · Tenant reminders off</p>
+        <div id="rentSnapshot" aria-live="polite" style="overflow-x:auto"></div>
+      </section>
+
       <!-- Transactions Section -->
       <div class="section">
         <div class="section-header">
@@ -150,6 +159,8 @@
                 <option value="">All Categories</option>
                 <option value="application_fee">Application Fee</option>
                 <option value="rent">Rent</option>
+                <option value="vehicle_rent">Vehicle Rent</option>
+                <option value="vehicle_deposit">Vehicle Deposit</option>
                 <option value="prorated_rent">Prorated Rent</option>
                 <option value="security_deposit">Security Deposit</option>
                 <option value="move_in_deposit">Move-in Deposit</option>
@@ -311,6 +322,8 @@
               <select id="txCategory" required>
                 <option value="application_fee">Application Fee</option>
                 <option value="rent">Rent</option>
+                <option value="vehicle_rent">Vehicle Rent</option>
+                <option value="vehicle_deposit">Vehicle Deposit</option>
                 <option value="prorated_rent">Prorated Rent</option>
                 <option value="security_deposit">Security Deposit</option>
                 <option value="move_in_deposit">Move-in Deposit</option>
@@ -353,6 +366,10 @@
                 <option value="">-- Select Person --</option>
               </select>
             </div>
+          </div>
+          <div class="form-group" id="rentalField" hidden>
+            <label for="txRental">Current rental</label>
+            <select id="txRental"><option value="">Select a rental or use the person above</option></select>
           </div>
           <div class="form-grid" id="periodFields" style="display: none;">
             <div class="form-group">

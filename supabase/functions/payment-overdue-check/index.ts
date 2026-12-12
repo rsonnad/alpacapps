@@ -16,6 +16,7 @@ import { getCorsHeaders } from "../_shared/api-helpers.ts";
 import { SENDER_MAP } from "../_shared/template-engine.ts";
 import { ROUTES, absoluteUrl } from "../_shared/routes.ts";
 import { requireCronOrRoles } from "../_shared/require-auth.ts";
+import { rentalBalances } from "../_shared/rental-balances.ts";
 import { runRentWatchDigest } from "../_shared/rent-watch-digest.ts";
 import { runTenantRentReminders } from "../_shared/tenant-rent-reminders.ts";
 const TEAM_EMAIL = 'team@alpacaplayhouse.com';
@@ -80,33 +81,7 @@ function computeRentDueDates(assignment: {
   const endDate = assignment.end_date ? new Date(assignment.end_date + 'T12:00:00') : null;
   const dues: { dueDate: string; periodStart: string; periodEnd: string; amount: number; label: string }[] = [];
 
-  if (assignment.rate_term === 'monthly') {
-    let year = start.getFullYear();
-    let month = start.getMonth();
-    while (true) {
-      const firstDay = year === start.getFullYear() && month === start.getMonth() ? start.getDate() : 1;
-      const dueDate = new Date(year, month, firstDay, 12, 0, 0);
-      if (dueDate > today) break;
-      if (endDate && dueDate > endDate) break;
-      const lastDay = new Date(year, month + 1, 0).getDate();
-      const periodStart = `${year}-${String(month + 1).padStart(2, '0')}-${String(firstDay).padStart(2, '0')}`;
-      let effectiveLastDay = lastDay;
-      // Prorate final partial month if lease ends mid-month
-      if (endDate) {
-        const endD = new Date(endDate);
-        if (endD.getFullYear() === year && endD.getMonth() === month && endD.getDate() < lastDay) {
-          effectiveLastDay = endD.getDate();
-
-        }
-      }
-      const amount = Math.round(assignment.rate_amount * (effectiveLastDay - firstDay + 1) / lastDay * 100) / 100;
-      const periodEnd = `${year}-${String(month + 1).padStart(2, '0')}-${String(effectiveLastDay).padStart(2, '0')}`;
-      const label = dueDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      dues.push({ dueDate: periodStart, periodStart, periodEnd, amount, label });
-      month++;
-      if (month > 11) { month = 0; year++; }
-    }
-  } else if (assignment.rate_term === 'weekly' || assignment.rate_term === 'biweekly') {
+  if (assignment.rate_term === 'weekly' || assignment.rate_term === 'biweekly') {
     const intervalDays = assignment.rate_term === 'weekly' ? 7 : 14;
     const cursor = new Date(start);
     while (true) {
@@ -324,8 +299,18 @@ Deno.serve(async (req) => {
     // Owner-only rent digest (separate cron job, 15:10 UTC). Never emails tenants.
     const peek = await req.clone().json().catch(() => null);
     if (peek && peek.mode === 'rent_watch') return await runRentWatchDigest(supabase, peek);
-    // Tenant rent reminders from current_renters (cron 00:00 UTC = 6 PM CST). Preview-only unless
-    // rent_reminder_settings.send_to_tenant is set for that renter.
+    if (peek?.mode === "rental_balances") {
+      const snapshot=await rentalBalances(supabase);
+      const balances=snapshot.balances.map(({renter,periods,setting})=>({
+        sourceId:renter.source_id,kind:renter.kind,personId:renter.person_id,name:renter.name,rental:renter.rental,periods,handled:!!setting?.skip_reason,
+      }));
+      return Response.json({today:snapshot.today,warnings:snapshot.warnings,balances},
+        {headers:{...getCorsHeaders(req),"Cache-Control":"no-store"}});
+    }
+    // Monthly rent always uses the owner-only preview. Never fall through on a typo.
+    if (peek?.mode && peek.mode !== "tenant_rent_reminders") {
+      return Response.json({error:"Unknown mode"},{status:400});
+    }
     if (peek && peek.mode === 'tenant_rent_reminders') return await runTenantRentReminders(supabase, peek);
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
@@ -352,7 +337,7 @@ Deno.serve(async (req) => {
 
     if (staleActive && staleActive.length > 0) {
       for (const sa of staleActive) {
-        const person = sa.person as { first_name: string; last_name: string } | null;
+        const person = sa.person as unknown as { first_name: string; last_name: string } | null;
         const name = person ? `${person.first_name} ${person.last_name}` : 'unknown';
         console.log(`Auto-completing ended assignment ${sa.id} (${name}, ended ${sa.end_date})`);
         await supabase.from('assignments').update({ status: 'completed' }).eq('id', sa.id);
@@ -384,7 +369,7 @@ Deno.serve(async (req) => {
         .select('assignment_id, space:space_id(name)')
         .in('assignment_id', assignIds);
       for (const as of (aspaces || [])) {
-        const sp = as.space as { name: string } | null;
+        const sp = as.space as unknown as { name: string } | null;
         if (sp?.name) assignmentSpaceNames.set(as.assignment_id, sp.name);
       }
     }
@@ -392,10 +377,11 @@ Deno.serve(async (req) => {
     const overdueItems: OverdueItem[] = [];
 
     for (const assignment of (activeAssignments || [])) {
-      const person = assignment.person as { id: string; first_name: string; last_name: string; email: string } | null;
+      const person = assignment.person as unknown as { id: string; first_name: string; last_name: string; email: string } | null;
       if (!person?.email) continue;
       if (!assignment.start_date) continue;
-      if (assignment.rate_term === 'flat') continue;
+      // Monthly rent belongs exclusively to rentalBalances. Nonmonthly terms remain staff-only.
+      if (!['weekly','biweekly'].includes(assignment.rate_term)) continue;
 
       const effectiveRate = assignment.rate_amount || assignment.monthly_rent || 0;
       if (effectiveRate <= 0) continue;
@@ -415,13 +401,13 @@ Deno.serve(async (req) => {
         .or(`assignment_id.eq.${assignment.id},and(assignment_id.is.null,person_id.eq.${person.id})`);
       if (receiptError || !receipts || count !== receipts.length) throw receiptError || new Error('Incomplete rent ledger');
       const totals = new Map<string, number>();
-      let needsReview = false;
+
       for (const receipt of receipts) {
         const periods = dueDates.filter(d => receipt.period_start && receipt.period_end
           && receipt.period_start <= d.periodEnd && receipt.period_end >= d.periodStart);
         if (!receipt.assignment_id || !receipt.period_start || !receipt.period_end || periods.length > 1
           || (periods.length === 1 && (receipt.period_start < periods[0].periodStart || receipt.period_end > periods[0].periodEnd))) {
-          needsReview = true;
+
           continue;
         }
         if (periods.length === 1) {
@@ -446,7 +432,7 @@ Deno.serve(async (req) => {
             personEmail: person.email,
             personFirstName: person.first_name,
             personLastName: person.last_name,
-            staffReview: needsReview || daysOverdue > 30 || due.periodStart === assignment.start_date,
+            staffReview: true,
             periodLabel: due.label,
             amountDue: netRemaining,
             dueDate: due.dueDate,
@@ -478,7 +464,7 @@ Deno.serve(async (req) => {
     }
 
     for (const event of (events || [])) {
-      const person = event.person as { id: string; first_name: string; last_name: string; email: string } | null;
+      const person = event.person as unknown as { id: string; first_name: string; last_name: string; email: string } | null;
       if (!person?.email) continue;
 
       const eventDate = new Date(event.event_date + 'T12:00:00');
@@ -534,7 +520,7 @@ Deno.serve(async (req) => {
       // Don't throw — continue with payment reminders even if contract query fails
     } else {
       for (const app of (unsignedContracts || [])) {
-        const person = app.person as { id: string; first_name: string; last_name: string; email: string } | null;
+        const person = app.person as unknown as { id: string; first_name: string; last_name: string; email: string } | null;
         if (!person?.email) continue;
         if (!app.agreement_sent_at) continue;
 
@@ -554,7 +540,7 @@ Deno.serve(async (req) => {
           }
         }
 
-        const space = app.approved_space as { id: string; name: string } | null;
+        const space = app.approved_space as unknown as { id: string; name: string } | null;
 
         overdueItems.push({
           sourceType: 'contract_unsigned',
@@ -1209,7 +1195,7 @@ Alpaca Playhouse`;
   } catch (error) {
     console.error('Payment & contract overdue check error:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : "Operation failed" }),
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }

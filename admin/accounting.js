@@ -58,6 +58,11 @@ initAdminPage({
     setupEventListeners();
     if (['admin', 'oracle'].includes(state.appUser?.role)) {
       initReimbursementQueue(reimbursementId, showToast, loadData);
+      if (!isDemoUser() && document.getElementById('rent-balances')) {
+        document.getElementById('rent-balances').hidden = false;
+        document.getElementById('refreshRent').addEventListener('click', loadRentBalances);
+        void loadRentBalances();
+      }
     }
     await Promise.all([loadData(), loadOccupancy(), loadComputeCosts(), loadApiUsage()]);
   }
@@ -568,10 +573,24 @@ function applyPreset(preset) {
 // =============================================
 // RECORD TRANSACTION
 // =============================================
-const RENT_CATEGORIES = ['rent', 'prorated_rent'];
+const RENT_CATEGORIES = ['rent', 'prorated_rent','vehicle_rent'];
+let currentRentals = [];
+function populateRentals() {
+  const select = document.getElementById('txRental');
+  if (!select) return;
+  const previous = select.value;
+  const category = document.getElementById('txCategory').value;
+  const vehicle = ['vehicle_rent','vehicle_deposit'].includes(category);
+  const options = currentRentals.filter(r => (r.kind === 'vehicle') === vehicle);
+  document.getElementById('rentalField').hidden = !options.length || !(vehicle || RENT_CATEGORIES.includes(category));
+  select.replaceChildren(new Option('Select a rental or use the person above', ''));
+  for (const r of options) select.add(new Option(r.rental + ' · ' + r.name, r.sourceId));
+  select.value = options.some(r => r.sourceId === previous) ? previous : '';
+}
 
 function togglePeriodFields() {
   const category = document.getElementById('txCategory').value;
+  populateRentals();
   const periodFields = document.getElementById('periodFields');
   if (RENT_CATEGORIES.includes(category)) {
     periodFields.style.display = '';
@@ -589,6 +608,7 @@ function openTransactionModal() {
   document.getElementById('txMethod').value = 'zelle';
   document.getElementById('txDate').value = getToday();
   document.getElementById('txPerson').value = '';
+  if (document.getElementById('txRental')) document.getElementById('txRental').value = '';
   document.getElementById('txPeriodStart').value = '';
   document.getElementById('txPeriodEnd').value = '';
   document.getElementById('txDescription').value = '';
@@ -610,7 +630,14 @@ async function saveTransaction() {
   const amount = parseFloat(document.getElementById('txAmount').value);
   const paymentMethod = document.getElementById('txMethod').value;
   const transactionDate = document.getElementById('txDate').value;
-  const personId = document.getElementById('txPerson').value || null;
+  const rental = !document.getElementById('rentalField')?.hidden &&
+    currentRentals.find(r => r.sourceId === document.getElementById('txRental')?.value);
+  const selected = document.getElementById('txPerson').value || null;
+  if (rental && selected && selected !== rental.personId) {
+    showToast('The selected person and rental do not match', 'error');
+    return;
+  }
+  const personId = selected || rental?.personId || null;
   const periodStart = document.getElementById('txPeriodStart').value || null;
   const periodEnd = document.getElementById('txPeriodEnd').value || null;
   const description = document.getElementById('txDescription').value;
@@ -657,7 +684,10 @@ async function saveTransaction() {
       paymentMethod,
       transactionDate,
       personId,
-      personName,
+      personName: personName || rental?.name || null,
+      assignmentId: rental?.kind === 'lodging' ? rental.sourceId : null,
+      vehicleRentalId: rental?.kind === 'vehicle' ? rental.sourceId : null,
+      propertyLeaseId: rental?.kind === 'lease' ? rental.sourceId : null,
       periodStart,
       periodEnd,
       description,
@@ -668,6 +698,7 @@ async function saveTransaction() {
     showToast('Transaction recorded', 'success');
     closeTransactionModal();
     await loadData();
+    if (currentRentals.length) void loadRentBalances();
   } catch (err) {
     console.error('Failed to save transaction:', err);
     showToast('Failed to save transaction', 'error');
@@ -1486,5 +1517,35 @@ async function deleteComputeCost(id) {
   } catch (err) {
     console.error('Failed to delete compute cost:', err);
     showToast('Failed to delete entry', 'error');
+  }
+}
+
+
+async function loadRentBalances() {
+  const target = document.getElementById('rentSnapshot');
+  const button = document.getElementById('refreshRent');
+  button.disabled = true;
+  target.textContent = 'Checking receipts…';
+  try {
+    const { data, error } = await supabase.functions.invoke('payment-overdue-check', {
+      body: { mode: 'rental_balances' }
+    });
+    if (error || !Array.isArray(data?.balances)) throw error || new Error('Incomplete snapshot');
+    currentRentals = data.balances;
+    populateRentals();
+    const rows = data.balances.flatMap(b => b.periods.filter(p => p.state !== 'inactive').map(p => {
+      const status = b.handled ? 'Handled separately' : p.review?.length ? p.review.join(' · ')
+        : ({paid:'Paid', partial:'Partial', waiting:'Upcoming', late:'Open', due_today:'Due today'})[p.state];
+      return [b.name, b.rental, p.month, formatCurrency(p.expected), formatCurrency(p.received),
+        b.handled || p.review?.length ? '—' : formatCurrency(p.owed), status];
+    }));
+    target.innerHTML = data.warnings.map(w => '<p>' + escapeHtml(w) + '</p>').join('') +
+      '<table class="cc-table"><thead><tr><th>Renter</th><th>Rental</th><th>Month</th><th>Expected</th><th>Credited</th><th>Open</th><th>Status</th></tr></thead><tbody>' +
+      rows.map(row => '<tr>' + row.map(cell => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table>';
+  } catch {
+    target.textContent = 'Balances unavailable. Refresh before following up on rent.';
+  } finally {
+    button.disabled = false;
   }
 }

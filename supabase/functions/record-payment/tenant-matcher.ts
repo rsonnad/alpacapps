@@ -3,7 +3,7 @@
  * Orchestrates the matching process: cache → exact → Gemini
  */
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { normalizeName } from './payment-parser.ts';
 import { matchWithGemini } from './gemini-client.ts';
 
@@ -29,7 +29,7 @@ export interface MatchResult {
  * Process: 1. Check cache → 2. Try exact match → 3. Use Gemini AI
  */
 export async function matchTenant(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   senderName: string,
   paymentAmount: number | null,
   forceGemini: boolean = false
@@ -97,7 +97,7 @@ export async function matchTenant(
  * Check if we have a cached mapping for this sender name
  */
 async function checkCachedMapping(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   normalizedName: string
 ): Promise<MatchResult | null> {
   const { data: cachedMapping, error } = await supabase
@@ -150,7 +150,7 @@ async function checkCachedMapping(
  * Try to find an exact name match in the people table
  */
 async function tryExactMatch(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   normalizedName: string,
   originalName: string
 ): Promise<MatchResult | null> {
@@ -199,7 +199,7 @@ async function tryExactMatch(
  * Save a sender name → person mapping for future lookups
  */
 async function saveSenderMapping(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   senderName: string,
   personId: string,
   confidence: number,

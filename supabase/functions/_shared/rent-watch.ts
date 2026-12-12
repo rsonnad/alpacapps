@@ -5,19 +5,31 @@
  */
 
 export interface RentWatch {
+  source_id?: string;
+  kind?: string;
+  rates?: { from: string; to: string | null; rate: number }[];
   label: string;
-  name?: string;               // renter name alone, for the email table
-  rental?: string;             // what they rent, for the email table
-  match_names: string[];       // lowercase substrings matched against ledger.person_name
+  name?: string; // renter name alone, for the email table
+  rental?: string; // what they rent, for the email table
+  match_names: string[]; // lowercase substrings matched against ledger.person_name
   expected_amount: number;
-  due_day: number;             // day of month rent is due
-  prepay_days: number;         // a payment this many days before the 1st still counts for the month
+  due_day: number; // day of month rent is due
+  prepay_days: number; // a payment this many days before the 1st still counts for the month
   starts_on: string | null;
   ends_on: string | null;
-  person_id?: string | null;   // ledger rows with this person_id count even if the name differs
+  person_id?: string | null; // ledger rows with this person_id count even if the name differs
 }
 
 export interface LedgerRow {
+  assignment_id?: string | null;
+  vehicle_rental_id?: string | null;
+  property_lease_id?: string | null;
+  notes?: string;
+  feed_id?: string;
+  feed_property?: string;
+  payer?: string;
+  payment_method?: string;
+  ambiguous?: boolean;
   person_name: string | null;
   amount: number;
   transaction_date: string;
@@ -30,15 +42,19 @@ export interface LedgerRow {
   category?: string | null;
 }
 
-/** Money that is not rent: deposits, fees and refunds never count toward a month's rent. */
-const NOT_RENT = new Set([
-  "security_deposit", "move_in_deposit", "pet_deposit", "application_fee", "refund",
-  "event_rental_fee", "event_reservation_fee", "event_cleaning_deposit",
-]);
-
-export type RentState = "paid" | "partial" | "waiting" | "due_today" | "late" | "inactive";
+export type RentState =
+  | "review"
+  | "paid"
+  | "partial"
+  | "waiting"
+  | "due_today"
+  | "late"
+  | "inactive";
 
 export interface PeriodResult {
+  dueDate?: string;
+  review?: string[];
+  excess?: number;
   label: string;
   month: string;
   state: RentState;
@@ -46,14 +62,14 @@ export interface PeriodResult {
   received: number;
   owed: number;
   daysLate: number;
-  payments: { date: string; amount: number }[];   // the rows counted for this month, oldest first
+  payments: { date: string; amount: number }[]; // the rows counted for this month, oldest first
   name?: string;
   rental?: string;
 }
 
-const COUNTS = new Set(["pending", "completed"]);
-
-function monthStart(month: string): string { return `${month}-01`; }
+function monthStart(month: string): string {
+  return `${month}-01`;
+}
 
 function monthEnd(month: string): string {
   const [y, m] = month.split("-").map(Number);
@@ -68,78 +84,159 @@ function addDays(date: string, days: number): string {
 }
 
 function dayDiff(a: string, b: string): number {
-  return Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 86400000);
+  return Math.round(
+    (Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 86400000,
+  );
 }
 
-function round2(n: number): number { return Math.round(n * 100) / 100; }
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
 
-function countsForMonth(w: RentWatch, r: LedgerRow, month: string): boolean {
-  if (r.direction !== "income" || r.is_test || !COUNTS.has(r.status)) return false;
-  if (r.category && NOT_RENT.has(r.category)) return false;
-  const name = (r.person_name || "").toLowerCase();
-  const byPerson = !!w.person_id && r.person_id === w.person_id;
-  if (!byPerson && !w.match_names.some((n) => n && name.includes(n.toLowerCase()))) return false;
-  const start = monthStart(month);
-  const end = monthEnd(month);
-  if (r.period_start) {
-    const pEnd = r.period_end || r.period_start;
-    return r.period_start <= end && pEnd >= start;
+export function matches(w: RentWatch, r: LedgerRow): boolean {
+  if (
+    r.direction !== "income" || r.is_test ||
+    !["pending", "completed"].includes(r.status) || !(Number(r.amount) > 0)
+  ) return false;
+  const linked = r.assignment_id || r.vehicle_rental_id || r.property_lease_id;
+  if (linked) return w.source_id === linked;
+  if (r.feed_property === "sharingwood" && w.kind !== "lease") return false;
+  if (r.feed_property === "alpacaplayhouse" && w.kind === "lease") return false;
+  if (w.person_id && r.person_id) return r.person_id === w.person_id;
+  const norm = (s: string) =>
+    " " + s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ";
+  const name = norm(r.person_name || "");
+  return w.match_names.some((n) => n.trim() && name.includes(norm(n)));
+}
+
+function expected(w: RentWatch, m: string) {
+  const start = monthStart(m), end = monthEnd(m);
+  let sum = 0;
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    if ((w.starts_on && d < w.starts_on) || (w.ends_on && d > w.ends_on)) {
+      continue;
+    }
+    const rate = w.rates?.find((x) => x.from <= d && (!x.to || x.to >= d));
+    sum += Number(rate?.rate ?? w.expected_amount);
   }
-  return r.transaction_date >= addDays(start, -w.prepay_days) && r.transaction_date <= end;
+  return round2(sum / Number(end.slice(-2)));
 }
 
-function isActive(w: RentWatch, month: string): boolean {
-  return !((w.starts_on && w.starts_on > monthEnd(month)) || (w.ends_on && w.ends_on < monthStart(month)));
+export function checkPeriod(
+  w: RentWatch,
+  rows: LedgerRow[],
+  month: string,
+  today: string,
+) {
+  return checkMonths(w, rows, [month], today)[0];
 }
 
-/** Turn the rows already chosen for a month into its result. */
-function resultFor(w: RentWatch, counted: LedgerRow[], month: string, today: string): PeriodResult {
-  const base = {
-    label: w.label, name: w.name, rental: w.rental, month,
-    expected: w.expected_amount, received: 0, owed: w.expected_amount, daysLate: 0,
-    payments: [] as { date: string; amount: number }[],
-  };
-  if (!isActive(w, month)) return { ...base, state: "inactive", owed: 0 };
-  base.payments = counted
-    .map((r) => ({ date: r.transaction_date, amount: Number(r.amount) || 0 }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const received = round2(counted.reduce((t, r) => t + (Number(r.amount) || 0), 0));
-  const owed = Math.max(0, round2(w.expected_amount - received));
-  if (owed === 0) return { ...base, state: "paid", received, owed: 0 };
-
-  const dueDate = `${month}-${String(w.due_day).padStart(2, "0")}`;
-  const daysLate = dayDiff(today, dueDate);
-  if (daysLate < 0) return { ...base, state: "waiting", received, owed };
-  if (daysLate === 0) return { ...base, state: "due_today", received, owed };
-  return { ...base, state: received > 0 ? "partial" : "late", received, owed, daysLate };
-}
-
-/** One month on its own. A payment with no period can count for two months here; use checkMonths for several. */
-export function checkPeriod(w: RentWatch, rows: LedgerRow[], month: string, today: string): PeriodResult {
-  return resultFor(w, rows.filter((r) => countsForMonth(w, r, month)), month, today);
-}
-
-/**
- * Several months at once (oldest first). Rows with a period count for the months they name. A row with
- * no period counts for one month only: the oldest month it could belong to that is still short, else
- * the newest one. So one payment late in a month never pays both that month and the next.
- */
-export function checkMonths(w: RentWatch, rows: LedgerRow[], months: string[], today: string): PeriodResult[] {
-  const sorted = [...months].sort();
-  const chosen = new Map<string, LedgerRow[]>(sorted.map((m) => [m, []]));
-  const total = (m: string) => chosen.get(m)!.reduce((t, r) => t + (Number(r.amount) || 0), 0);
-  for (const r of rows) {
-    if (!r.period_start) continue;
-    for (const m of sorted) if (countsForMonth(w, r, m)) chosen.get(m)!.push(r);
-  }
-  const undated = rows.filter((r) => !r.period_start).sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
-  for (const r of undated) {
-    const fits = sorted.filter((m) => isActive(w, m) && countsForMonth(w, r, m));
+// Assign money once in integer cents. Ambiguous receipts hold contact until reconciled.
+export function checkMonths(
+  w: RentWatch,
+  rows: LedgerRow[],
+  months: string[],
+  today: string,
+): PeriodResult[] {
+  const periods = [...new Set(months)].sort().map((month): PeriodResult => {
+    const due = month + "-" + String(w.due_day).padStart(2, "0");
+    const dueDate = w.starts_on && w.starts_on > due ? w.starts_on : due;
+    const amount = expected(w, month);
+    return {
+      label: w.label,
+      name: w.name,
+      rental: w.rental,
+      month,
+      expected: amount,
+      received: 0,
+      owed: amount,
+      state: "inactive",
+      payments: [],
+      daysLate: Math.max(0, dayDiff(today, dueDate)),
+      dueDate,
+      review: [],
+    };
+  });
+  const selected = rows.filter((r) => matches(w, r)).sort((a, b) =>
+    Number(!!b.period_start) - Number(!!a.period_start) ||
+    a.transaction_date.localeCompare(b.transaction_date)
+  );
+  for (const r of selected) {
+    const fits = periods.filter((p) =>
+      p.expected &&
+      (r.period_start
+        ? r.period_start <= monthEnd(p.month) &&
+          (r.period_end || r.period_start) >= monthStart(p.month)
+        : r.transaction_date >= addDays(monthStart(p.month), -w.prepay_days) &&
+          r.transaction_date <= monthEnd(p.month))
+    );
     if (!fits.length) continue;
-    const target = fits.find((m) => round2(total(m)) < w.expected_amount) ?? fits[fits.length - 1];
-    chosen.get(target)!.push(r);
+    const category = r.category;
+    if (
+      category &&
+      !["rent", "prorated_rent", "vehicle_rent", "other"].includes(category)
+    ) continue;
+    const reason = r.ambiguous
+      ? "Multiple possible rentals"
+      : r.feed_property
+      ? "Bank receipt needs reconciliation"
+      : r.status === "pending"
+      ? "Pending receipt"
+      : category === "other"
+      ? "Unclassified income"
+      : w.source_id && !r.period_start
+      ? "Confirm rental period"
+      : w.kind && (w.kind === "vehicle"
+          ? category !== "vehicle_rent"
+          : category === "vehicle_rent")
+      ? "Check rental category"
+      : r.period_start && r.period_start < monthStart(periods[0].month)
+      ? "Check earlier allocation"
+      : "";
+    if (reason) {
+      for (const p of fits) {
+        p.review!.push(
+          reason + " $" + Number(r.amount).toFixed(2) + " on " +
+            r.transaction_date,
+        );
+      }
+      continue;
+    }
+    let cents = Math.round(Number(r.amount) * 100);
+    const targets = r.period_start
+      ? fits
+      : [fits.find((p) => p.owed > 0) || fits[fits.length - 1]];
+    for (const p of targets) {
+      const applied = Math.min(cents, Math.round(p.owed * 100));
+      if (applied <= 0) continue;
+      p.received = round2(p.received + applied / 100);
+      p.owed = round2(p.expected - p.received);
+      p.payments.push({ date: r.transaction_date, amount: applied / 100 });
+      cents -= applied;
+    }
+    if (cents) {
+      const last = targets[targets.length - 1];
+      last.excess = round2((last.excess || 0) + cents / 100);
+      last.review!.push("Unallocated excess $" + (cents / 100).toFixed(2));
+    }
   }
-  return sorted.map((m) => resultFor(w, chosen.get(m)!, m, today));
+  for (const p of periods) {
+    p.payments.sort((a, b) => a.date.localeCompare(b.date));
+    p.state = !p.expected
+      ? "inactive"
+      : p.review!.length
+      ? "review"
+      : !p.owed
+      ? "paid"
+      : today < p.dueDate!
+      ? "waiting"
+      : today === p.dueDate
+      ? "due_today"
+      : p.received
+      ? "partial"
+      : "late";
+  }
+  return periods;
 }
 
 /** Always on the 1st and 2nd; after that only while something is unpaid. */

@@ -1027,3 +1027,13 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 **Decision:** Tenant rent reminders run as mode `tenant_rent_reminders` of payment-overdue-check, driven by the view `current_renters`. A friendly note goes out on the due date at 6 PM Central, then reminders 1, 3, 5 and 7 days late. Every email goes to the owner as a [PREVIEW] unless that renter has `send_to_tenant` set in `rent_reminder_settings`. The scheduled run also passes `preview_only`, so a real tenant send needs both switches. Other-property leases (Sharingwood) and renters with a `skip_reason` are left out.
 
 **Why:** The owner reviews every outgoing message before it reaches a tenant. Leases whose payments aren't in the ledger would get false late notices.
+
+## Rental receipts and owner previews (2026-12-12)
+
+**Decision** — Use one monthly balance calculation for Accounting, the owner digest, rental previews and Stripe rent confirmations. Show the prior and current month. Apply confirmed receipts once to their rental and period. Hold unallocated, conflicting or pending receipts for review. Bank data from the Playhouse, Sharingwood and unassigned buckets is reconciliation evidence. A provider notification alone never settles rent.
+
+**Why** — The old jobs used different rules for partial receipts and overlapping months. Name matches could credit the wrong rental. A payer can rent both lodging and a car.
+
+**Decision** — Keep recurring rent reminders owner-only. The scheduled preview uses 6 PM Central and a unique claim per rental, period and stage. Existing exclusions and separately managed leases remain excluded. The older job handles nonmonthly rental exceptions for staff and retains event and signing workflows.
+
+**Why** — Staff need to inspect reconciled amounts before any renter receives an automated collection email. A missing configuration flag must never switch on delivery.

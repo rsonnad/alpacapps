@@ -3,7 +3,7 @@
  * Uses Google's Gemini API to intelligently match payment senders to tenants
  */
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
 export interface TenantInfo {
   index: number;
@@ -35,7 +35,7 @@ export interface GeminiMatchResult {
  * Match a payment sender to a tenant using Gemini AI
  */
 export async function matchWithGemini(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   senderName: string,
   paymentAmount: number | null
 ): Promise<GeminiMatchResult> {
@@ -72,7 +72,7 @@ export async function matchWithGemini(
 
   // Build tenant list for prompt
   const tenantList: TenantInfo[] = tenants.map((t, idx) => {
-    const person = t.person as { id: string; first_name: string; last_name: string; email: string | null };
+    const person = Array.isArray(t.person) ? t.person[0] : t.person;
     return {
       index: idx + 1,
       person_id: person.id,
@@ -153,7 +153,7 @@ export async function matchWithGemini(
     };
   } catch (err) {
     console.error('Gemini matching error:', err);
-    return { matched: false, confidence: 0, reasoning: `Error: ${err.message}` };
+    return { matched: false, confidence: 0, reasoning: `Error: ${err instanceof Error ? err.message : String(err)}` };
   }
 }
 

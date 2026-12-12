@@ -20,7 +20,11 @@ import {
 import { SENDER_MAP } from "../_shared/template-engine.ts";
 import { ROUTES, absoluteUrl } from "../_shared/routes.ts";
 
-import { parseCashAppPayment, type CashAppPayment } from "../_shared/cashapp-parse.ts";
+import { extractVenmoMemo, parseVenmoPayment, parseZellePayment, type ZellePayment } from "../_shared/payment-email-parse.ts";
+import { routePayment, type IncomingPayment, type Rental } from "../_shared/payment-routing.ts";
+import { recordEmailPayment } from "../_shared/payment-ledger.ts";
+import { computePaymentDueAtSigning } from "../_shared/payment-due.ts";
+import { parseCashAppPayment } from "../_shared/cashapp-parse.ts";
 const RESEND_API_URL = "https://api.resend.com";
 
 /**
@@ -1603,7 +1607,7 @@ async function handlePaiEmail(
 
   // Admin forwarding a Venmo/Zelle notice for a property lease (e.g. Sharingwood rent) -> record it.
   if (await handleForwardedLeasePayment(supabase, resendApiKey, emailRecord, verifiedUser)) {
-    await sendPaiReply(resendApiKey, senderEmail, "Got it. I recorded that payment as rent in accounting; the daily rent check counts it now.", subject, bodyText || bodyHtml || "");
+    await sendPaiReply(resendApiKey, senderEmail, "I found the lease receipt in accounting. Please verify its status and allocation before confirming it.", subject, bodyText || bodyHtml || "");
     return;
   }
 
@@ -1928,94 +1932,226 @@ async function handlePaiEmail(
 // =============================================
 // PROPERTY LEASE PAYMENTS (e.g. Sharingwood)
 // =============================================
-// Leases on other properties live in property_leases (no assignment/people rows needed). A payment
-// whose sender name contains one of a lease's payer_names is that lease's rent: record it straight
-// away so the daily rent check (view current_renters) sees it, and tell the team.
-
-interface IncomingPayment {
-  amount: number;
-  senderName: string;
-  method: "venmo" | "zelle";
-  txnId: string | null;
-  memo?: string | null;
-}
-
-function addDaysIso(iso: string, days: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().split("T")[0];
-}
-
-/** Returns true when the payment matched a property lease and was recorded (or was already recorded). */
-async function recordPropertyLeasePayment(
+// Inbound funds stay pending. A transfer notification cannot settle a balance.
+async function captureIncoming(
   supabase: any,
   resendApiKey: string,
+  emailRecord: any,
   pay: IncomingPayment,
   forwardedBy?: string,
 ): Promise<boolean> {
-  const sender = (pay.senderName || "").toLowerCase().replace(/\s+/g, " ").trim();
-  if (!sender || !(pay.amount > 0)) return false;
-  const today = new Date().toISOString().split("T")[0];
-  const { data: leases } = await supabase
-    .from("property_leases")
-    .select("id, property, unit, tenant_names, person_ids, payer_names, monthly_rent, end_date")
-    .lte("start_date", today);
-  const lease = (leases || []).find((l: any) =>
-    (!l.end_date || l.end_date >= addDaysIso(today, -62)) &&
-    (l.payer_names || []).some((n: string) => n && sender.includes(n.toLowerCase())));
-  if (!lease) return false;
+  try {
+    return await captureVerifiedReceipt(supabase, resendApiKey, emailRecord, pay, forwardedBy);
+  } catch (error) {
+    // The outer webhook acknowledges delivery to avoid replaying unrelated sends.
+    // Persist failures before leaving the inbound message unprocessed.
+    const queued = await supabase.from("payment_email_reviews").upsert({
+      inbound_email_id: emailRecord.id,
+      reason:
+        "Receipt processing incomplete. Check existing ledger and confirmation records before retrying.",
+    }, { onConflict: "inbound_email_id", ignoreDuplicates: true });
+    if (queued.error) console.error("Payment review queue unavailable", emailRecord.id, queued.error.code);
+    // A failed receipt must be visible even when the accounting dashboard has no ledger row.
+    try {
+      await fetch(RESEND_API_URL + "/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + resendApiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: SENDER_MAP.pai.from,
+          reply_to: SENDER_MAP.pai.reply_to,
+          to: ["team@alpacaplayhouse.com"],
+          subject: "Payment processing needs review",
+          text: [
+            pay.method + " • $" + pay.amount.toFixed(2) + " from " + pay.senderName,
+            "Inbound email " + emailRecord.id,
+            "Check for a duplicate, pending confirmation or failed write before recording anything.",
+            absoluteUrl(ROUTES.admin.accounting),
+          ].join("\n"),
+        }),
+      });
+    } catch {
+      console.error("Payment failure notice unavailable", emailRecord.id);
+    }
+    throw error;
+  }
+}
 
-  const label = `${lease.property} ${lease.unit}`;
-  const note = pay.txnId
-    ? `${pay.method === "venmo" ? "Venmo receipt" : "Zelle conf"}: ${pay.txnId}`
-    : `${pay.method} ${label} ${pay.senderName} ${pay.amount} ${today}`;
-  const { data: existing } = await supabase.from("ledger").select("id").eq("notes", note).limit(1).maybeSingle();
-  if (existing) {
-    console.log(`Lease payment ${note} already recorded, skipping`);
+async function captureVerifiedReceipt(
+  supabase: any,
+  resendApiKey: string,
+  emailRecord: any,
+  pay: IncomingPayment,
+  forwardedBy?: string,
+): Promise<boolean> {
+  if (!Number.isFinite(pay.amount) || pay.amount <= 0 || !pay.senderName.trim()) {
+    throw new Error("Invalid incoming payment");
+  }
+  const received = new Date(emailRecord.created_at || Date.now());
+  const today = received.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const [renters, aliases, pending, future] = await Promise.all([
+    supabase.from("current_renters").select("*", { count: "exact" }),
+    supabase.from("payment_sender_mappings").select("person_id")
+      .eq("sender_name_normalized", normalizeName(pay.senderName))
+      .in("match_source", ["manual", "manual_admin", "zelle_admin_confirmed"]),
+    supabase.from("rental_applications")
+      .select(
+        "id, person_id, person:person_id(first_name,last_name), move_in_deposit_amount, move_in_deposit_paid, security_deposit_amount, security_deposit_paid, application_fee_amount, application_fee_paid, reservation_deposit_amount, reservation_deposit_paid, rental_payments(payment_type,amount_paid)",
+        { count: "exact" },
+      )
+      .in("deposit_status", ["pending", "requested", "partial"])
+      .eq("is_archived", false).eq("is_test", false).is("stay_ended_at", null),
+    // First month's rent may arrive before the lease enters current_renters.
+    supabase.from("property_leases").select(
+      "id,property,unit,tenant_names,payer_names,person_ids,monthly_rent,start_date,end_date",
+    )
+      .gt("start_date", today).lte(
+        "start_date",
+        new Date(received.getTime() + 14 * 86400000).toISOString().slice(0, 10),
+      ),
+  ]);
+  for (const result of [renters, aliases, pending, future]) {
+    if (result.error) throw result.error;
+    if (!result.data || (result.count != null && result.count !== result.data.length)) {
+      throw new Error("Incomplete payment matching data");
+    }
+  }
+  const rentals: Rental[] = [...renters.data];
+  for (const l of future.data) {
+    if (!rentals.some((r) => r.source_id === l.id)) {
+      rentals.push({
+        ...l,
+        kind: "lease",
+        source_id: l.id,
+        rental: l.property + " " + l.unit,
+        person_id: l.person_ids?.[0] || null,
+        name: l.tenant_names,
+      });
+    }
+  }
+  const applications = pending.data.filter((a: any) => a.person).map((a: any) => ({
+    id: a.id,
+    person_id: a.person_id,
+    name: [a.person.first_name, a.person.last_name].filter(Boolean).join(" "),
+    outstanding: computePaymentDueAtSigning(a, { excludePaid: true }).total,
+  }));
+  const aliasIds: string[] = aliases.data.map((a: any) => a.person_id);
+  const match = routePayment(pay, rentals, aliasIds, applications, today);
+  // Only an authenticated admin forwarding a recognizable lease receipt can use this path.
+  if (forwardedBy && (match.kind !== "rent" || match.rental.kind !== "lease")) return false;
+
+  const refs = {
+    venmo: "Venmo receipt",
+    cashapp: "Cash App receipt",
+    coinbase: "Coinbase txn",
+    zelle: "Zelle conf",
+    paypal: "PayPal transaction",
+  };
+  const note = pay.txnId ? refs[pay.method] + ": " + pay.txnId : null;
+  if (pay.txnId && match.kind === "deposit") {
+    const posted = await supabase.from("ledger").select("id")
+      .eq("payment_method", pay.method).eq("payment_provider_ref", pay.txnId).limit(1);
+    if (posted.error) throw posted.error;
+    if (posted.data?.length) return true;
+    // Older postings predate the provider reference columns.
+    const { data, error } = await supabase.from("ledger").select("id")
+      .eq(
+        pay.method === "paypal" ? "paypal_transaction_id" : "notes",
+        pay.method === "paypal" ? pay.txnId : note,
+      )
+      .limit(1);
+    if (error) throw error;
+    if (data?.length) return true;
+  }
+  const prior = await supabase.from("deposit_payment_confirmations").select("id")
+    .eq("inbound_email_id", emailRecord.id).limit(1);
+  if (prior.error) throw prior.error;
+  if (prior.data?.length) return true;
+  if (pay.txnId) {
+    const previous = await supabase.from("deposit_payment_confirmations").select("id")
+      .eq("payment_method", pay.method).eq("confirmation_number", pay.txnId).limit(1);
+    if (previous.error) throw previous.error;
+    if (previous.data?.length) return true;
+  }
+  if (match.kind === "deposit") {
+    const message = await supabase.from("ledger").select("id")
+      .eq("payment_message_key", emailRecord.resend_email_id || emailRecord.id).limit(1);
+    if (message.error) throw message.error;
+    if (message.data?.length) return true;
+    const app = pending.data.find((a: any) => a.id === match.applicationId);
+    await createConfirmationRequest(
+      supabase,
+      resendApiKey,
+      {
+        amount: pay.amount,
+        senderName: pay.senderName,
+        confirmationNumber: pay.txnId,
+        bank: pay.method,
+      },
+      app,
+      emailRecord.id,
+    );
     return true;
   }
-
-  const memoStr = pay.memo ? ` — "${pay.memo}"` : "";
-  const { error } = await supabase.from("ledger").insert({
+  const rental = match.kind === "rent" ? match.rental : null;
+  const candidate = match.kind === "review" ? match.candidate : undefined;
+  const reason = match.kind === "review"
+    ? [
+      match.reason,
+      candidate &&
+      "Check " + candidate.rental + " (scheduled $" + Number(candidate.monthly_rent).toFixed(2) + ")",
+      pay.currency === "USDC" && /^external address$/i.test(pay.senderName) &&
+      "Verify whether this is Ai Kordek before assigning",
+    ].filter(Boolean).join(". ")
+    : undefined;
+  const description = [pay.method, pay.currency, "from", pay.senderName, rental?.rental, pay.memo, reason]
+    .filter(Boolean).join(" · ");
+  const result = await recordEmailPayment(supabase, {
     direction: "income",
-    category: "rent",
-    amount: pay.amount,
-    payment_method: pay.method,
-    transaction_date: today,
-    person_id: lease.person_ids?.[0] || null,
-    person_name: pay.senderName,
     status: "pending",
-    description: `${label} rent (${lease.tenant_names}) by ${pay.method} from ${pay.senderName}${memoStr}`,
-    notes: note,
-    recorded_by: forwardedBy ? `system:lease-payment-forward:${forwardedBy}` : "system:lease-payment-email",
     is_test: false,
+    amount: pay.amount,
+    transaction_date: today,
+    payment_method: pay.method,
+    category: rental ? (rental.kind === "vehicle" ? "vehicle_rent" : "rent") : "other",
+    person_name: pay.senderName,
+    // Keep independently verified aliases available for reminder holds, without assigning ambiguous rent.
+    person_id: rental?.person_id || (candidate && aliasIds.includes(candidate.person_id || "") ? candidate.person_id : null),
+    assignment_id: rental?.kind === "lodging" ? rental.source_id : null,
+    vehicle_rental_id: rental?.kind === "vehicle" ? rental.source_id : null,
+    property_lease_id: rental?.kind === "lease" ? rental.source_id : null,
+    ...(match.kind === "rent" && match.period ? match.period : {}),
+    paypal_transaction_id: pay.method === "paypal" ? pay.txnId : null,
+    description,
+    notes: note,
+    recorded_by: forwardedBy
+      ? "system:lease-payment-forward:" + forwardedBy
+      : "system:" + pay.method + "-email",
+  }, {
+    inboundEmailId: emailRecord.id,
+    provider: pay.method,
+    transactionId: pay.txnId,
+    reviewReason: reason,
   });
-  if (error) {
-    console.error(`Lease payment insert failed: ${error.message}`);
-    return false;
-  }
-  console.log(`Recorded ${label} rent: $${pay.amount} from ${pay.senderName}`);
-
-  const amt = `$${pay.amount.toFixed(2)}`;
-  const vs = Number(lease.monthly_rent) !== pay.amount ? ` (lease rent is $${Number(lease.monthly_rent).toFixed(2)})` : "";
-  try {
-    await fetch(`${RESEND_API_URL}/emails`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: SENDER_MAP.pai.from,
-        reply_to: SENDER_MAP.pai.reply_to,
-        to: ["team@alpacaplayhouse.com"],
-        subject: `${label} rent recorded: ${amt} from ${pay.senderName}`,
-        text: `Recorded ${amt}${vs} by ${pay.method} from ${pay.senderName} as ${label} rent ` +
-          `(${lease.tenant_names}) on ${today}${pay.memo ? `, memo "${pay.memo}"` : ""}.` +
-          `${forwardedBy ? `\nForwarded by ${forwardedBy}.` : ""}\n\nThe daily rent check counts it from now on. ` +
-          `Accounting: ${absoluteUrl(ROUTES.admin.accounting)}`,
-      }),
-    });
-  } catch (err) {
-    console.error("Lease payment notice failed:", err);
-  }
+  if (result.duplicate) return true;
+  const notify = await fetch(RESEND_API_URL + "/emails", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + resendApiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: SENDER_MAP.pai.from,
+      reply_to: SENDER_MAP.pai.reply_to,
+      to: ["team@alpacaplayhouse.com"],
+      subject: (reason ? "Review payment" : "Pending rent confirmation") + " • $" + pay.amount.toFixed(2) +
+        " via " + pay.method,
+      text: [
+        description,
+        note,
+        "Pending ledger entry " + result.id,
+        "Verify the funds and allocation in accounting before confirming the existing entry.",
+        absoluteUrl(ROUTES.admin.accounting),
+      ].filter(Boolean).join("\n"),
+    }),
+  });
+  if (!notify.ok) throw new Error("Payment notice rejected");
   return true;
 }
 
@@ -2051,7 +2187,7 @@ async function handleForwardedLeasePayment(
     if (z) pay = { amount: z.amount, senderName: z.senderName, method: "zelle", txnId: z.confirmationNumber, memo: z.memo };
   }
   if (!pay) return false;
-  const ok = await recordPropertyLeasePayment(supabase, resendApiKey, pay, user.email);
+  const ok = await captureIncoming(supabase, resendApiKey, emailRecord, pay, user.email);
   if (ok) {
     await supabase.from("inbound_emails").update({ route_action: "lease_payment_recorded" }).eq("id", emailRecord.id);
   }
@@ -2062,101 +2198,11 @@ async function handleForwardedLeasePayment(
 // ZELLE PAYMENT AUTO-RECORDING
 // =============================================
 
-interface ZellePayment {
-  amount: number;
-  senderName: string;
-  confirmationNumber: string | null;
-  bank: string;
-  memo?: string | null;
-}
-
 /**
  * Normalize a name for consistent matching.
  */
 function normalizeName(name: string): string {
   return name.toLowerCase().trim().replace(/\s+/g, " ").replace(/[^a-z0-9\s]/g, "");
-}
-
-/**
- * Parse Zelle payment details from email body text.
- */
-function parseZellePayment(bodyText: string): ZellePayment | null {
-  // Normalize: collapse all whitespace (newlines, tabs, multiple spaces) into single spaces
-  // Gmail forwarding and email clients insert line breaks mid-sentence
-  const normalized = bodyText.replace(/\s+/g, " ");
-
-  // Charles Schwab format:
-  // "deposited the $130.00 payment from MAYA WHITE (confirmation number 4864859525)"
-  const schwabPattern = /deposited the \$([\d,]+\.\d{2}) payment from (.+?) \(confirmation number (\d+)\)/i;
-  const schwabMatch = normalized.match(schwabPattern);
-  if (schwabMatch) {
-    return {
-      amount: parseFloat(schwabMatch[1].replace(/,/g, "")),
-      senderName: schwabMatch[2].trim(),
-      confirmationNumber: schwabMatch[3],
-      bank: "schwab",
-    };
-  }
-
-  // Chase format: "sent you $X.XX" or "You received $X.XX from NAME"
-  const chasePattern = /(?:received|sent you) \$([\d,]+\.\d{2}).*?(?:from|by)\s+(.+?)(?:\s*\.|$)/im;
-  const chaseMatch = normalized.match(chasePattern);
-  if (chaseMatch) {
-    return {
-      amount: parseFloat(chaseMatch[1].replace(/,/g, "")),
-      senderName: chaseMatch[2].trim(),
-      confirmationNumber: null,
-      bank: "chase",
-    };
-  }
-
-  // US Bank receiving format (owner account, e.g. property-lease rent):
-  // "A new payment of $1,000.00 from Jane Doe Llc was deposited in your account."
-  // "Message from Jane Doe Llc: dec rent"
-  const usbankReceived = /A new (?:Zelle\S{0,2} )?payment of \$([\d,]+\.\d{2}) from (.+?) was deposited/i;
-  const usbankReceivedMatch = normalized.match(usbankReceived);
-  if (usbankReceivedMatch) {
-    const memoMatch = normalized.match(/Message from .+?: (.+?)(?: The money is| \*|$)/i);
-    return {
-      amount: parseFloat(usbankReceivedMatch[1].replace(/,/g, "")),
-      senderName: usbankReceivedMatch[2].trim(),
-      confirmationNumber: null,
-      bank: "usbank",
-      memo: memoMatch ? memoMatch[1].trim().slice(0, 140) : null,
-    };
-  }
-
-  // Bank of America format: "A Zelle payment of $X.XX was received from NAME"
-  const boaPattern = /Zelle payment of \$([\d,]+\.\d{2}) was received from (.+?)(?:\s*\.|$)/im;
-  const boaMatch = normalized.match(boaPattern);
-  if (boaMatch) {
-    return {
-      amount: parseFloat(boaMatch[1].replace(/,/g, "")),
-      senderName: boaMatch[2].trim(),
-      confirmationNumber: null,
-      bank: "boa",
-    };
-  }
-
-  // US Bank format (from sender's bank perspective):
-  // "Your Zelle payment of $999.77 to Alpaca Playhouse has been deposited."
-  // This is inbound — someone sent money TO Alpaca Playhouse via their US Bank account.
-  // Sender name comes from the email's From or account info, not the body text.
-  // We extract the amount; sender name needs to come from email metadata or "Sent from account" info.
-  const usbankInbound = /Your Zelle.{0,5} payment of \$([\d,]+\.\d{2}) to (?:Alpaca|alpaca)/im;
-  const usbankMatch = normalized.match(usbankInbound);
-  if (usbankMatch) {
-    // US Bank emails don't include sender's name in body — they say "Sent from account ending in: XXXX"
-    // The sender name must be resolved from the forwarding context or email From header
-    return {
-      amount: parseFloat(usbankMatch[1].replace(/,/g, "")),
-      senderName: "Unknown (US Bank sender)",
-      confirmationNumber: null,
-      bank: "usbank",
-    };
-  }
-
-  return null;
 }
 
 // =============================================
@@ -2292,61 +2338,11 @@ function parseCoinbasePayment(bodyText: string, fromAddress: string): CoinbasePa
 // VENMO PAYMENT PARSING (person-to-person transfers)
 // =============================================
 
-interface VenmoPayment {
-  amount: number;
-  senderName: string;
-  transactionId: string | null;
-  memo: string | null;
-}
-
 interface OutboundVenmoPayment {
   amount: number;
   recipientName: string;
   transactionId: string | null;
   memo: string | null;
-}
-
-const VENMO_MONTH_NAMES = /^(January|February|March|April|May|June|July|August|September|October|November|December)$/i;
-
-/**
- * Extract the free-text note Venmo shows above the "See transaction" button.
- * Venmo repeats the "X paid you $Y.YY" header 2-3 times in the HTML (visual + accessible
- * variants); only the last repetition is immediately followed by the note (or, if the
- * sender left no note, a bare month-name icon caption). Matching up to "See transaction"
- * while forbidding a `$` in between naturally lands on that last repetition, since any
- * earlier attempt runs into the next repeated header's `$` first.
- */
-function extractVenmoMemo(normalized: string, headerPattern: RegExp): string | null {
-  const memoMatch = normalized.match(new RegExp(`${headerPattern.source}\\s+([^$]+?)\\s*See transaction`, "i"));
-  if (!memoMatch) return null;
-  const candidate = memoMatch[1]
-    .replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!candidate || VENMO_MONTH_NAMES.test(candidate)) return null;
-  return candidate;
-}
-
-/**
- * Parse an inbound Venmo payment notification ("NAME paid you $X.XX").
- */
-function parseVenmoPayment(bodyText: string, fromAddress: string): VenmoPayment | null {
-  const fromLower = (fromAddress || "").toLowerCase();
-  if (!fromLower.includes("venmo.com")) return null;
-
-  const normalized = bodyText.replace(/\s+/g, " ").trim();
-  const headerPattern = /([A-Z][A-Za-z .'-]{1,60}?) paid you \$\s*([\d,]+)\s*\.\s*(\d{2})/;
-  const headerMatch = normalized.match(headerPattern);
-  if (!headerMatch) return null;
-
-  const txMatch = normalized.match(/Transaction ID\s*(\d+)/i);
-
-  return {
-    amount: parseFloat(`${headerMatch[2].replace(/,/g, "")}.${headerMatch[3]}`),
-    senderName: headerMatch[1].trim(),
-    transactionId: txMatch ? txMatch[1] : null,
-    memo: extractVenmoMemo(normalized, /paid you \$\s*[\d,]+\s*\.\s*\d{2}/),
-  };
 }
 
 /**
@@ -2950,70 +2946,23 @@ When last names match exactly, return confidence >= 0.80 even if the first name 
   }
 }
 
-/**
- * Find an active rental application with unpaid deposits for a person.
- */
-async function findDepositApplication(supabase: any, personId: string): Promise<any | null> {
-  const { data } = await supabase
-    .from("rental_applications")
-    .select("*, person:person_id(id, first_name, last_name, email)")
-    .eq("person_id", personId)
-    .in("deposit_status", ["pending", "requested", "partial"])
-    .neq("is_archived", true)
-    .neq("is_test", true)
-    .order("created_at", { ascending: false })
-    .limit(1);
-
-  return data && data.length > 0 ? data[0] : null;
-}
-
-/**
- * Find applications where outstanding deposit amount matches the payment.
- */
-async function matchByAmount(supabase: any, amount: number): Promise<any[]> {
-  const { data: apps } = await supabase
-    .from("rental_applications")
-    .select("*, person:person_id(id, first_name, last_name, email)")
-    .in("deposit_status", ["pending", "requested", "partial"])
-    .neq("is_archived", true)
-    .neq("is_test", true);
-
-  const matches: any[] = [];
-  for (const app of apps || []) {
-    const moveInDue = !app.move_in_deposit_paid ? (app.move_in_deposit_amount || 0) : 0;
-    const securityDue = !app.security_deposit_paid ? (app.security_deposit_amount || 0) : 0;
-    const totalDue = moveInDue + securityDue;
-
-    if (
-      (totalDue > 0 && Math.abs(amount - totalDue) < 0.01) ||
-      (totalDue > 0 && amount > totalDue && amount <= totalDue * 3) ||  // Mild overpayment (up to 3x)
-      (moveInDue > 0 && Math.abs(amount - moveInDue) < 0.01) ||
-      (securityDue > 0 && Math.abs(amount - securityDue) < 0.01)
-    ) {
-      matches.push(app);
-    }
-  }
-
-  return matches;
-}
-
-/**
- * Create a confirmation request for Tier 2 (amount match, name mismatch).
- */
+// Only an admin can apply a matching deposit.
 async function createConfirmationRequest(
   supabase: any,
   resendApiKey: string,
   parsed: ZellePayment,
   application: any,
-  inboundEmailId: string
+  inboundEmailId: string,
 ): Promise<void> {
-  const { data: conf } = await supabase
+  const { data: conf, error } = await supabase
     .from("deposit_payment_confirmations")
     .insert({
       sender_name: parsed.senderName,
       amount: parsed.amount,
       confirmation_number: parsed.confirmationNumber,
-      payment_method: ["paypal", "coinbase", "cashapp", "venmo"].includes(parsed.bank) ? parsed.bank : "zelle",
+      payment_method: ["paypal", "coinbase", "cashapp", "venmo"].includes(parsed.bank)
+        ? parsed.bank
+        : "zelle",
       rental_application_id: application.id,
       person_id: application.person_id,
       inbound_email_id: inboundEmailId,
@@ -3022,232 +2971,62 @@ async function createConfirmationRequest(
     .single();
 
   if (!conf) {
-    console.error("Failed to create confirmation record");
-    return;
+    if (error?.code === "23505") return;
+    throw error || new Error("Failed to create confirmation record");
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const confirmUrl = `${supabaseUrl}/functions/v1/confirm-deposit-payment?token=${conf.token}`;
   const personName = `${application.person.first_name} ${application.person.last_name}`;
 
-  await sendPaymentNotification(resendApiKey, "confirm_request", {
-    parsed,
-    personName,
-    applicationId: application.id,
-    confirmUrl,
-  });
-}
-
-/**
- * Send payment notification emails to admin.
- */
-async function sendPaymentNotification(
-  resendApiKey: string,
-  type: string,
-  details: any
-): Promise<void> {
   const adminEmail = "team@alpacaplayhouse.com";
-  const { parsed, personName, applicationId } = details;
-  const adminUrl = `${absoluteUrl(ROUTES.staff.rentals)}#applicant=${applicationId}`;
-
-  let subject = "";
-  let html = "";
-
-  if (type === "auto_recorded") {
-    const overpayStr = details.overpayment > 0
-      ? `<p style="color:#e74c3c;font-weight:bold;">&#x26A0; Overpayment: $${details.overpayment.toFixed(2)} exceeds deposits owed. May need manual handling.</p>`
-      : "";
-    subject = `Zelle Payment Pending Confirmation: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#2d7d46;">&#x23F3; Payment Recorded as Pending</h2>
-        <p><strong>The ledger row is pending. Confirm it in the <a href="${absoluteUrl(ROUTES.admin.accounting)}">accounting dashboard</a> once the funds have arrived.</strong></p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">From</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Matched To</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Confirmation #</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Method</td><td style="padding:8px;border-bottom:1px solid #eee;">Zelle (${parsed.bank})</td></tr>
-        </table>
-        ${details.moveInRecorded ? "<p>&#x2705; Move-in deposit marked as paid</p>" : ""}
-        ${details.securityRecorded ? "<p>&#x2705; Security deposit marked as paid</p>" : ""}
-        ${overpayStr}
-        <p><a href="${adminUrl}" style="display:inline-block;padding:10px 20px;background:#2d7d46;color:white;text-decoration:none;border-radius:4px;margin-top:10px;">View Application</a></p>
-      </div>
-    `;
-  } else if (type === "confirm_request") {
-    subject = `Confirm ${({ paypal: "PayPal", coinbase: "Coinbase", cashapp: "Cash App", venmo: "Venmo" } as Record<string, string>)[parsed.bank] || "Zelle"} Payment: $${parsed.amount.toFixed(2)} from ${parsed.senderName} → ${personName}?`;
-    html = `
+  const adminUrl = absoluteUrl(ROUTES.staff.rentals) + "#applicant=" + application.id;
+  const displayed = escapeHtmlText(personName);
+  const subject = `Confirm ${
+    ({ paypal: "PayPal", coinbase: "Coinbase", cashapp: "Cash App", venmo: "Venmo" } as Record<
+      string,
+      string
+    >)[parsed.bank] || "Zelle"
+  } Payment: $${parsed.amount.toFixed(2)} from ${parsed.senderName} → ${personName}?`;
+  const html = `
       <div style="font-family:-apple-system,sans-serif;max-width:600px;">
         <h2 style="color:#e67e22;">&#x1F4B0; Payment Needs Confirmation</h2>
-        <p>A Zelle payment was received but the sender name didn't match anyone exactly. However, the <strong>amount matches</strong> an outstanding deposit.</p>
+        <p>This payment appears to match an outstanding deposit. Verify the payer and funds before confirming.</p>
         <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Zelle Sender</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Suggested Match</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Confirmation #</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
+          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${
+    parsed.amount.toFixed(2)
+  }</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Sender</td><td style="padding:8px;border-bottom:1px solid #eee;">${
+    escapeHtmlText(parsed.senderName)
+  }</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Suggested Match</td><td style="padding:8px;border-bottom:1px solid #eee;">${displayed}</td></tr>
+          ${
+    parsed.confirmationNumber
+      ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Confirmation #</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>`
+      : ""
+  }
         </table>
         <p style="margin-top:20px;">
-          <a href="${details.confirmUrl}" style="display:inline-block;padding:12px 30px;background:#2d7d46;color:white;text-decoration:none;border-radius:4px;font-size:16px;font-weight:bold;">Confirm Payment</a>
+          <a href="${confirmUrl}" style="display:inline-block;padding:12px 30px;background:#2d7d46;color:white;text-decoration:none;border-radius:4px;font-size:16px;font-weight:bold;">Confirm Payment</a>
         </p>
         <p style="color:#999;font-size:0.85rem;">This link expires in 7 days. If this is not the right match, you can ignore this email and record it manually in the <a href="${adminUrl}">admin panel</a>.</p>
       </div>
     `;
-  } else if (type === "no_match") {
-    subject = `Unmatched Zelle Payment: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#e74c3c;">&#x2753; Unmatched Payment</h2>
-        <p>A Zelle payment was received but could not be matched to any tenant or outstanding deposit.</p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Zelle Sender</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Confirmation #</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-        </table>
-        <p><strong>To record this payment, reply with the following filled in:</strong></p>
-        <div style="background:#f8f8f8;padding:16px;border-radius:8px;margin:16px 0;font-family:monospace;font-size:0.9rem;line-height:2;">
-          Who sent it: ${parsed.senderName}<br>
-          Amount: $${parsed.amount.toFixed(2)}<br>
-          What for (rent/deposit/other): <br>
-          Person to match: <br>
-        </div>
-        <p style="color:#666;font-size:0.85rem;">Or record manually in the <a href="${adminUrl}">accounting dashboard</a>.</p>
-        ${details.pendingApps ? `<p><strong>Current applications with pending deposits:</strong></p><ul>${details.pendingApps}</ul>` : ""}
-      </div>
-    `;
-  } else if (type === "ledger_failed") {
-    const errList = (details.ledgerErrors || []).map((e: string) => `<li>${e}</li>`).join("");
-    subject = `CRITICAL: Zelle Payment Ledger Failed: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#dc2626;">&#x1F6A8; Payment Received But Ledger Insert Failed</h2>
-        <p>A Zelle payment was matched to <strong>${personName}</strong> and rental_payments was updated, but the <strong>ledger entry could not be created</strong>. This payment will NOT appear in accounting until manually recorded.</p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">From</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Matched To</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Confirmation #</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-        </table>
-        <p style="margin-top:12px;"><strong>Errors:</strong></p>
-        <ul style="color:#dc2626;">${errList}</ul>
-        <p><a href="${absoluteUrl(ROUTES.admin.accounting)}" style="display:inline-block;padding:10px 20px;background:#dc2626;color:white;text-decoration:none;border-radius:4px;margin-top:10px;">Record Manually in Accounting</a></p>
-      </div>
-    `;
-  } else if (type === "duplicate") {
-    subject = `Duplicate Zelle Payment Detected: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#e67e22;">&#x26A0; Duplicate Payment</h2>
-        <p>A Zelle payment notification was received but confirmation #${parsed.confirmationNumber} was already recorded. No action taken.</p>
-        <p><a href="${adminUrl}">View Application</a></p>
-      </div>
-    `;
-  } else if (type === "auto_recorded_paypal") {
-    subject = `PayPal Payment Pending Confirmation: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#003087;">&#x23F3; PayPal Payment Recorded as Pending</h2><p><strong>The ledger row is pending. Confirm it in the <a href="${absoluteUrl(ROUTES.admin.accounting)}">accounting dashboard</a> once the funds have arrived.</strong></p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">From</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Matched To</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Transaction ID</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Method</td><td style="padding:8px;border-bottom:1px solid #eee;">PayPal</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">${details.category || 'other'}</td></tr>
-        </table>
-        ${applicationId ? `<p><a href="${adminUrl}" style="display:inline-block;padding:10px 20px;background:#003087;color:white;text-decoration:none;border-radius:4px;margin-top:10px;">View Application</a></p>` : ""}
-      </div>
-    `;
-  } else if (type === "auto_recorded_cashapp") {
-    subject = `Cash App Payment Pending Confirmation: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#00d632;">&#x23F3; Cash App Payment Recorded as Pending</h2><p><strong>The ledger row is pending. Confirm it in the <a href="${absoluteUrl(ROUTES.admin.accounting)}">accounting dashboard</a> once the funds have arrived.</strong></p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">From</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Matched To</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Receipt ID</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Method</td><td style="padding:8px;border-bottom:1px solid #eee;">Cash App</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">${details.category || 'other'}</td></tr>
-        </table>
-        ${details.breakdownHtml || ""}
-        ${applicationId ? `<p><a href="${adminUrl}" style="display:inline-block;padding:10px 20px;background:#00d632;color:white;text-decoration:none;border-radius:4px;margin-top:10px;">View Application</a></p>` : ""}
-      </div>
-    `;
-  } else if (type === "auto_recorded_venmo") {
-    subject = `Venmo Payment Pending Confirmation: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#008CFF;">&#x23F3; Venmo Payment Recorded as Pending</h2><p><strong>The ledger row is pending. Confirm it in the <a href="${absoluteUrl(ROUTES.admin.accounting)}">accounting dashboard</a> once the funds have arrived.</strong></p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">From</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Matched To</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Transaction ID</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-          ${details.memo ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Memo</td><td style="padding:8px;border-bottom:1px solid #eee;">${details.memo}</td></tr>` : ""}
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Method</td><td style="padding:8px;border-bottom:1px solid #eee;">Venmo</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">${details.category || 'other'}</td></tr>
-        </table>
-        ${details.breakdownHtml || ""}
-        ${applicationId ? `<p><a href="${adminUrl}" style="display:inline-block;padding:10px 20px;background:#008CFF;color:white;text-decoration:none;border-radius:4px;margin-top:10px;">View Application</a></p>` : ""}
-      </div>
-    `;
-  } else if (type === "auto_recorded_coinbase") {
-    subject = `Coinbase Payment Pending Confirmation: $${parsed.amount.toFixed(2)} from ${parsed.senderName}`;
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#0052ff;">&#x23F3; Coinbase Payment Recorded as Pending</h2><p><strong>The ledger row is pending. Confirm it in the <a href="${absoluteUrl(ROUTES.admin.accounting)}">accounting dashboard</a> once the funds have arrived.</strong></p>
-        <table style="border-collapse:collapse;width:100%;">
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${parsed.amount.toFixed(2)}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">From</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.senderName}</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Matched To</td><td style="padding:8px;border-bottom:1px solid #eee;">${personName}</td></tr>
-          ${parsed.confirmationNumber ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Transaction ID</td><td style="padding:8px;border-bottom:1px solid #eee;">${parsed.confirmationNumber}</td></tr>` : ""}
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Method</td><td style="padding:8px;border-bottom:1px solid #eee;">Coinbase</td></tr>
-          <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">${details.category || 'other'}</td></tr>
-        </table>
-        ${applicationId ? `<p><a href="${adminUrl}" style="display:inline-block;padding:10px 20px;background:#0052ff;color:white;text-decoration:none;border-radius:4px;margin-top:10px;">View Application</a></p>` : ""}
-      </div>
-    `;
-  } else if (type === "unparseable") {
-    subject = "Unrecognized Payment Email";
-    html = `
-      <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-        <h2 style="color:#999;">&#x2709; Unrecognized Payment Email</h2>
-        <p>An email was sent to payments@ but could not be parsed as a payment notification.</p>
-        <p><strong>To record this payment, reply to this email with the following filled in:</strong></p>
-        <div style="background:#f8f8f8;padding:16px;border-radius:8px;margin:16px 0;font-family:monospace;font-size:0.9rem;line-height:2;">
-          Who sent it: <br>
-          Amount: <br>
-          What for (rent/deposit/other): <br>
-          Payment method (Coinbase/Zelle/Venmo/other): <br>
-        </div>
-        <p style="color:#666;font-size:0.85rem;">Or record manually in the <a href="${adminUrl}">accounting dashboard</a>.</p>
-      </div>
-    `;
-  }
-
-  if (!subject) return;
-
-  try {
-    await fetch(`${RESEND_API_URL}/emails`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: SENDER_MAP.pai.from,
-        reply_to: SENDER_MAP.pai.reply_to,
-        to: [adminEmail],
-        subject,
-        html,
-      }),
-    });
-    console.log(`Payment notification sent: ${type}`);
-  } catch (err) {
-    console.error("Failed to send payment notification:", err);
-  }
+  const sent = await fetch(`${RESEND_API_URL}/emails`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: SENDER_MAP.pai.from,
+      reply_to: SENDER_MAP.pai.reply_to,
+      to: [adminEmail],
+      subject,
+      html,
+    }),
+  });
+  if (!sent.ok) throw new Error("Deposit notification rejected");
 }
 
 /**
@@ -3291,57 +3070,113 @@ async function handlePaymentEmail(
     return;
   }
 
+  const provider = senderAddress(fromAddress).split("@")[1].split(".").slice(-2).join(".");
+  // Restrict fallback parsers to the authenticated provider, even if a memo mentions a different app.
+  const bankMail = !["paypal.com", "coinbase.com", "square.com", "cash.app", "venmo.com"].includes(provider);
   // 1a. Try to parse as PayPal payment first
-  const paypalParsed = parsePayPalPayment(bodyText, fromAddress);
+  const paypalParsed = provider === "paypal.com" ? parsePayPalPayment(bodyText, fromAddress) : null;
   if (paypalParsed) {
-    console.log(`Parsed PayPal payment: $${paypalParsed.amount} from ${paypalParsed.senderName}, txn=${paypalParsed.transactionId}`);
-    await handleParsedPayPalPayment(supabase, resendApiKey, paypalParsed, emailRecord);
+    console.log(
+      `Parsed PayPal payment: $${paypalParsed.amount} from ${paypalParsed.senderName}, txn=${paypalParsed.transactionId}`,
+    );
+    await captureIncoming(supabase, resendApiKey, emailRecord, {
+      method: "paypal",
+      amount: paypalParsed.amount,
+      senderName: paypalParsed.senderName,
+      txnId: paypalParsed.transactionId,
+    });
     return;
   }
 
   // 1b. Try to parse as Coinbase payment
-  const coinbaseParsed = parseCoinbasePayment(bodyText, fromAddress);
+  const coinbaseParsed = provider === "coinbase.com" ? parseCoinbasePayment(bodyText, fromAddress) : null;
   if (coinbaseParsed) {
-    console.log(`Parsed Coinbase payment: $${coinbaseParsed.amount} from ${coinbaseParsed.senderName}, currency=${coinbaseParsed.currency}, txn=${coinbaseParsed.transactionId}`);
-    await handleParsedCoinbasePayment(supabase, resendApiKey, coinbaseParsed, emailRecord);
+    console.log(
+      `Parsed Coinbase payment: $${coinbaseParsed.amount} from ${coinbaseParsed.senderName}, currency=${coinbaseParsed.currency}, txn=${coinbaseParsed.transactionId}`,
+    );
+    await captureIncoming(supabase, resendApiKey, emailRecord, {
+      method: "coinbase",
+      amount: coinbaseParsed.amount,
+      senderName: coinbaseParsed.senderName,
+      txnId: coinbaseParsed.transactionId,
+      currency: coinbaseParsed.currency,
+    });
     return;
   }
 
   // 1b2. Try to parse as Cash App payment (cash@square.com forwards)
-  const cashappParsed = parseCashAppPayment(bodyText, fromAddress);
+  const cashappParsed = ["square.com", "cash.app"].includes(provider)
+    ? parseCashAppPayment(bodyText, fromAddress)
+    : null;
   if (cashappParsed) {
-    console.log(`Parsed Cash App payment: $${cashappParsed.amount} from ${cashappParsed.senderName}, txn=${cashappParsed.transactionId}`);
-    await handleParsedCashAppPayment(supabase, resendApiKey, cashappParsed, emailRecord);
+    console.log(
+      `Parsed Cash App payment: $${cashappParsed.amount} from ${cashappParsed.senderName}, txn=${cashappParsed.transactionId}`,
+    );
+    await captureIncoming(supabase, resendApiKey, emailRecord, {
+      method: "cashapp",
+      amount: cashappParsed.amount,
+      senderName: cashappParsed.senderName,
+      txnId: cashappParsed.transactionId,
+    });
     return;
   }
 
   // 1b3. Try to parse as outbound Venmo payment (refund/payout sent)
-  const outboundVenmoParsed = parseOutboundVenmoPayment(bodyText, fromAddress);
+  const outboundVenmoParsed = provider === "venmo.com"
+    ? parseOutboundVenmoPayment(bodyText, fromAddress)
+    : null;
   if (outboundVenmoParsed) {
-    console.log(`Parsed outbound Venmo payment: $${outboundVenmoParsed.amount} to ${outboundVenmoParsed.recipientName}, txn=${outboundVenmoParsed.transactionId}, memo="${outboundVenmoParsed.memo || ""}"`);
+    console.log(
+      `Parsed outbound Venmo payment: $${outboundVenmoParsed.amount} to ${outboundVenmoParsed.recipientName}, txn=${outboundVenmoParsed.transactionId}, memo="${
+        outboundVenmoParsed.memo || ""
+      }"`,
+    );
     await handleOutboundVenmoPayment(supabase, resendApiKey, outboundVenmoParsed);
     return;
   }
 
   // 1b4. Try to parse as inbound Venmo payment
-  const venmoParsed = parseVenmoPayment(bodyText, fromAddress);
+  const venmoParsed = provider === "venmo.com" ? parseVenmoPayment(bodyText, fromAddress) : null;
   if (venmoParsed) {
-    console.log(`Parsed Venmo payment: $${venmoParsed.amount} from ${venmoParsed.senderName}, txn=${venmoParsed.transactionId}, memo="${venmoParsed.memo || ""}"`);
-    await handleParsedVenmoPayment(supabase, resendApiKey, venmoParsed, emailRecord);
+    console.log(
+      `Parsed Venmo payment: $${venmoParsed.amount} from ${venmoParsed.senderName}, txn=${venmoParsed.transactionId}, memo="${
+        venmoParsed.memo || ""
+      }"`,
+    );
+    await captureIncoming(supabase, resendApiKey, emailRecord, {
+      method: "venmo",
+      amount: venmoParsed.amount,
+      senderName: venmoParsed.senderName,
+      txnId: venmoParsed.transactionId,
+      memo: venmoParsed.memo,
+    });
     return;
   }
 
   // 1c. Try to parse as outbound Zelle payment (refund/payout sent)
-  const outboundParsed = parseOutboundZellePayment(bodyText);
+  const outboundParsed = bankMail ? parseOutboundZellePayment(bodyText) : null;
   if (outboundParsed) {
-    console.log(`Parsed outbound Zelle payment: $${outboundParsed.amount} to ${outboundParsed.recipientName}, conf#${outboundParsed.confirmationNumber}, memo="${outboundParsed.memo || ""}"`);
+    console.log(
+      `Parsed outbound Zelle payment: $${outboundParsed.amount} to ${outboundParsed.recipientName}, conf#${outboundParsed.confirmationNumber}, memo="${
+        outboundParsed.memo || ""
+      }"`,
+    );
     await handleOutboundZellePayment(supabase, resendApiKey, outboundParsed);
     return;
   }
 
   // 1d. Try to parse as inbound Zelle payment
-  const parsed = parseZellePayment(bodyText);
+  const parsed = bankMail ? parseZellePayment(bodyText) : null;
+
   if (!parsed) {
+    // Save a durable pointer for incoming-looking messages whose provider format changed.
+    if (/paid you|sent you|was deposited|you (?:have )?received|you were sent/i.test(bodyText)) {
+      const { error } = await supabase.from("payment_email_reviews").upsert({
+        inbound_email_id: emailRecord.id,
+        reason: "Incoming payment notification could not be parsed. Check the original message.",
+      }, { onConflict: "inbound_email_id", ignoreDuplicates: true });
+      if (error) console.error("Could not queue unparsed receipt", emailRecord.id, error.code);
+    }
     console.log("Could not parse payment from email (tried PayPal + Coinbase + Cash App + Venmo + Zelle + outbound Zelle), forwarding to admin for review");
     // Forward the unrecognized email to admin for manual classification
     try {
@@ -3388,556 +3223,9 @@ async function handlePaymentEmail(
 
   console.log(`Parsed Zelle payment: $${parsed.amount} from ${parsed.senderName}, conf#${parsed.confirmationNumber}`);
 
-  if (await recordPropertyLeasePayment(supabase, resendApiKey, { amount: parsed.amount, senderName: parsed.senderName, method: "zelle", txnId: parsed.confirmationNumber, memo: parsed.memo })) return;
-
-  // 2. Tier 1: Name match
-  const nameMatch = await matchByName(supabase, parsed.senderName);
-
-  if (nameMatch) {
-    const application = await findDepositApplication(supabase, nameMatch.person_id);
-    if (application) {
-      // Email can never mark a deposit paid on its own: an admin confirms via the emailed link.
-      console.log(`Deposit candidate: ${nameMatch.name}, app=${application.id} — requesting admin confirmation`);
-      await createConfirmationRequest(supabase, resendApiKey, parsed, application, emailRecord.id);
-      return;
-    }
-    console.log(`Name matched ${nameMatch.name} but no pending deposit application found`);
-
-    // Fallback: check for active assignment (likely rent payment)
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id, rate_amount")
-      .eq("person_id", nameMatch.person_id)
-      .in("status", ["active", "pending_contract", "contract_sent"])
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .single();
-
-    const category = assignment ? "rent" : "other";
-    await supabase.from("ledger").insert({
-      direction: "income",
-      category,
-      amount: parsed.amount,
-      payment_method: "zelle",
-      transaction_date: new Date().toISOString().split("T")[0],
-      person_id: nameMatch.person_id,
-      person_name: nameMatch.name,
-      assignment_id: assignment?.id || null,
-      confirmation_number: parsed.confirmationNumber || null,
-      status: "pending",
-      description: `Zelle payment from ${nameMatch.name} (pending admin confirmation, conf#${parsed.confirmationNumber || "N/A"})`,
-      recorded_by: "system:zelle-email",
-      is_test: false,
-    });
-
-    console.log(`Recorded Zelle payment as ${category}: $${parsed.amount} from ${nameMatch.name}`);
-    await sendPaymentNotification(resendApiKey, "auto_recorded", {
-      parsed,
-      personName: nameMatch.name,
-      applicationId: "",
-      category,
-    });
-    return;
-  }
-
-  // 3. Tier 2: Amount match
-  const amountMatches = await matchByAmount(supabase, parsed.amount);
-
-  if (amountMatches.length === 1) {
-    console.log(`Tier 2 match: amount $${parsed.amount} matches ${amountMatches[0].person.first_name} ${amountMatches[0].person.last_name}`);
-    await createConfirmationRequest(supabase, resendApiKey, parsed, amountMatches[0], emailRecord.id);
-    return;
-  }
-
-  if (amountMatches.length > 1) {
-    console.log(`Tier 2: multiple amount matches (${amountMatches.length}), falling through to Tier 3`);
-  }
-
-  // 4. Tier 3: No match — notify admin
-  console.log("Tier 3: no match found, notifying admin");
-
-  // Build list of pending applications for reference
-  const { data: pendingApps } = await supabase
-    .from("rental_applications")
-    .select("id, person:person_id(first_name, last_name), move_in_deposit_amount, security_deposit_amount, deposit_status")
-    .in("deposit_status", ["pending", "requested", "partial"])
-    .neq("is_archived", true)
-    .neq("is_test", true);
-
-  let pendingAppsHtml = "";
-  if (pendingApps && pendingApps.length > 0) {
-    pendingAppsHtml = pendingApps
-      .map((a: any) => {
-        const name = `${a.person.first_name} ${a.person.last_name}`;
-        const total = (a.move_in_deposit_amount || 0) + (a.security_deposit_amount || 0);
-        return `<li>${name} — $${total.toFixed(2)} (${a.deposit_status})</li>`;
-      })
-      .join("");
-  }
-
-  await sendPaymentNotification(resendApiKey, "no_match", {
-    parsed,
-    personName: "",
-    applicationId: "",
-    pendingApps: pendingAppsHtml,
-  });
-}
-
-/**
- * Handle a parsed PayPal payment notification email.
- * Matches sender to person, records in ledger, and optionally
- * reconciles against pending deposit applications.
- */
-async function handleParsedPayPalPayment(
-  supabase: any,
-  resendApiKey: string,
-  paypal: PayPalPaymentEmail,
-  emailRecord: any
-): Promise<void> {
-  // Dedup: if we have a transaction ID, check if already recorded
-  if (paypal.transactionId) {
-    const { data: existing } = await supabase
-      .from("ledger")
-      .select("id")
-      .eq("paypal_transaction_id", paypal.transactionId)
-      .single();
-
-    if (existing) {
-      console.log(`PayPal transaction ${paypal.transactionId} already recorded, skipping`);
-      return;
-    }
-  }
-
-  // Try to match sender to a person
-  const nameMatch = await matchByName(supabase, paypal.senderName);
-
-  if (nameMatch) {
-    // Check if there's a pending deposit application
-    const application = await findDepositApplication(supabase, nameMatch.person_id);
-    if (application) {
-      // Email can never mark a deposit paid on its own: an admin confirms via the emailed link.
-      console.log(`Deposit candidate: ${nameMatch.name}, app=${application.id} — requesting admin confirmation`);
-      await createConfirmationRequest(supabase, resendApiKey, { amount: paypal.amount, senderName: paypal.senderName, confirmationNumber: paypal.transactionId, bank: "paypal" }, application, emailRecord.id);
-      return;
-    }
-
-    // No deposit application — check for active assignment (likely rent)
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id, rate_amount")
-      .eq("person_id", nameMatch.person_id)
-      .in("status", ["active", "pending_contract", "contract_sent"])
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .single();
-
-    // Record as rent or general payment
-    const category = assignment ? "rent" : "other";
-
-    await supabase.from("ledger").insert({
-      direction: "income",
-      category,
-      amount: paypal.amount,
-      payment_method: "paypal",
-      transaction_date: new Date().toISOString().split("T")[0],
-      person_id: nameMatch.person_id,
-      person_name: nameMatch.name,
-      assignment_id: assignment?.id || null,
-      paypal_transaction_id: paypal.transactionId || null,
-      status: "pending",
-      description: `PayPal payment from ${nameMatch.name}`,
-      notes: paypal.senderEmail ? `PayPal email: ${paypal.senderEmail}` : null,
-      recorded_by: "system:paypal-email",
-      is_test: false,
-    });
-
-    console.log(`Recorded PayPal payment: $${paypal.amount} from ${nameMatch.name} as ${category}`);
-
-    // Notify admin of auto-recorded payment
-    await sendPaymentNotification(resendApiKey, "auto_recorded_paypal", {
-      parsed: { amount: paypal.amount, senderName: paypal.senderName, confirmationNumber: paypal.transactionId },
-      personName: nameMatch.name,
-      applicationId: "",
-      category,
-    });
-    return;
-  }
-
-  // No name match — try amount matching (same as Zelle Tier 2)
-  const amountMatches = await matchByAmount(supabase, paypal.amount);
-
-  if (amountMatches.length === 1) {
-    console.log(`PayPal amount match: $${paypal.amount} → ${amountMatches[0].person.first_name} ${amountMatches[0].person.last_name}`);
-    // Use same confirmation flow as Zelle
-    const zelleEquiv: ZellePayment = {
-      amount: paypal.amount,
-      senderName: paypal.senderName,
-      confirmationNumber: paypal.transactionId,
-      bank: "paypal",
-    };
-    await createConfirmationRequest(supabase, resendApiKey, zelleEquiv, amountMatches[0], emailRecord.id);
-    return;
-  }
-
-  // No match — notify admin
-  console.log("PayPal payment: no match found, notifying admin");
-  await sendPaymentNotification(resendApiKey, "no_match", {
-    parsed: { amount: paypal.amount, senderName: paypal.senderName, confirmationNumber: paypal.transactionId },
-    personName: "",
-    applicationId: "",
-    pendingApps: "",
-  });
-}
-
-// =============================================
-// COINBASE PAYMENT HANDLER
-// =============================================
-
-// TEMPORARY: Confirmation email when USDC→Ai Kordek rule fires
-async function sendUsdcKordekConfirmation(
-  resendApiKey: string,
-  coinbase: CoinbasePayment,
-  category: string
-): Promise<void> {
-  try {
-    await fetch(`${RESEND_API_URL}/emails`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: SENDER_MAP.pai.from,
-        reply_to: SENDER_MAP.pai.reply_to,
-        to: ["rahulioson@gmail.com"],
-        subject: `USDC Payment Auto-Attributed to Ai Kordek: $${coinbase.amount.toFixed(2)}`,
-        html: `
-          <div style="font-family:-apple-system,sans-serif;max-width:600px;">
-            <h2 style="color:#0052ff;">USDC &#x2192; Ai Kordek (Temporary Rule)</h2>
-            <p>A Coinbase USDC payment from an external address was automatically attributed to <strong>Ai Kordek</strong> based on the temporary USDC assumption rule.</p>
-            <table style="border-collapse:collapse;width:100%;">
-              <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Amount</td><td style="padding:8px;border-bottom:1px solid #eee;">$${coinbase.amount.toFixed(2)}</td></tr>
-              <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Currency</td><td style="padding:8px;border-bottom:1px solid #eee;">${coinbase.currency}</td></tr>
-              <tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">${category}</td></tr>
-              ${coinbase.transactionId ? `<tr><td style="padding:8px;border-bottom:1px solid #eee;font-weight:bold;">Transaction ID</td><td style="padding:8px;border-bottom:1px solid #eee;">${coinbase.transactionId}</td></tr>` : ""}
-            </table>
-            <p style="margin-top:16px;color:#666;font-size:0.85rem;">If this is incorrect, record the correct attribution in the <a href="${absoluteUrl(ROUTES.admin.accounting)}">accounting dashboard</a>. This rule assumes all inbound USDC = Ai Kordek.</p>
-          </div>
-        `,
-      }),
-    });
-    console.log("USDC→Kordek confirmation email sent to rahulioson@gmail.com");
-  } catch (err) {
-    console.error("Failed to send USDC→Kordek confirmation:", err);
-  }
-}
-
-/**
- * Handle a parsed Coinbase payment: match to tenant, record in ledger.
- * Follows the same pattern as handleParsedPayPalPayment.
- */
-async function handleParsedCoinbasePayment(
-  supabase: any,
-  resendApiKey: string,
-  coinbase: CoinbasePayment,
-  emailRecord: any
-): Promise<void> {
-  // Dedup: check if transaction already recorded
-  if (coinbase.transactionId) {
-    const { data: existing } = await supabase
-      .from("ledger")
-      .select("id")
-      .eq("notes", `Coinbase txn: ${coinbase.transactionId}`)
-      .single();
-
-    if (existing) {
-      console.log(`Coinbase transaction ${coinbase.transactionId} already recorded, skipping`);
-      return;
-    }
-  }
-
-  const currencyNote = coinbase.currency !== "USD" ? ` (original: ${coinbase.currency})` : "";
-
-  // TEMPORARY RULE: USDC from "External Address" → assume Ai Kordek (Skyloft tenant)
-  let usdcKordekOverride = false;
-  if (coinbase.currency === "USDC" && /^external\s*address$/i.test(coinbase.senderName)) {
-    console.log("USDC from External Address → applying temporary Ai Kordek rule");
-    coinbase.senderName = "Ai Kordek";
-    usdcKordekOverride = true;
-  }
-
-  // Try to match sender to a person
-  const nameMatch = await matchByName(supabase, coinbase.senderName);
-
-  if (nameMatch) {
-    // Check if there's a pending deposit application
-    const application = await findDepositApplication(supabase, nameMatch.person_id);
-    if (application) {
-      // Email can never mark a deposit paid on its own: an admin confirms via the emailed link.
-      console.log(`Deposit candidate: ${nameMatch.name}, app=${application.id} — requesting admin confirmation`);
-      await createConfirmationRequest(supabase, resendApiKey, { amount: coinbase.amount, senderName: coinbase.senderName, confirmationNumber: coinbase.transactionId, bank: "coinbase" }, application, emailRecord.id);
-      return;
-    }
-
-    // No deposit application — check for active assignment (likely rent)
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id, rate_amount")
-      .eq("person_id", nameMatch.person_id)
-      .in("status", ["active", "pending_contract", "contract_sent"])
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .single();
-
-    const category = assignment ? "rent" : "other";
-
-    await supabase.from("ledger").insert({
-      direction: "income",
-      category,
-      amount: coinbase.amount,
-      payment_method: "coinbase",
-      transaction_date: new Date().toISOString().split("T")[0],
-      person_id: nameMatch.person_id,
-      person_name: nameMatch.name,
-      assignment_id: assignment?.id || null,
-      status: "pending",
-      description: `Coinbase payment from ${nameMatch.name}${currencyNote}`,
-      notes: coinbase.transactionId ? `Coinbase txn: ${coinbase.transactionId}` : null,
-      recorded_by: "system:coinbase-email",
-      is_test: false,
-    });
-
-    console.log(`Recorded Coinbase payment: $${coinbase.amount} from ${nameMatch.name} as ${category}`);
-
-    await sendPaymentNotification(resendApiKey, "auto_recorded_coinbase", {
-      parsed: { amount: coinbase.amount, senderName: coinbase.senderName, confirmationNumber: coinbase.transactionId },
-      personName: nameMatch.name,
-      applicationId: "",
-      category,
-    });
-    if (usdcKordekOverride) await sendUsdcKordekConfirmation(resendApiKey, coinbase, category);
-    return;
-  }
-
-  // No name match — try amount matching
-  const amountMatches = await matchByAmount(supabase, coinbase.amount);
-
-  if (amountMatches.length === 1) {
-    console.log(`Coinbase amount match: $${coinbase.amount} → ${amountMatches[0].person.first_name} ${amountMatches[0].person.last_name}`);
-    const zelleEquiv: ZellePayment = {
-      amount: coinbase.amount,
-      senderName: coinbase.senderName,
-      confirmationNumber: coinbase.transactionId,
-      bank: "coinbase",
-    };
-    await createConfirmationRequest(supabase, resendApiKey, zelleEquiv, amountMatches[0], emailRecord.id);
-    return;
-  }
-
-  // No match — notify admin
-  console.log("Coinbase payment: no match found, notifying admin");
-  await sendPaymentNotification(resendApiKey, "no_match", {
-    parsed: { amount: coinbase.amount, senderName: coinbase.senderName, confirmationNumber: coinbase.transactionId },
-    personName: "",
-    applicationId: "",
-    pendingApps: "",
-  });
-}
-
-/**
- * Handle a parsed Cash App payment: match to tenant, record in ledger.
- *
- * Cash App is "amount only" — tenant context matters because the payment can
- * be split (e.g. prorated rent + security deposit). Strategy:
- *   1. Match sender to a person by name.
- *   2. If the person has a pending rental application, try to split the
- *      received amount into (prorated_rent | move_in_deposit) + security_deposit.
- *   3. Otherwise fall back to single-row record (rent if active assignment, else other).
- */
-async function handleParsedCashAppPayment(
-  supabase: any,
-  resendApiKey: string,
-  cashapp: CashAppPayment,
-  emailRecord: any
-): Promise<void> {
-  // Dedup: skip if this Cash App receipt was already recorded
-  if (cashapp.transactionId) {
-    const { data: existing } = await supabase
-      .from("ledger")
-      .select("id")
-      .eq("notes", `Cash App receipt: ${cashapp.transactionId}`)
-      .limit(1)
-      .maybeSingle();
-    if (existing) {
-      console.log(`Cash App receipt ${cashapp.transactionId} already recorded, skipping`);
-      return;
-    }
-  }
-
-  const nameMatch = await matchByName(supabase, cashapp.senderName);
-  const today = new Date().toISOString().split("T")[0];
-  const txNote = cashapp.transactionId ? `Cash App receipt: ${cashapp.transactionId}` : `Cash App receipt (${cashapp.senderName})`;
-
-  if (nameMatch) {
-    const application = await findDepositApplication(supabase, nameMatch.person_id);
-    if (application) {
-      // Email can never mark a deposit paid on its own: an admin confirms via the emailed link.
-      console.log(`Deposit candidate: ${nameMatch.name}, app=${application.id} — requesting admin confirmation`);
-      await createConfirmationRequest(supabase, resendApiKey, { amount: cashapp.amount, senderName: cashapp.senderName, confirmationNumber: cashapp.transactionId, bank: "cashapp" }, application, emailRecord.id);
-      return;
-    }
-
-    // No deposit application — check for active assignment (likely rent)
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id, rate_amount")
-      .eq("person_id", nameMatch.person_id)
-      .in("status", ["active", "pending_contract", "contract_sent"])
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .single();
-
-    const category = assignment ? "rent" : "other";
-    await supabase.from("ledger").insert({
-      direction: "income",
-      category,
-      amount: cashapp.amount,
-      payment_method: "cashapp",
-      transaction_date: today,
-      person_id: nameMatch.person_id,
-      person_name: nameMatch.name,
-      assignment_id: assignment?.id || null,
-      status: "pending",
-      description: `Cash App payment from ${nameMatch.name}`,
-      notes: txNote,
-      recorded_by: "system:cashapp-email",
-      is_test: false,
-    });
-    await sendPaymentNotification(resendApiKey, "auto_recorded_cashapp", {
-      parsed: { amount: cashapp.amount, senderName: cashapp.senderName, confirmationNumber: cashapp.transactionId },
-      personName: nameMatch.name,
-      applicationId: "",
-      category,
-    });
-    return;
-  }
-
-  // No name match — try amount matching
-  const amountMatches = await matchByAmount(supabase, cashapp.amount);
-  if (amountMatches.length === 1) {
-    const zelleEquiv: ZellePayment = {
-      amount: cashapp.amount,
-      senderName: cashapp.senderName,
-      confirmationNumber: cashapp.transactionId,
-      bank: "cashapp",
-    };
-    await createConfirmationRequest(supabase, resendApiKey, zelleEquiv, amountMatches[0], emailRecord.id);
-    return;
-  }
-
-  console.log("Cash App payment: no match found, notifying admin");
-  await sendPaymentNotification(resendApiKey, "no_match", {
-    parsed: { amount: cashapp.amount, senderName: cashapp.senderName, confirmationNumber: cashapp.transactionId },
-    personName: "",
-    applicationId: "",
-    pendingApps: "",
-  });
-}
-
-/**
- * Handle an inbound Venmo payment (person paid the Alpaca Playhouse Venmo account).
- */
-async function handleParsedVenmoPayment(
-  supabase: any,
-  resendApiKey: string,
-  venmo: VenmoPayment,
-  emailRecord: any
-): Promise<void> {
-  // Dedup: skip if this Venmo transaction was already recorded
-  if (venmo.transactionId) {
-    const { data: existing } = await supabase
-      .from("ledger")
-      .select("id")
-      .eq("notes", `Venmo receipt: ${venmo.transactionId}`)
-      .limit(1)
-      .maybeSingle();
-    if (existing) {
-      console.log(`Venmo receipt ${venmo.transactionId} already recorded, skipping`);
-      return;
-    }
-  }
-
-  if (await recordPropertyLeasePayment(supabase, resendApiKey, { amount: venmo.amount, senderName: venmo.senderName, method: "venmo", txnId: venmo.transactionId, memo: venmo.memo })) return;
-
-  const nameMatch = await matchByName(supabase, venmo.senderName);
-  const today = new Date().toISOString().split("T")[0];
-  const txNote = venmo.transactionId ? `Venmo receipt: ${venmo.transactionId}` : `Venmo receipt (${venmo.senderName})`;
-  const memoStr = venmo.memo ? ` — "${venmo.memo}"` : "";
-
-  if (nameMatch) {
-    const application = await findDepositApplication(supabase, nameMatch.person_id);
-    if (application) {
-      // Email can never mark a deposit paid on its own: an admin confirms via the emailed link.
-      console.log(`Deposit candidate: ${nameMatch.name}, app=${application.id} — requesting admin confirmation`);
-      await createConfirmationRequest(supabase, resendApiKey, { amount: venmo.amount, senderName: venmo.senderName, confirmationNumber: venmo.transactionId, bank: "venmo" }, application, emailRecord.id);
-      return;
-    }
-
-    // No deposit application — check for active assignment (likely rent)
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id, rate_amount")
-      .eq("person_id", nameMatch.person_id)
-      .in("status", ["active", "pending_contract", "contract_sent"])
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .single();
-
-    const category = assignment ? "rent" : "other";
-    await supabase.from("ledger").insert({
-      direction: "income",
-      category,
-      amount: venmo.amount,
-      payment_method: "venmo",
-      transaction_date: today,
-      person_id: nameMatch.person_id,
-      person_name: nameMatch.name,
-      assignment_id: assignment?.id || null,
-      status: "pending",
-      description: `Venmo payment from ${nameMatch.name}${memoStr}`,
-      notes: txNote,
-      recorded_by: "system:venmo-email",
-      is_test: false,
-    });
-    await sendPaymentNotification(resendApiKey, "auto_recorded_venmo", {
-      parsed: { amount: venmo.amount, senderName: venmo.senderName, confirmationNumber: venmo.transactionId },
-      personName: nameMatch.name,
-      applicationId: "",
-      category,
-      memo: venmo.memo,
-    });
-    return;
-  }
-
-  // No name match — try amount matching
-  const amountMatches = await matchByAmount(supabase, venmo.amount);
-  if (amountMatches.length === 1) {
-    const zelleEquiv: ZellePayment = {
-      amount: venmo.amount,
-      senderName: venmo.senderName,
-      confirmationNumber: venmo.transactionId,
-      bank: "venmo",
-    };
-    await createConfirmationRequest(supabase, resendApiKey, zelleEquiv, amountMatches[0], emailRecord.id);
-    return;
-  }
-
-  console.log("Venmo payment: no match found, notifying admin");
-  await sendPaymentNotification(resendApiKey, "no_match", {
-    parsed: { amount: venmo.amount, senderName: venmo.senderName, confirmationNumber: venmo.transactionId },
-    personName: "",
-    applicationId: "",
-    pendingApps: "",
+  await captureIncoming(supabase, resendApiKey, emailRecord, {
+    amount: parsed.amount, senderName: parsed.senderName, method: "zelle",
+    txnId: parsed.confirmationNumber, memo: parsed.memo,
   });
 }
 

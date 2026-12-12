@@ -35,3 +35,8 @@ Deno.test("money you sent is not income", () => {
 Deno.test("a pending-style email with no amount returns null", () => {
   assertEquals(parseCashAppPayment("Your Cash App code is 123456", FROM), null);
 });
+
+Deno.test("prefer a stable provider receipt over a tracking URL",()=>{
+ const parsed=parseCashAppPayment("You were sent $25 by Test Person. Receipt #D-ABCD12345 "+RECEIPT,FROM);
+ assertEquals(parsed?.transactionId,"D-ABCD12345");
+});

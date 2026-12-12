@@ -21,6 +21,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { corsHeadersOpen } from "../_shared/api-helpers.ts";
+import { rentalBalances } from "../_shared/rental-balances.ts";
 import { SENDER_MAP } from "../_shared/template-engine.ts";
 import { timingSafeEqual } from "../_shared/timing-safe.ts";
 import { claimWebhookEvent, completeWebhookEvent, failWebhookEvent } from "../_shared/webhook-idempotency.ts";
@@ -110,7 +111,7 @@ async function fetchChargeBillingName(
  * assignment — the row is still useful as a Stripe-side receipt for the admin view.
  */
 async function insertExternalPayment(
-  supabase: ReturnType<typeof createClient>,
+  supabase: ReturnType<typeof createClient<any>>,
   pi: {
     id: string;
     amount?: number;
@@ -169,68 +170,9 @@ function formatDate(dateStr: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/** Compute rent due dates for an assignment (same logic as payment-overdue-check) */
-function computeRentDueDates(assignment: {
-  start_date: string;
-  end_date: string | null;
-  rate_term: string;
-  rate_amount: number;
-}): { dueDate: string; periodStart: string; periodEnd: string; amount: number; label: string }[] {
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-  const start = new Date(assignment.start_date + 'T12:00:00');
-  const endDate = assignment.end_date ? new Date(assignment.end_date + 'T12:00:00') : null;
-  const dues: { dueDate: string; periodStart: string; periodEnd: string; amount: number; label: string }[] = [];
-
-  if (assignment.rate_term === 'monthly') {
-    let year = start.getFullYear();
-    let month = start.getMonth();
-    if (start.getDate() > 1) {
-      month++;
-      if (month > 11) { month = 0; year++; }
-    }
-    while (true) {
-      const dueDate = new Date(year, month, 1, 12, 0, 0);
-      if (dueDate > today) break;
-      if (endDate && dueDate > endDate) break;
-      const lastDay = new Date(year, month + 1, 0).getDate();
-      const periodStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
-      const periodEnd = `${year}-${String(month + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-      const label = dueDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      dues.push({ dueDate: periodStart, periodStart, periodEnd, amount: assignment.rate_amount, label });
-      month++;
-      if (month > 11) { month = 0; year++; }
-    }
-  } else if (assignment.rate_term === 'weekly' || assignment.rate_term === 'biweekly') {
-    const intervalDays = assignment.rate_term === 'weekly' ? 7 : 14;
-    const cursor = new Date(start);
-    while (true) {
-      const periodStart = cursor.toISOString().split('T')[0];
-      const nextCursor = new Date(cursor);
-      nextCursor.setDate(nextCursor.getDate() + intervalDays);
-      const periodEnd = new Date(nextCursor);
-      periodEnd.setDate(periodEnd.getDate() - 1);
-      if (cursor > today) break;
-      if (endDate && cursor > endDate) break;
-      const ps = new Date(periodStart + 'T12:00:00');
-      const pe = new Date(periodEnd.toISOString().split('T')[0] + 'T12:00:00');
-      const label = `${ps.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${pe.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-      dues.push({
-        dueDate: periodStart,
-        periodStart,
-        periodEnd: periodEnd.toISOString().split('T')[0],
-        amount: assignment.rate_amount,
-        label,
-      });
-      cursor.setDate(cursor.getDate() + intervalDays);
-    }
-  }
-  return dues;
-}
-
 /** Build and send confirmation email with payment summary */
 async function sendPaymentConfirmation(
-  supabase: ReturnType<typeof createClient>,
+  supabase: ReturnType<typeof createClient<any>>,
   row: { id: string; payment_type: string; amount: number; person_id: string | null; person_name: string | null },
 ): Promise<void> {
   const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -256,26 +198,6 @@ async function sendPaymentConfirmation(
     return;
   }
 
-  // Find their active assignment
-  const { data: assignments } = await supabase
-    .from('assignments')
-    .select('id, start_date, end_date, rate_term, rate_amount, monthly_rent, is_free, status')
-    .eq('person_id', row.person_id)
-    .eq('status', 'active');
-
-  // Also find what space they're in
-  let spaceName = 'Alpaca Playhouse';
-  if (assignments?.length) {
-    const { data: aspaces } = await supabase
-      .from('assignment_spaces')
-      .select('space:space_id(name)')
-      .eq('assignment_id', assignments[0].id);
-    if (aspaces?.length) {
-      const sp = aspaces[0].space as { name: string } | null;
-      if (sp?.name) spaceName = sp.name;
-    }
-  }
-
   // Get all completed payments for this person from ledger
   const { data: allPayments } = await supabase
     .from('ledger')
@@ -298,51 +220,24 @@ async function sendPaymentConfirmation(
     other: 'Payment',
   };
 
-  // Build the "what's still owed" section
-  let balanceDue = 0;
-  let overdueRows: { label: string; amount: number; status: string }[] = [];
-
-  if (assignments?.length) {
-    const a = assignments[0];
-    const effectiveRate = a.rate_amount || a.monthly_rent || 0;
-    if (effectiveRate > 0 && !a.is_free && a.rate_term !== 'flat') {
-      const dues = computeRentDueDates({
-        start_date: a.start_date,
-        end_date: a.end_date,
-        rate_term: a.rate_term,
-        rate_amount: effectiveRate,
-      });
-
-      for (const due of dues) {
-        // Check if this period is paid
-        const isPaid = (allPayments || []).some(p =>
-          (p.category === 'rent' || p.category === 'prorated_rent') &&
-          p.period_start && p.period_end &&
-          p.period_start <= due.periodEnd && p.period_end >= due.periodStart
-        );
-        // Also check unlinked payments by date
-        const hasUnlinked = !isPaid && (allPayments || []).some(p =>
-          (p.category === 'rent' || p.category === 'prorated_rent') &&
-          !p.period_start &&
-          p.transaction_date >= due.periodStart && p.transaction_date <= due.periodEnd
-        );
-
-        if (!isPaid && !hasUnlinked) {
-          balanceDue += due.amount;
-          const dueD = new Date(due.dueDate + 'T12:00:00');
-          const today = new Date();
-          today.setHours(12, 0, 0, 0);
-          const diffDays = Math.floor((today.getTime() - dueD.getTime()) / (1000 * 60 * 60 * 24));
-          overdueRows.push({
-            label: due.label,
-            amount: due.amount,
-            status: diffDays > 0 ? `${diffDays}d overdue` : 'Due today',
-          });
+  // Only summarize a uniquely identified active rental. A receipt must never double as
+  // a collection email or imply that all historical balances have been cleared.
+  let spaceName = 'Alpaca Playhouse';
+  let summary = '';
+  if (['rent','prorated_rent','vehicle_rent'].includes(row.payment_type)) {
+    try {
+      const snapshot = await rentalBalances(supabase);
+      const mine = snapshot.balances.filter(b => b.renter.person_id === row.person_id);
+      if (mine.length === 1 && mine[0].renter.kind !== 'lease' && !mine[0].setting?.skip_reason) {
+        const rental=mine[0];
+        spaceName = String(rental.renter.rental).replace(/[<>&]/g, '');
+        if (!snapshot.feedError && !snapshot.reviewCount && !rental.periods.some(p=>p.state==='review')) {
+          summary = rental.periods.filter(p=>p.state!=='inactive' && p.state!=='waiting')
+            .map(p=>p.month+' rent credited '+formatCurrency(p.received)+' of '+formatCurrency(p.expected)).join(' • ');
         }
       }
-    }
+    } catch { console.warn('Rental summary unavailable. Sending receipt only.'); }
   }
-
   // Build the email HTML
   const paymentTypeLabel = categoryLabels[row.payment_type] || row.payment_type.replace(/_/g, ' ');
 
@@ -356,25 +251,7 @@ async function sendPaymentConfirmation(
     </tr>`;
   }).join('\n');
 
-  const overdueHtml = overdueRows.length > 0
-    ? `<div style="background:#fff3e0;border-left:4px solid #e65100;padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;">
-        <div style="font-size:13px;color:#e65100;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Outstanding Balance: ${formatCurrency(balanceDue)}</div>
-        ${overdueRows.map(r => `
-          <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;">
-            <span style="color:#333;">${r.label}</span>
-            <span>
-              <strong>${formatCurrency(r.amount)}</strong>
-              <span style="color:#e65100;margin-left:8px;font-size:11px;">${r.status}</span>
-            </span>
-          </div>
-        `).join('')}
-        <div style="text-align:center;margin-top:12px;">
-          <a href="https://alpacaplayhouse.com/pay/?amount=${balanceDue}&person_id=${row.person_id}&person_name=${encodeURIComponent(person.first_name + ' ' + person.last_name)}&email=${encodeURIComponent(person.email)}&description=${encodeURIComponent('Remaining balance')}&payment_type=rent&reference_type=assignment${assignments?.length ? '&reference_id=' + assignments[0].id : ''}" style="display:inline-block;background:linear-gradient(135deg,#e65100 0%,#bf360c 100%);color:white;padding:12px 32px;text-decoration:none;border-radius:8px;font-size:15px;font-weight:700;">Pay ${formatCurrency(balanceDue)} Now</a>
-        </div>
-      </div>`
-    : `<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;">
-        <strong style="color:#2e7d32;font-size:15px;">&#10003; You're all caught up! No outstanding balance.</strong>
-      </div>`;
+  const overdueHtml = summary ? `<p>${summary}</p>` : '';
 
   const emailHtml = `
     <div style="max-width:600px;margin:0 auto;background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
@@ -431,7 +308,7 @@ Hi ${person.first_name},
 
 We've received your payment of ${formatCurrency(row.amount)} for ${paymentTypeLabel} (${spaceName}).
 
-${balanceDue > 0 ? `Outstanding balance: ${formatCurrency(balanceDue)}\nPay now: https://alpacaplayhouse.com/pay/?amount=${balanceDue}&person_id=${row.person_id}` : 'You\'re all caught up! No outstanding balance.'}
+${summary}
 
 Thank you!
 Alpaca Playhouse`;
@@ -510,7 +387,7 @@ Deno.serve(async (req) => {
   const rawBody = await req.text();
   const signature = req.headers.get('Stripe-Signature');
 
-  let supabase: ReturnType<typeof createClient> | null = null;
+  let supabase: ReturnType<typeof createClient<any>> | null = null;
   let eventId: string | null = null;
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

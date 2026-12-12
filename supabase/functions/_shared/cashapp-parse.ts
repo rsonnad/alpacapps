@@ -35,7 +35,8 @@ export function parseCashAppPayment(bodyText: string, fromAddress: string): Cash
   }
 
   const txMatch = normalized.match(/cash\.app\/launch\/activity\/receipt\/([A-Za-z0-9_=-]+)/i);
-  const transactionId = txMatch?.[1]?.substring(0, 60) || null;
+  const receiptNumber = normalized.match(/\bD-[A-Z0-9]{8,16}\b/i);
+  const transactionId = receiptNumber?.[0].toUpperCase() || txMatch?.[1] || null;
 
   // Pattern 1: "You were sent $601.29 by Jane Doe."
   const m1 = normalized.match(/you were sent \$([\d,]+(?:\.\d{2})?) by ([^.\n]+?)(?:\.| To view|$)/i);

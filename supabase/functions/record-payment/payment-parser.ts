@@ -31,6 +31,12 @@ export function parsePaymentString(paymentString: string): ParsedPayment {
     raw_string: paymentString
   };
 
+  // This endpoint records income only. Reject direction conflicts before
+  // any name matching, including when the caller supplies a tenant name.
+  if (/\b(?:debit|withdrawal|you sent|you paid|payment to|transfer to|venmo to|zelle to|paypal to)\b|[-−]\s*\$?\d|\$\s*-/i.test(paymentString)) {
+    return result;
+  }
+
   let transactionType: string | null = null;
 
   for (const line of lines) {
@@ -41,7 +47,11 @@ export function parsePaymentString(paymentString: string): ParsedPayment {
     const dateMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (dateMatch) {
       const [, month, day, year] = dateMatch;
-      result.date = new Date(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
+      const iso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+      result.date = new Date(iso);
+      if (Number.isNaN(result.date.valueOf()) || result.date.toISOString().slice(0, 10) !== iso) {
+        return { ...result, date: null, amount: null };
+      }
       continue;
     }
 
@@ -58,11 +68,15 @@ export function parsePaymentString(paymentString: string): ParsedPayment {
     // "ZELLE FROM NAME$AMOUNT$BALANCE"
 
     // Extract amounts (one or two dollar amounts at the end)
-    const amountPattern = /\$?([\d,]+\.?\d*)\s*\$?([\d,]+\.?\d*)?\s*$/;
+    const amountPattern = /(?:\$|(?:^|\s))((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?:(?:\s*\$|\s+)((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?))?\s*$/;
     const amountMatch = trimmed.match(amountPattern);
 
+    if (!amountMatch && trimmed.includes('$')) return { ...result, amount: null };
     if (amountMatch) {
       const [fullMatch, amount1, amount2] = amountMatch;
+      if (result.amount !== null || trimmed.slice(0, -fullMatch.length).includes('$')) {
+        return { ...result, amount: null };
+      }
 
       // Get the description part (everything before the amounts)
       const description = trimmed.slice(0, trimmed.length - fullMatch.length).trim();

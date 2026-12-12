@@ -14,6 +14,8 @@ export const DIRECTION = {
 export const CATEGORY = {
   APPLICATION_FEE: 'application_fee',
   RENT: 'rent',
+  VEHICLE_RENT: 'vehicle_rent',
+  VEHICLE_DEPOSIT: 'vehicle_deposit',
   PRORATED_RENT: 'prorated_rent',
   SECURITY_DEPOSIT: 'security_deposit',
   MOVE_IN_DEPOSIT: 'move_in_deposit',
@@ -31,6 +33,8 @@ export const CATEGORY = {
 export const CATEGORY_LABELS = {
   application_fee: 'Application Fee',
   rent: 'Rent',
+  vehicle_rent: 'Vehicle Rent',
+  vehicle_deposit: 'Vehicle Deposit',
   prorated_rent: 'Prorated Rent',
   security_deposit: 'Security Deposit',
   move_in_deposit: 'Move-in Deposit',
@@ -184,6 +188,8 @@ class AccountingService {
       // Source links
       rental_application_id: data.rentalApplicationId || data.rental_application_id || null,
       assignment_id: data.assignmentId || data.assignment_id || null,
+      vehicle_rental_id: data.vehicleRentalId || data.vehicle_rental_id || null,
+      property_lease_id: data.propertyLeaseId || data.property_lease_id || null,
       event_request_id: data.eventRequestId || data.event_request_id || null,
       square_payment_id: data.squarePaymentId || data.square_payment_id || null,
       paypal_payment_id: data.paypalPaymentId || data.paypal_payment_id || null,
@@ -318,12 +324,12 @@ class AccountingService {
   /**
    * Categories that represent recurring income (rent) - use accrual basis (period_start)
    */
-  static RENT_CATEGORIES = ['rent', 'prorated_rent'];
+  static RENT_CATEGORIES = ['rent', 'prorated_rent', 'vehicle_rent'];
 
   /**
    * Categories that represent deposits (refundable, held in trust)
    */
-  static DEPOSIT_CATEGORIES = ['security_deposit', 'move_in_deposit', 'reservation_deposit', 'event_cleaning_deposit', 'event_reservation_deposit'];
+  static DEPOSIT_CATEGORIES = ['vehicle_deposit', 'security_deposit', 'move_in_deposit', 'reservation_deposit', 'event_cleaning_deposit', 'event_reservation_deposit'];
 
   /**
    * Categories that represent one-time fees (earned on receipt)

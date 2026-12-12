@@ -71,6 +71,7 @@ Deno.serve(async (req) => {
         approved_space:approved_space_id(name)
       `)
       .eq('agreement_status', 'signed')
+      .eq('is_test', false)
       .in('deposit_status', ['requested', 'partial'])
       .not('deposit_requested_at', 'is', null)
       // require_deposit is nullable; null means required (same as process-signature).
