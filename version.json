@@ -1,12 +1,12 @@
 {
-  "version": "v261212.13 3:54p",
-  "release": 2171,
-  "sha": "3d01b5a0c1",
-  "fullSha": "3d01b5a0c1df33c3debd17be62f8b6e68ac16984",
+  "version": "v261212.14 4:40p",
+  "release": 2172,
+  "sha": "29f33eef1c",
+  "fullSha": "29f33eef1c3a6bbe8ea5a74685a6c2218dcfd7a5",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-12T21:54:54+00:00",
-  "commits": [{"sha":"3d01b5a0c1","message":"Reconcile rental receipts atomically and share owner-only rent previews across accounting and statements","author":"Blotto"}]
+  "pushedAt": "2026-12-12T22:40:57+00:00",
+  "commits": [{"sha":"29f33eef1c","message":"Itemize FSD and rental tax by billing month and hold unverified vehicle charges","author":"Blotto"}]
 }
