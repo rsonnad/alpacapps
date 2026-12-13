@@ -419,3 +419,40 @@ INSERT INTO flora (name, species, photo_url, source_photo) VALUES
   ('Succulents — tray', 'Mixed succulents', '/flora/plantcare/img/2675.jpg', '2675.jpg'),
   ('Succulents — pencil cactus mix', 'Mixed succulents / Euphorbia tirucalli', '/flora/plantcare/img/2676.jpg', '2676.jpg')
 ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- FLORA update 2026-12-13: prescription column, spaces identified
+-- from the photo backgrounds, and symptoms seen in the photos.
+-- Spaces filled only where the background identifies the room:
+-- palm, monstera, rubber plant and the pencil-cactus succulents are
+-- by the living-room window / glass coffee table; the Norfolk pine
+-- and the succulent tray are on the dining-room table. The rest were
+-- photographed gathered on the dining table, so their home space is
+-- not identifiable from the photos and stays unassigned.
+-- ============================================
+ALTER TABLE flora ADD COLUMN IF NOT EXISTS prescription TEXT;
+
+UPDATE flora SET space_id = 'aa89bb7d-9f1a-474a-be66-a293b6296db8' WHERE source_photo IN ('2671.jpg', '2673.jpg', '2674.jpg', '2676.jpg');
+UPDATE flora SET space_id = 'e25ea2ef-9f31-44e6-8453-b17476dc2a29' WHERE source_photo IN ('2672.jpg', '2675.jpg');
+
+UPDATE flora SET health_status = 'watch', problem_notes = 'One frond yellowing' WHERE source_photo = '2671.jpg';
+UPDATE flora SET health_status = 'problem', problem_notes = 'Leaves drooping, soil looks dry, fallen leaves in the pot' WHERE source_photo = '2674.jpg';
+
+INSERT INTO flora_care_log (flora_id, action, note, problem_flag)
+SELECT id, 'problem', 'A few yellowing leaves — check watering (photo, Dec 2026)', true FROM flora WHERE source_photo = '2665.jpg';
+INSERT INTO flora_care_log (flora_id, action, note, problem_flag)
+SELECT id, 'problem', 'One frond yellowing (photo, Dec 2026)', true FROM flora WHERE source_photo = '2671.jpg';
+INSERT INTO flora_care_log (flora_id, action, note, problem_flag)
+SELECT id, 'problem', 'Leaves drooping, soil looks dry, fallen leaves in the pot (photo, Dec 2026)', true FROM flora WHERE source_photo = '2674.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Water when the top inch of soil is dry, about weekly. Feed monthly in spring/summer. Trim long vines to keep it full; cuttings root in water.' WHERE source_photo = '2665.jpg';
+UPDATE flora SET prescription = 'Bright indirect light, rotate weekly. Water every 1–2 weeks, let the top half of the soil dry. Well-draining pot, empty the saucer. Mist or group with other plants for humidity.' WHERE source_photo = '2666.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Keep lightly moist, water about weekly. Brown tips usually mean dry air or tap-water salts — use filtered/rain water and mist. Hang or elevate so the curls can trail.' WHERE source_photo = '2667.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Keep the central cup filled with fresh water, change it weekly. Water the soil sparingly, never soggy. The flower lasts months; after it fades, keep the plant for its pups.' WHERE source_photo = '2668.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Water when the top inch is dry. A pink bud is forming — do not move the plant while it is budding, buds drop with changes. Cool nights and long, uninterrupted dark in fall trigger blooms.' WHERE source_photo = '2669.jpg';
+UPDATE flora SET prescription = 'Medium to bright indirect light, never direct sun. Keep evenly moist with filtered or rain water, never let it dry out. High humidity — mist or stand on a pebble tray. Leaves fold up at night, that is normal.' WHERE source_photo = '2670.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Water about weekly, keep lightly moist, drain well. Mist fronds and check the undersides for spider mites. Remove only fully yellow fronds.' WHERE source_photo = '2671.jpg';
+UPDATE flora SET prescription = 'Bright light, a few hours of gentle sun. Water when the top inch is dry, never let it go fully dry. High humidity — dry indoor air drops needles. Take the ornaments off after the holidays and rotate weekly.' WHERE source_photo = '2672.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Water every 1–2 weeks, let the top 2 inches dry. Give it a pole or support to climb. Wipe the leaves monthly so they can take in light.' WHERE source_photo = '2673.jpg';
+UPDATE flora SET prescription = 'Bright indirect light. Water every 1–2 weeks, let the soil mostly dry between waterings. Wipe leaves clean. Drooping leaves usually mean thirst — check the soil before anything else.' WHERE source_photo = '2674.jpg';
+UPDATE flora SET prescription = 'Brightest light available, direct sun is fine. Water sparingly, every 2–3 weeks, and only when fully dry. Drainage is essential — never leave them sitting in water.' WHERE source_photo = '2675.jpg';
+UPDATE flora SET prescription = 'Bright direct light. Water sparingly, every 2–3 weeks, less in winter. Handle the pencil cactus with gloves — its milky sap irritates skin. Keep in a free-draining pot.' WHERE source_photo = '2676.jpg';

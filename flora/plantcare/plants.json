@@ -1,74 +1,140 @@
 [
  {
-  "source_photo": "2665.jpg",
+  "photo": "2665.jpg",
   "name": "Golden pothos",
   "species": "Epipremnum aureum",
-  "photo_url": "/flora/plantcare/img/2665.jpg"
+  "space_id": "",
+  "space_name": "",
+  "prescription": "Bright indirect light. Water when the top inch of soil is dry, about weekly. Feed monthly in spring/summer. Trim long vines to keep it full; cuttings root in water.",
+  "health": "",
+  "problem": "",
+  "symptoms": [
+   "A few yellowing leaves \u2014 check watering (photo, Dec 2026)"
+  ]
  },
  {
-  "source_photo": "2666.jpg",
+  "photo": "2666.jpg",
   "name": "Money tree",
   "species": "Pachira aquatica",
-  "photo_url": "/flora/plantcare/img/2666.jpg"
+  "space_id": "",
+  "space_name": "",
+  "prescription": "Bright indirect light, rotate weekly. Water every 1\u20132 weeks, let the top half of the soil dry. Well-draining pot, empty the saucer. Mist or group with other plants for humidity.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2667.jpg",
+  "photo": "2667.jpg",
   "name": "Curly spider plant",
   "species": "Chlorophytum comosum 'Bonnie'",
-  "photo_url": "/flora/plantcare/img/2667.jpg"
+  "space_id": "",
+  "space_name": "",
+  "prescription": "Bright indirect light. Keep lightly moist, water about weekly. Brown tips usually mean dry air or tap-water salts \u2014 use filtered/rain water and mist. Hang or elevate so the curls can trail.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2668.jpg",
+  "photo": "2668.jpg",
   "name": "Bromeliad",
   "species": "Guzmania",
-  "photo_url": "/flora/plantcare/img/2668.jpg"
+  "space_id": "",
+  "space_name": "",
+  "prescription": "Bright indirect light. Keep the central cup filled with fresh water, change it weekly. Water the soil sparingly, never soggy. The flower lasts months; after it fades, keep the plant for its pups.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2669.jpg",
+  "photo": "2669.jpg",
   "name": "Christmas cactus",
   "species": "Schlumbergera",
-  "photo_url": "/flora/plantcare/img/2669.jpg"
+  "space_id": "",
+  "space_name": "",
+  "prescription": "Bright indirect light. Water when the top inch is dry. A pink bud is forming \u2014 do not move the plant while it is budding, buds drop with changes. Cool nights and long, uninterrupted dark in fall trigger blooms.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2670.jpg",
+  "photo": "2670.jpg",
   "name": "Calathea",
   "species": "Calathea / prayer plant",
-  "photo_url": "/flora/plantcare/img/2670.jpg"
+  "space_id": "",
+  "space_name": "",
+  "prescription": "Medium to bright indirect light, never direct sun. Keep evenly moist with filtered or rain water, never let it dry out. High humidity \u2014 mist or stand on a pebble tray. Leaves fold up at night, that is normal.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2671.jpg",
+  "photo": "2671.jpg",
   "name": "Palm",
   "species": "Areca / parlor palm",
-  "photo_url": "/flora/plantcare/img/2671.jpg"
+  "space_id": "aa89bb7d-9f1a-474a-be66-a293b6296db8",
+  "space_name": "Living Room",
+  "prescription": "Bright indirect light. Water about weekly, keep lightly moist, drain well. Mist fronds and check the undersides for spider mites. Remove only fully yellow fronds.",
+  "health": "watch",
+  "problem": "One frond yellowing",
+  "symptoms": [
+   "One frond yellowing (photo, Dec 2026)"
+  ]
  },
  {
-  "source_photo": "2672.jpg",
+  "photo": "2672.jpg",
   "name": "Norfolk Island pine",
   "species": "Araucaria heterophylla",
-  "photo_url": "/flora/plantcare/img/2672.jpg"
+  "space_id": "e25ea2ef-9f31-44e6-8453-b17476dc2a29",
+  "space_name": "Dining Room",
+  "prescription": "Bright light, a few hours of gentle sun. Water when the top inch is dry, never let it go fully dry. High humidity \u2014 dry indoor air drops needles. Take the ornaments off after the holidays and rotate weekly.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2673.jpg",
+  "photo": "2673.jpg",
   "name": "Monstera",
   "species": "Monstera deliciosa",
-  "photo_url": "/flora/plantcare/img/2673.jpg"
+  "space_id": "aa89bb7d-9f1a-474a-be66-a293b6296db8",
+  "space_name": "Living Room",
+  "prescription": "Bright indirect light. Water every 1\u20132 weeks, let the top 2 inches dry. Give it a pole or support to climb. Wipe the leaves monthly so they can take in light.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2674.jpg",
+  "photo": "2674.jpg",
   "name": "Rubber plant",
   "species": "Ficus elastica",
-  "photo_url": "/flora/plantcare/img/2674.jpg"
+  "space_id": "aa89bb7d-9f1a-474a-be66-a293b6296db8",
+  "space_name": "Living Room",
+  "prescription": "Bright indirect light. Water every 1\u20132 weeks, let the soil mostly dry between waterings. Wipe leaves clean. Drooping leaves usually mean thirst \u2014 check the soil before anything else.",
+  "health": "problem",
+  "problem": "Leaves drooping, soil looks dry, fallen leaves in the pot",
+  "symptoms": [
+   "Leaves drooping, soil looks dry, fallen leaves in the pot (photo, Dec 2026)"
+  ]
  },
  {
-  "source_photo": "2675.jpg",
+  "photo": "2675.jpg",
   "name": "Succulents \u2014 tray",
   "species": "Mixed succulents",
-  "photo_url": "/flora/plantcare/img/2675.jpg"
+  "space_id": "e25ea2ef-9f31-44e6-8453-b17476dc2a29",
+  "space_name": "Dining Room",
+  "prescription": "Brightest light available, direct sun is fine. Water sparingly, every 2\u20133 weeks, and only when fully dry. Drainage is essential \u2014 never leave them sitting in water.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  },
  {
-  "source_photo": "2676.jpg",
+  "photo": "2676.jpg",
   "name": "Succulents \u2014 pencil cactus mix",
   "species": "Mixed succulents / Euphorbia tirucalli",
-  "photo_url": "/flora/plantcare/img/2676.jpg"
+  "space_id": "aa89bb7d-9f1a-474a-be66-a293b6296db8",
+  "space_name": "Living Room",
+  "prescription": "Bright direct light. Water sparingly, every 2\u20133 weeks, less in winter. Handle the pencil cactus with gloves \u2014 its milky sap irritates skin. Keep in a free-draining pot.",
+  "health": "",
+  "problem": "",
+  "symptoms": []
  }
 ]
