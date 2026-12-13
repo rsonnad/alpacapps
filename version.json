@@ -1,12 +1,12 @@
 {
-  "version": "v261212.15 10:02p",
-  "release": 2173,
-  "sha": "a9aebf1674",
-  "fullSha": "a9aebf16747291704200bb354611ec901f293fc1",
+  "version": "v261213.01 3:24p",
+  "release": 2174,
+  "sha": "f99ed7c324",
+  "fullSha": "f99ed7c324f421ac566f45ece99e0ffeee567d7e",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-13T04:02:30+00:00",
-  "commits": [{"sha":"a9aebf1674","message":"Cleaning checklist: save checks and comments to shared server backend (Worker+KV), not just local device","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-13T21:24:21+00:00",
+  "commits": [{"sha":"f99ed7c324","message":"Flora: plant table, /flora page and /flora/plantcare with Amber's 12 plant photos","author":"Muse (Almusca)"}]
 }
