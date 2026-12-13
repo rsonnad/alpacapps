@@ -1,12 +1,12 @@
 {
-  "version": "v261213.02 3:42p",
-  "release": 2175,
-  "sha": "9b585b6e17",
-  "fullSha": "9b585b6e17c40a1c4f83f8876b542a2b0e2067b2",
+  "version": "v261213.03 4:26p",
+  "release": 2176,
+  "sha": "20e1290c6e",
+  "fullSha": "20e1290c6e4a1aeb7969072842d14a7d8c571f8b",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-13T21:42:06+00:00",
-  "commits": [{"sha":"9b585b6e17","message":"Sauna pages: LAB Gruppen E4:2 drives the Polks (Yamaha retired); silicone wire in the hot room","author":"Blotto"}]
+  "pushedAt": "2026-12-13T22:26:20+00:00",
+  "commits": [{"sha":"20e1290c6e","message":"Flora plantcare: add-a-plant form, symptom notes with photo, care prescription under each name, spaces identified from photos filled in","author":"Muse (Almusca)"}]
 }
