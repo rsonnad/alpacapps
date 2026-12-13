@@ -48,6 +48,7 @@ footer{color:#78716c;font-size:13px;text-align:center;padding:20px}
   <p class="sub">Saturday, December 12, 2026 · Alpaca Playhouse · 27 tasks, organized by space</p>
   <div class="progress"><i id="bar"></i></div>
   <div class="progress-text" id="ptext">0 of 27 done</div>
+  <div class="progress-text" id="savestatus">Checks and comments save to the server and are shared.</div>
   <div class="actions">
     <button class="primary" onclick="window.print()">Print</button>
     <button id="clear">Clear all checks / comments</button>
@@ -412,19 +413,41 @@ footer{color:#78716c;font-size:13px;text-align:center;padding:20px}
       </article>
     </section>
 </main>
-<footer>Check a box when a task is done. Comments save automatically on this device.</footer>
+<footer>Check a box when a task is done. Checks and comments save to the server and are shared — Rahul can see them.</footer>
 <script>
+const API='https://cleaning-checklist-api.alpacapps.workers.dev/';
 const KEY='amber-cleaning-2026-12-12-v1';
 let state={};
 try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ state={}; }
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); update(); }
+const statusEl=document.getElementById('savestatus');
+function setStatus(t){ if(statusEl) statusEl.textContent=t; }
+function cache(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+async function pushTask(n){
+  const s=state[n]||{};
+  setStatus('Saving…');
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:n,done:!!s.done,comment:s.comment||''})});
+    if(!r.ok) throw new Error(r.status);
+    setStatus('Saved ✓ — shared, Rahul can see it');
+  }catch(e){ setStatus('Could not save to the server — check connection, then tap the task again'); }
+}
+async function loadRemote(){
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const data=await r.json();
+    if(data && data.tasks){ state=data.tasks; cache(); }
+    setStatus('Loaded — checks and comments are shared');
+  }catch(e){ setStatus('Showing this device\'s copy — could not reach the server'); }
+  update();
+}
 function update(){
   let done=0,total=27;
   document.querySelectorAll('.task').forEach(el=>{
     const n=el.dataset.task, s=state[n]||{};
     const cb=el.querySelector('.done'), ta=el.querySelector('.comment');
     if(cb) cb.checked=!!s.done;
-    if(ta && ta.value!==(s.comment||'')) ta.value=s.comment||'';
+    if(ta && document.activeElement!==ta && ta.value!==(s.comment||'')) ta.value=s.comment||'';
     el.classList.toggle('done-task', !!s.done);
     if(s.done) done++;
   });
@@ -432,15 +455,22 @@ function update(){
   document.getElementById('ptext').textContent=done+' of '+total+' done';
 }
 document.addEventListener('change', e=>{
-  if(e.target.classList.contains('done')){ const n=e.target.dataset.task; state[n]=state[n]||{}; state[n].done=e.target.checked; save(); }
+  if(e.target.classList.contains('done')){ const n=e.target.dataset.task; state[n]=state[n]||{}; state[n].done=e.target.checked; cache(); update(); pushTask(n); }
 });
+const timers={};
 document.addEventListener('input', e=>{
-  if(e.target.classList.contains('comment')){ const n=e.target.dataset.task; state[n]=state[n]||{}; state[n].comment=e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); }
+  if(e.target.classList.contains('comment')){ const n=e.target.dataset.task; state[n]=state[n]||{}; state[n].comment=e.target.value; cache(); clearTimeout(timers[n]); timers[n]=setTimeout(()=>pushTask(n),700); }
 });
-document.getElementById('clear').addEventListener('click', ()=>{
-  if(confirm('Clear all checks and comments?')){ state={}; save(); document.querySelectorAll('.comment').forEach(t=>t.value=''); update(); }
+document.getElementById('clear').addEventListener('click', async ()=>{
+  if(confirm('Clear all checks and comments for everyone?')){
+    state={}; cache(); update();
+    try{ await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tasks:{}})}); setStatus('Cleared for everyone'); }catch(e){ setStatus('Cleared on this device only — server not reached'); }
+    document.querySelectorAll('.comment').forEach(t=>t.value='');
+  }
 });
 update();
+loadRemote();
+setInterval(loadRemote, 60000);
 </script>
 </body>
 </html>
