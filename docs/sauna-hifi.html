@@ -244,11 +244,10 @@
       <table class="equipment-table">
         <thead><tr><th>Device</th><th>Drives</th></tr></thead>
         <tbody>
-          <tr><td>Yamaha RX-V871 AV Receiver</td><td>Main stereo speakers (Polk Atrium 8)</td></tr>
-          <tr><td>LAB Gruppen E8:2</td><td>JBL subwoofer</td></tr>
+                    <tr><td>LAB Gruppen E8:2</td><td>JBL subwoofer</td></tr>
           <tr><td>Buttkicker BKA-300-4</td><td>Aurasound bass shakers</td></tr>
           <tr><td>Buttkicker BKA-1000P</td><td>Buttkicker Concert + Advance transducers</td></tr>
-          <tr><td>LAB Gruppen E4:2</td><td>Spare/expansion</td></tr>
+          <tr><td>LAB Gruppen E4:2</td><td>Main stereo speakers (Polk Atrium 8). Replaced the Yamaha RX-V871 receiver.</td></tr>
         </tbody>
       </table>
 
@@ -275,7 +274,7 @@
       <div class="signal-flow">
 Sonos / WiiM <span class="arrow">&rarr;</span> miniDSP Flex 8 (input / volume / DSP)<br>
 <br>
-Flex 8 Out 1&ndash;2 (L/R mains) <span class="arrow">&rarr;</span> Yamaha RX-V871 <span class="arrow">&rarr;</span> Polk Atrium 8 speakers<br>
+Flex 8 Out 1&ndash;2 (L/R mains) <span class="arrow">&rarr;</span> LAB Gruppen E4:2 <span class="arrow">&rarr;</span> Polk Atrium 8 speakers<br>
 &nbsp;&nbsp;Purpose: Full-range stereo<br>
 <br>
 Flex 8 Out 3 (Sub) <span class="arrow">&rarr;</span> LAB Gruppen E8:2 <span class="arrow">&rarr;</span> JBL C29AV-1 subwoofer<br>
@@ -304,7 +303,7 @@ Outs 5&ndash;8: Spare / future expansion
           <h4>miniDSP Flex 8</h4>
           <ul>
             <li>Role: input source, volume, and all frequency routing</li>
-            <li>Out 1&ndash;2: L/R mains to Yamaha</li>
+            <li>Out 1&ndash;2: L/R mains to LAB Gruppen E4:2</li>
             <li>Out 3: sub to LAB Gruppen</li>
             <li>Out 4: tactile to BKA-300-4 (daisy-chains to BKA-1000P)</li>
             <li>Per-output crossovers/EQ: pending the calibration pass (section 9)</li>
@@ -313,13 +312,12 @@ Outs 5&ndash;8: Spare / future expansion
         </div>
 
         <div class="config-card">
-          <h4>Yamaha RX-V871</h4>
+          <h4>LAB Gruppen E4:2 (Mains)</h4>
           <ul>
-            <li>Mode: Pure Direct</li>
-            <li>Speaker Size: Small</li>
-            <li>Crossover: 80 Hz</li>
-            <li>Volume: Start at -20 dB</li>
-            <li>EQ: Off/Bypassed</li>
+            <li>Mode: Normal stereo (not bridged)</li>
+            <li>Ch 1: left Polk, Ch 2: right Polk</li>
+            <li>High-pass: the Yamaha used to cross the Polks over at 80 Hz. Set that high-pass on the Flex 8 (or the E4:2) so the Polks don't get full-range bass.</li>
+            <li>Gain: start low and bring up</li>
           </ul>
         </div>
 
@@ -371,7 +369,7 @@ Outs 5&ndash;8: Spare / future expansion
 
       <h3>Polk Atrium 8 (Main Speakers)</h3>
       <ul>
-        <li>Connected to Yamaha amp via 12 AWG speaker wire</li>
+        <li>Connected to LAB Gruppen E4:2 (Ch 1 left, Ch 2 right)</li>
         <li>Observe proper polarity (+/-)</li>
         <li>Mounted securely with proper ventilation</li>
       </ul>
@@ -410,7 +408,7 @@ Outs 5&ndash;8: Spare / future expansion
         <li>Configure the Flex 8: input source, volume, and output levels as specified above</li>
         <li>Gradually increase each amp's gain:
           <ul>
-            <li>Start with main speakers (Yamaha)</li>
+            <li>Start with main speakers (LAB Gruppen E4:2)</li>
             <li>Add subwoofer (LAB Gruppen)</li>
             <li>Finally bring in tactile transducers (Buttkickers, Auras)</li>
           </ul>
@@ -428,12 +426,13 @@ Outs 5&ndash;8: Spare / future expansion
       <h2>8. Sauna Environment Tips</h2>
 
       <div class="info-box info-box--warning">
-        <strong>Heat &amp; Moisture Warning:</strong> Electronics in a sauna are exposed to extreme heat and humidity. All amps, the Flex 8, and the Yamaha receiver should be placed <strong>outside the sauna</strong> or in a well-ventilated, humidity-controlled equipment area. Only speaker wire should run inside.
+        <strong>Heat &amp; Moisture Warning:</strong> Electronics in a sauna are exposed to extreme heat and humidity. All amps and the Flex 8 should be placed <strong>outside the sauna</strong> or in a well-ventilated, humidity-controlled equipment area. Only speaker wire should run inside.
       </div>
 
       <ul>
         <li><strong>Equipment placement:</strong> Keep all amps and the Flex 8 in a lower-temperature zone with fan or ventilation. Heat kills electronics and can trigger thermal protection mid-session.</li>
-        <li><strong>Moisture-proofing:</strong> Use marine-grade or outdoor-rated cables and connectors. Consider silicone boot covers on exposed jacks.</li>
+        <li><strong>Wire inside the hot room:</strong> use silicone-insulated speaker wire rated 150&ndash;200&nbsp;&deg;C, one unbroken piece from amp to speaker. Ordinary PVC speaker wire (including &ldquo;outdoor&rdquo; and marine wire) is rated about 60&ndash;75&nbsp;&deg;C. The original white wire went hard and broke after about 18 months. Use 14 AWG two-conductor silicone. Give each transducer its own run and make the parallel (Auras) and series (Buttkickers) links at the amp terminals, so no single wire carries the 2&nbsp;&Omega; load.</li>
+        <li><strong>Moisture-proofing:</strong> outdoor-rated connectors; consider silicone boot covers on exposed jacks.</li>
         <li><strong>Cable management:</strong> Keep unbalanced cable runs as short as possible (&lt;10-15 ft). Use balanced (TRS-to-XLR) for longer distances, especially for the sub signal. Label and route cables away from high-heat surfaces.</li>
         <li><strong>Calibration:</strong> Use the UMIK-1 for real-time RTA measurement. Expect big lumps or dips in mid-bass due to reflective wood surfaces and sloped ceiling. Correct gently&mdash;too much EQ sounds unnatural.</li>
         <li><strong>Vibration check:</strong> Tactile transducers can shake loose items or cause unexpected resonances. Check for rattles in benches after installation.</li>
@@ -452,7 +451,7 @@ Outs 5&ndash;8: Spare / future expansion
       <div class="signal-flow">
 Sonos / WiiM <span class="arrow">&rarr;</span> miniDSP Flex 8 (input / volume / DSP)<br>
 <br>
-Flex 8 Out 1&ndash;2 (L/R mains) <span class="arrow">&rarr;</span> Yamaha <span class="arrow">&rarr;</span> Polk Atrium 8 speakers<br>
+Flex 8 Out 1&ndash;2 (L/R mains) <span class="arrow">&rarr;</span> LAB Gruppen E4:2 <span class="arrow">&rarr;</span> Polk Atrium 8 speakers<br>
 Flex 8 Out 3 (Sub)    <span class="arrow">&rarr;</span> LAB Gruppen E8:2 <span class="arrow">&rarr;</span> JBL sub<br>
 Flex 8 Out 4 (Tactile) <span class="arrow">&rarr;</span> BKA-300-4 <span class="arrow">&rarr;</span> Aurasound shakers<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&boxvr; Line Out <span class="arrow">&rarr;</span> BKA-1000P <span class="arrow">&rarr;</span> Buttkickers<br>
@@ -468,7 +467,7 @@ Outs 5-8: Future expansion
       </ul>
 
       <div class="info-box">
-        <strong>Key principle:</strong> Avoid double or triple filtering. When using the Flex 8, disable crossovers/filters on all downstream amps (Yamaha, LAB Gruppen, Buttkicker amps). Let one device own all frequency routing.
+        <strong>Key principle:</strong> Avoid double or triple filtering. When using the Flex 8, disable crossovers/filters on all downstream amps (LAB Gruppen, Buttkicker amps). Let one device own all frequency routing.
       </div>
     </section>
 
