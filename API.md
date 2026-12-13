@@ -109,6 +109,26 @@ apikey: <SUPABASE_ANON_KEY>
 
 ## Resources
 
+### `flora` — Plants: location, condition and care
+
+**Tables:** `flora`, `flora_location_history`, `flora_care_log` (see the FLORA section in `supabase-migrations.sql`)
+
+| Action | Min Level | Notes |
+|--------|-----------|-------|
+| list | 0 | Public read |
+| get | 0 | Public read |
+| create | 2 | Staff+ |
+| update | 2 | Staff+. Changing `space_id` moves the plant and writes a `flora_location_history` row. |
+| delete | 3 | Admin only |
+
+**Key columns:** `id`, `name`, `species`, `photo_url`, `source_photo`, `space_id` (FK to `spaces`), `health_status` (`healthy`/`watch`/`problem`/`unknown`), `light_needs`, `water_frequency`, `last_watered_on`, `next_water_due_on`, `problem_notes`, `care_notes`, `remind_email`, `camera_id`, `last_camera_check_at`, `last_camera_note`, `is_active`
+
+**Filters:** `space_id`, `health_status`, `search` (name/species)
+
+**Page:** https://alpacaplayhouse.com/flora/plantcare/
+
+---
+
 ### `spaces` — Rental Units & Amenity Spaces
 
 **Table:** `spaces`

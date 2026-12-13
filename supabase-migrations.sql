@@ -324,3 +324,98 @@ CREATE POLICY "Admins can modify photo_requests" ON photo_requests
 -- 4. Configure redirect URLs in Supabase
 -- 5. Deploy the app and test!
 -- ============================================
+
+-- ============================================
+-- FLORA: plant inventory, location, condition and care
+-- Added 2026-12-13. One row per plant. A plant's current space is
+-- flora.space_id (change it to move the plant); every move is also
+-- logged in flora_location_history. Care / problem entries go in
+-- flora_care_log — rows with problem_flag = true, and flora rows with
+-- health_status = 'problem', are the source for the automated
+-- problem-reminder emails (reminder worker, future). Camera fields
+-- are for the future camera plant checks.
+-- ============================================
+CREATE TABLE IF NOT EXISTS flora (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  species TEXT,
+  photo_url TEXT,
+  source_photo TEXT,
+  space_id UUID REFERENCES spaces(id) ON DELETE SET NULL,
+  health_status TEXT NOT NULL DEFAULT 'unknown'
+    CHECK (health_status IN ('healthy', 'watch', 'problem', 'unknown')),
+  light_needs TEXT
+    CHECK (light_needs IN ('bright_direct', 'bright_indirect', 'medium', 'low')),
+  water_frequency TEXT
+    CHECK (water_frequency IN ('daily', 'every_2_3_days', 'weekly', 'every_2_weeks', 'when_dry')),
+  last_watered_on DATE,
+  next_water_due_on DATE,
+  problem_notes TEXT,
+  care_notes TEXT,
+  remind_email TEXT,
+  camera_id TEXT,
+  last_camera_check_at TIMESTAMPTZ,
+  last_camera_note TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_flora_space_id ON flora(space_id);
+CREATE INDEX IF NOT EXISTS idx_flora_health_status ON flora(health_status);
+CREATE INDEX IF NOT EXISTS idx_flora_next_water_due_on ON flora(next_water_due_on);
+
+CREATE TABLE IF NOT EXISTS flora_location_history (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  flora_id UUID NOT NULL REFERENCES flora(id) ON DELETE CASCADE,
+  from_space_id UUID REFERENCES spaces(id) ON DELETE SET NULL,
+  to_space_id UUID REFERENCES spaces(id) ON DELETE SET NULL,
+  moved_by TEXT,
+  note TEXT,
+  moved_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_flora_location_history_flora ON flora_location_history(flora_id);
+
+CREATE TABLE IF NOT EXISTS flora_care_log (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  flora_id UUID NOT NULL REFERENCES flora(id) ON DELETE CASCADE,
+  action TEXT NOT NULL CHECK (action IN ('watered', 'moved', 'checked', 'problem', 'treated', 'photo', 'camera_check', 'note')),
+  note TEXT,
+  problem_flag BOOLEAN NOT NULL DEFAULT false,
+  created_by TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_flora_care_log_flora ON flora_care_log(flora_id);
+CREATE INDEX IF NOT EXISTS idx_flora_care_log_problems ON flora_care_log(problem_flag) WHERE problem_flag = true;
+
+ALTER TABLE flora ENABLE ROW LEVEL SECURITY;
+ALTER TABLE flora_location_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE flora_care_log ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public can read flora" ON flora FOR SELECT USING (true);
+CREATE POLICY "Staff can modify flora" ON flora FOR ALL
+  USING (EXISTS (SELECT 1 FROM app_users WHERE auth_user_id = auth.uid()));
+CREATE POLICY "Public can read flora location history" ON flora_location_history FOR SELECT USING (true);
+CREATE POLICY "Staff can modify flora location history" ON flora_location_history FOR ALL
+  USING (EXISTS (SELECT 1 FROM app_users WHERE auth_user_id = auth.uid()));
+CREATE POLICY "Public can read flora care log" ON flora_care_log FOR SELECT USING (true);
+CREATE POLICY "Staff can modify flora care log" ON flora_care_log FOR ALL
+  USING (EXISTS (SELECT 1 FROM app_users WHERE auth_user_id = auth.uid()));
+
+-- Seed: the 12 plants photographed by Amber Coleman, emailed 2026-12-13.
+-- Names/species are tentative identifications from the photos; spaces are
+-- unassigned until set on https://alpacaplayhouse.com/flora/plantcare/
+INSERT INTO flora (name, species, photo_url, source_photo) VALUES
+  ('Golden pothos', 'Epipremnum aureum', '/flora/plantcare/img/2665.jpg', '2665.jpg'),
+  ('Money tree', 'Pachira aquatica', '/flora/plantcare/img/2666.jpg', '2666.jpg'),
+  ('Curly spider plant', 'Chlorophytum comosum ''Bonnie''', '/flora/plantcare/img/2667.jpg', '2667.jpg'),
+  ('Bromeliad', 'Guzmania', '/flora/plantcare/img/2668.jpg', '2668.jpg'),
+  ('Christmas cactus', 'Schlumbergera', '/flora/plantcare/img/2669.jpg', '2669.jpg'),
+  ('Calathea', 'Calathea / prayer plant', '/flora/plantcare/img/2670.jpg', '2670.jpg'),
+  ('Palm', 'Areca / parlor palm', '/flora/plantcare/img/2671.jpg', '2671.jpg'),
+  ('Norfolk Island pine', 'Araucaria heterophylla', '/flora/plantcare/img/2672.jpg', '2672.jpg'),
+  ('Monstera', 'Monstera deliciosa', '/flora/plantcare/img/2673.jpg', '2673.jpg'),
+  ('Rubber plant', 'Ficus elastica', '/flora/plantcare/img/2674.jpg', '2674.jpg'),
+  ('Succulents — tray', 'Mixed succulents', '/flora/plantcare/img/2675.jpg', '2675.jpg'),
+  ('Succulents — pencil cactus mix', 'Mixed succulents / Euphorbia tirucalli', '/flora/plantcare/img/2676.jpg', '2676.jpg')
+ON CONFLICT DO NOTHING;
