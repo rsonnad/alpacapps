@@ -456,3 +456,35 @@ UPDATE flora SET prescription = 'Bright indirect light. Water every 1–2 weeks,
 UPDATE flora SET prescription = 'Bright indirect light. Water every 1–2 weeks, let the soil mostly dry between waterings. Wipe leaves clean. Drooping leaves usually mean thirst — check the soil before anything else.' WHERE source_photo = '2674.jpg';
 UPDATE flora SET prescription = 'Brightest light available, direct sun is fine. Water sparingly, every 2–3 weeks, and only when fully dry. Drainage is essential — never leave them sitting in water.' WHERE source_photo = '2675.jpg';
 UPDATE flora SET prescription = 'Bright direct light. Water sparingly, every 2–3 weeks, less in winter. Handle the pencil cactus with gloves — its milky sap irritates skin. Keep in a free-draining pot.' WHERE source_photo = '2676.jpg';
+
+-- FLORA PHOTOS (append-only): every photo ever added for a plant.
+-- Nothing is overwritten; the timelapse player reads this table in
+-- taken_at order and the plant's current photo is the newest row.
+-- Records of ALL user additions: flora_care_log is the append-only ledger
+-- (notes, symptoms, photos, waterings, prescription changes),
+-- flora_location_history holds every space change, flora holds only
+-- current state. The Bridgit applet mirrors these tables in on-device
+-- SQLite and syncs insert-only rows up to this cloud (Supabase) store.
+create table if not exists public.flora_photos (
+  id uuid primary key default gen_random_uuid(),
+  flora_id uuid not null references public.flora(id) on delete cascade,
+  photo_url text not null,
+  source text not null default 'user',
+  added_by_name text,
+  added_by_email text,
+  taken_at timestamptz not null default now(),
+  is_current boolean not null default true,
+  note text,
+  created_at timestamptz not null default now()
+);
+create index if not exists flora_photos_plant_idx on public.flora_photos (flora_id, taken_at);
+alter table public.flora_photos enable row level security;
+drop policy if exists "flora_photos public read" on public.flora_photos;
+create policy "flora_photos public read" on public.flora_photos for select using (true);
+drop policy if exists "flora_photos staff write" on public.flora_photos;
+create policy "flora_photos staff write" on public.flora_photos for all
+  using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+insert into public.flora_photos (flora_id, photo_url, source, added_by_name, taken_at)
+select id, photo_url, 'user', 'Amber Coleman', timestamptz '2026-12-13 12:00:00-06'
+from public.flora where photo_url is not null
+on conflict do nothing;
