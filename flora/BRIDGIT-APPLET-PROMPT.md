@@ -1,0 +1,113 @@
+# Prompt for Claude (Opus) — Flora / Plant Care as a Bridgit applet
+
+You are reviewing and implementing **Flora — Plant Care** as a **Bridgit applet**.
+Read this whole prompt, review the current prototype, then implement the applet
+version. Commit checkpoints as you go and write a RESULT.md at the end.
+
+## Where things stand
+
+- Prototype (web, temporary host): https://alpacaplayhouse.com/flora/plantcare/
+  Source: `flora/plantcare/index.html` in the `rsonnad/alpacapps` repo
+  (local clone `~/workspace/alpacapps`). The Flora landing page is `flora/index.html`.
+- Data model (already in the repo, `supabase-migrations.sql`, FLORA section):
+  `flora` (one row per plant: name/species optional, photo, `space_id` → `spaces`,
+  health_status, water_frequency, last/next watered, problem_notes, care_notes,
+  `prescription`, `light_note`, remind_email, camera fields),
+  `flora_location_history` (every space change), `flora_care_log`
+  (watered / note / symptom-problem with photo / photo / camera_check entries;
+  `problem_flag` drives problem reminders). API resource spec: `flora` in `API.md`.
+- Seed content: 12 plants photographed by Amber Coleman at Alpaca Playhouse
+  (photos `flora/plantcare/img/2665.jpg`–`2676.jpg`, tentative IDs + a
+  Prescription for Care each, in `flora/plantcare/plants.json`).
+- Known gap: the live AlpacApps API gateway does not yet know the `flora`
+  resource ("Unknown resource: flora") — the migration must be run and the
+  resource registered before server saves land. Do not present any save as
+  working until you have read it back from the shared backend.
+- Eventual home: **the Bridgit app** — this applet will run inside the new
+  Bridgit 4.x client as a portal/applet. The web prototype at the URL above is
+  the stand-in until that portal works. Design the applet so its UI and data
+  layer port to Bridgit 4.x without a rewrite: keep the plant/care-log model
+  exactly as above, and isolate host-specific code (photo capture, storage,
+  notifications) behind one small adapter.
+
+## The product, in one paragraph
+
+People walking around a house with phones look after houseplants. The whole
+design goal is to get them to record what they see and do, with near-zero
+friction: a photo and a note, in seconds, one-handed. Everything else —
+identification, the Prescription for Care, reminders — is done by the system
+from those photos and notes.
+
+## Non-negotiable UX rules
+
+1. **Photo first. Nobody has to name a plant.** The main call to action is a
+   big **"Add Plant Photo"** button (sticky, thumb-reachable). Taking the photo
+   creates the plant. Identification (species, common name) is the system's
+   job, from the photo — never a required field for the person.
+2. **Mobile-first, walking-around use.** Single column, large touch targets
+   (≥48px), 16px+ inputs, camera capture (`capture="environment"`), sticky
+   bottom CTA, works one-handed, loads fast on house Wi-Fi. Desktop is the
+   afterthought.
+3. **Care notes at the top, stupidly easy.** A quick care-note box sits at the
+   top of the page/applet (pick plant → type → save), and again at the top of
+   each plant's card. Getting people to actually write care notes is the goal;
+   any friction here is a defect.
+4. **Adding a photo to an existing plant is always one tap away** on its card,
+   and **a new photo triggers a reassessment of that plant's Prescription for
+   Care** (re-identify if needed, re-check health/symptoms from the new photo,
+   update the prescription, keep the old prescription's history in the care log).
+5. **"Prescription for Care"** is the exact name of the care plan, shown
+   directly under the plant's name/photo. It is specific to that plant and its
+   space/light, not generic species text.
+6. **Space** is a dropdown ordered by the rooms plants actually live in first:
+   Dining Room, Living Room, Kitchen, Master (Master Pasture Suite),
+   Master Bathroom, Skyloft, Skyloft Balcony — then all other spaces
+   alphabetically. Space IDs come from the live `spaces` table. Changing the
+   space moves the plant and writes a `flora_location_history` row. If the
+   space can be identified from a photo's background, pre-fill it; otherwise
+   leave it unassigned rather than guessing.
+7. **Light is a one-time note, not a recurring field**: a free-text note of how
+   close the plant is to a window and which way it faces (`flora.light_note`).
+   Set it once when the plant is placed; it feeds the Prescription.
+8. **Symptoms**: on each card, a person can note a symptom/problem in words
+   and attach a symptom photo. That creates a `flora_care_log` entry with
+   `action='problem'`, `problem_flag=true`, and the photo. Symptoms are shown
+   on the card as a dated list.
+9. Minimal text on surfaces. No instructional paragraphs; labels and buttons
+   only.
+
+## Behaviour to implement
+
+- Plant list from the `flora` table / seed, grouped or filterable by space.
+- Add plant by photo → create row, run identification + first Prescription
+  for Care assessment (from the photo + space + light note), show the result
+  on the card.
+- Add photo to a plant → append to its photos, log `action='photo'`, mark the
+  Prescription "reassessment requested", then perform the reassessment and
+  replace the Prescription, logging the change.
+- Care notes (top box and per-card) → `flora_care_log` `action='note'`.
+- Symptom + photo → care-log problem entry (above).
+- Watering: one-tap "Watered" sets `last_watered_on` and computes
+  `next_water_due_on` from `water_frequency`.
+- Future hooks (design for them, note in RESULT.md, do not fake them):
+  automated reminder emails for problems and overdue watering
+  (to `flora.remind_email`); house cameras periodically photograph plants and
+  file `camera_check` care-log entries noting problems.
+
+## Review first, then implement
+
+1. Review the current prototype against every rule above; list where it
+   falls short in RESULT.md.
+2. Implement the applet version fixing those gaps, keeping the prototype
+   hostable as static files under `flora/plantcare/` until the Bridgit 4.x
+   portal is ready, and structuring the code so the same UI/data layer can
+   be lifted into the Bridgit client.
+3. Verify from the receiving side: any save you claim works, read back from
+   the shared backend. If the backend still rejects `flora`, say so plainly
+   in RESULT.md and on the page status line — never present local-only state
+   as saved.
+4. Commit checkpoints to a branch named `flora-applet` in the alpacapps repo
+   (do not push to main without review), and finish RESULT.md in
+   `~/workspace/coding-sessions/flora-bridgit-applet/` with: the review
+   findings, what you implemented, the commit SHAs, what is verified live,
+   and what is still blocked and on whom.

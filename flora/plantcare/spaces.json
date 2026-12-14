@@ -1,5 +1,33 @@
 [
  {
+  "id": "e25ea2ef-9f31-44e6-8453-b17476dc2a29",
+  "name": "Dining Room"
+ },
+ {
+  "id": "aa89bb7d-9f1a-474a-be66-a293b6296db8",
+  "name": "Living Room"
+ },
+ {
+  "id": "14c1b7bf-42b0-40cb-b93f-f7a2b582f4a4",
+  "name": "Kitchen"
+ },
+ {
+  "id": "4122fc36-e00c-4550-8abb-5a0560e74a6e",
+  "name": "Master Pasture Suite"
+ },
+ {
+  "id": "7f63ac15-0bb4-4a92-8778-6526d4b6bb71",
+  "name": "Master Bathroom"
+ },
+ {
+  "id": "bd54187e-c6c4-4688-bdaa-cac7a2b5827d",
+  "name": "Skyloft"
+ },
+ {
+  "id": "6f1c176d-a6d2-4682-9e91-3c9ad065b78b",
+  "name": "Skyloft Balcony"
+ },
+ {
   "id": "7616864f-8a93-45a5-9bd3-d968f7c8ff76",
   "name": "Alpaca Pen"
  },
@@ -44,10 +72,6 @@
   "name": "Cold Plunge"
  },
  {
-  "id": "e25ea2ef-9f31-44e6-8453-b17476dc2a29",
-  "name": "Dining Room"
- },
- {
   "id": "5ecf26eb-6288-43bc-ad66-e322989ee3a4",
   "name": "Dog House"
  },
@@ -72,16 +96,8 @@
   "name": "Jon's Room"
  },
  {
-  "id": "14c1b7bf-42b0-40cb-b93f-f7a2b582f4a4",
-  "name": "Kitchen"
- },
- {
   "id": "2e56649a-4613-4bb2-a881-fbb02498691b",
   "name": "Laundry Room"
- },
- {
-  "id": "aa89bb7d-9f1a-474a-be66-a293b6296db8",
-  "name": "Living Room"
  },
  {
   "id": "06a54740-a364-4de1-b0b1-1fb0b8efa66d",
@@ -90,14 +106,6 @@
  {
   "id": "5c7ce71b-f780-4e08-9eca-c2050b1ea647",
   "name": "Main House"
- },
- {
-  "id": "7f63ac15-0bb4-4a92-8778-6526d4b6bb71",
-  "name": "Master Bathroom"
- },
- {
-  "id": "4122fc36-e00c-4550-8abb-5a0560e74a6e",
-  "name": "Master Pasture Suite"
  },
  {
   "id": "b841508c-2435-4c26-84ec-ef7d5502ae66",
@@ -146,14 +154,6 @@
  {
   "id": "0cccb560-2883-48d2-b789-98b81eb323a9",
   "name": "Shower Tower"
- },
- {
-  "id": "bd54187e-c6c4-4688-bdaa-cac7a2b5827d",
-  "name": "Skyloft"
- },
- {
-  "id": "6f1c176d-a6d2-4682-9e91-3c9ad065b78b",
-  "name": "Skyloft Balcony"
  },
  {
   "id": "9aa3bdd4-e4b2-4cae-811b-ee961c8b044a",
