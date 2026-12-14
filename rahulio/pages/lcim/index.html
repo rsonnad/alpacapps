@@ -23,9 +23,9 @@ header{max-width:920px;margin:0 auto;padding:26px 18px 4px}
 .hero{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:center}
 @media(max-width:640px){.hero{grid-template-columns:1fr}.hero img{max-height:220px;width:100%;object-fit:cover}}
 .hero img{border-radius:16px;border:1px solid var(--line);width:300px;height:300px;object-fit:cover}
-.brandtop{text-align:center;padding-top:8px}
+.brandtop{display:flex;align-items:center;justify-content:center;gap:18px;padding-top:8px;flex-wrap:wrap}
 .brandtop .emblem{width:112px;height:112px;border-radius:50%;border:2px solid var(--gold)}
-.brandtop .wordmark{width:min(540px,92%);display:block;margin:10px auto 2px;border-radius:12px}
+.brandtop .wordmark{width:min(430px,62%);display:block;margin:0;border-radius:12px}
 .brandgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .brandcard{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
 .brandcard.cream{background:#f6f1e6}.brandcard.indigo{background:#232038}
@@ -69,7 +69,19 @@ h2{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px;font-weight:600}
 .vsong{white-space:nowrap;font-family:Georgia,serif}
 .vsong em{color:var(--gold);font-style:normal;font-weight:700;font-size:12px}
 .vsong.tbd{color:var(--mut);font-style:italic;font-family:inherit}
-@media(max-width:640px){.vrow .vseg{flex-basis:210px}.vrow .vtr{flex-basis:210px}.vseg .vlabel{font-size:13px}}
+@media(max-width:640px){
+.vrow{gap:10px}
+.vrow .vseg{flex:0 0 47%}
+.vrow .vtr{flex:0 0 47%}
+.vseg{flex-wrap:wrap;align-content:center;row-gap:0;min-height:48px;padding:4px 10px}
+.vseg .vlabel{flex:1 1 100%;font-size:13.5px}
+.vseg .vicon{font-size:14px}
+.vseg .vtime{margin-left:6px;font-size:11px}
+.vtr{white-space:normal;font-size:11px}
+.vsongs{min-width:0;font-size:12.5px;gap:2px 8px}
+.vsong{white-space:normal}
+.brandtop .emblem{width:76px;height:76px}
+}
 .vseg{display:flex;align-items:center;gap:10px;border-radius:9px;color:#232038;text-decoration:none;padding:2px 12px;margin:1px 0;box-shadow:inset 0 0 0 1px rgba(35,32,56,.18);overflow:hidden}
 .vseg .vicon{font-size:17px}
 .vseg .vlabel{font-weight:700;font-family:Georgia,serif;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -127,7 +139,7 @@ a.src{color:var(--gold)}
   <div class="brandtop">
     <img class="emblem" src="brand/emblem.jpg" alt="Leonard Cohen Immersion emblem — hummingbird, crescent moon and a fedora over a house roofline">
     <img class="wordmark" src="brand/wordmark.jpg" alt="The Leonard Cohen Immersion">
-    <p class="tag">The Leonard Cohen House — an immersive experience. With alpacas!</p>
+    <p class="tag">The Leonard Cohen House — an immersive experience</p>
     <p class="tag">An invited experience · a walking, immersive multimedia tour<br>at the Alpaca Playhouse · Austin — Cedar Creek, TX</p>
     <div class="facts" style="justify-content:center">
       <span class="fact" id="totalfact">3 hrs 50 min</span>
