@@ -55,6 +55,7 @@ h2{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px;font-weight:600}
 .linkchip a{color:var(--ink);font-weight:600;text-decoration:none}
 .linkchip button{border:none;background:#d8c99a;color:var(--ink);border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
 .addlink{display:flex;flex-wrap:wrap;gap:6px}
+.addlink select{padding:8px;border:1px solid #cfc4a5;border-radius:8px;font:inherit;font-size:13px;background:#fffdf7}
 .addlink input{flex:1 1 150px;padding:8px 10px;border:1px solid #cfc4a5;border-radius:8px;font:inherit;font-size:13px;background:#fffdf7}
 .addlink button,.uploadbtn{padding:8px 12px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#f6f1e6;font:inherit;font-size:13px;cursor:pointer}
 .uploadbtn{background:#fffdf7;color:var(--ink)}
@@ -256,8 +257,8 @@ function card(s,idx){
     <div><label>🍽️ Refreshments</label><div class="refrow"><img src="img/ref-${s.id}.jpg" alt="Refreshments illustration" loading="lazy"><div><input type="text" data-f="refresh" data-id="${s.id}" value="${s.refresh||''}" placeholder="What’s served in this segment…"></div></div></div>
     <div><label>Media used — tap to toggle</label><div class="mtoggle" data-mtoggle="${s.id}">${Object.entries(MEDIA).map(([k,m])=>`<button type="button" data-media="${k}" data-id="${s.id}"><img src="${m.img}" alt=""> ${m.label}</button>`).join('')}</div></div>
     <div><label>Planning notes</label><textarea data-f="notes" data-id="${s.id}" rows="2" placeholder="Notes for this segment…"></textarea></div>
-    <div><label>Media links — clips for this segment</label><div class="linklist" data-links="${s.id}"></div>
-    <div class="addlink"><input data-linklabel placeholder="Label — e.g. Anthem (concert video)"><input data-linkurl placeholder="Paste a link — YouTube, Drive, R2…"><button type="button" data-addlink="${s.id}">Add link</button><label class="uploadbtn">⬆ Upload file<input type="file" data-upload="${s.id}" hidden></label></div></div>
+    <div><label>Media & assets — video, audio, images & files for this segment</label><div class="linklist" data-links="${s.id}"></div>
+    <div class="addlink"><input data-linklabel placeholder="Label — e.g. Anthem (concert video)"><input data-linkurl placeholder="Paste a link — YouTube, Spotify, Drive, anywhere…"><select data-linkkind><option value="">Auto type</option><option value="video">🎬 Video</option><option value="audio">🎧 Audio</option><option value="image">🖼️ Image</option><option value="link">🔗 Link</option></select><button type="button" data-addlink="${s.id}">Add link</button><label class="uploadbtn">⬆ Upload file<input type="file" data-upload="${s.id}" hidden></label></div></div>
     <label class="ready"><input type="checkbox" data-f="ready" data-id="${s.id}"> Ready / confirmed</label>
   </div></div></div>`;
   return el;
@@ -319,10 +320,21 @@ function recompute(){
   document.getElementById('totalfact').textContent=Math.floor(total/60)+' hrs '+String(total%60).padStart(2,'0')+' min total';
 }
 function parseLinks(id){ try{ return JSON.parse((state[id]||{}).links||'[]'); }catch(e){ return []; } }
+function guessKind(url,type){
+  const u=String(url||'').toLowerCase(), t=String(type||'').toLowerCase();
+  if(t.startsWith('video/')) return 'video'; if(t.startsWith('audio/')) return 'audio'; if(t.startsWith('image/')) return 'image';
+  if(/youtube\.com|youtu\.be|vimeo\.com/.test(u)) return 'video';
+  if(/spotify\.com|soundcloud\.com|music\.apple\.com|bandcamp\.com/.test(u)) return 'audio';
+  if(/\.(mp4|mov|webm|m4v)(\?|#|$)/.test(u)) return 'video';
+  if(/\.(mp3|wav|m4a|flac|ogg)(\?|#|$)/.test(u)) return 'audio';
+  if(/\.(jpe?g|png|gif|webp|svg)(\?|#|$)/.test(u)) return 'image';
+  return 'link';
+}
+function kindIcon(l){ const k=l.kind||guessKind(l.url); return k==='video'?'🎬':k==='audio'?'🎧':k==='image'?'🖼️':'🔗'; }
 function renderLinks(id){
   const box=document.querySelector('[data-links="'+id+'"]'); if(!box) return;
   const arr=parseLinks(id);
-  box.innerHTML=arr.length? arr.map((l,i)=>'<span class="linkchip"><a href="'+String(l.url||'').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">🔗 '+String(l.label||l.url||'').replace(/</g,'&lt;')+'</a><button type="button" data-dellink="'+id+':'+i+'" title="Remove">×</button></span>').join('') : '<span style="font-size:12px;color:var(--mut)">No links yet — add the clips for this segment.</span>';
+  box.innerHTML=arr.length? arr.map((l,i)=>'<span class="linkchip"><a href="'+String(l.url||'').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">'+kindIcon(l)+' '+String(l.label||l.url||'').replace(/</g,'&lt;')+'</a><button type="button" data-dellink="'+id+':'+i+'" title="Remove">×</button></span>').join('') : '<span style="font-size:12px;color:var(--mut)">No assets yet — add links or upload files for this segment.</span>';
 }
 function renderAllLinks(){ STATIONS.forEach(s=>renderLinks(s.id)); }
 document.addEventListener('click',e=>{
@@ -332,7 +344,8 @@ document.addEventListener('click',e=>{
     const label=cardEl.querySelector('[data-linklabel]').value.trim();
     const url=cardEl.querySelector('[data-linkurl]').value.trim();
     if(!url) return;
-    const arr=parseLinks(id); arr.push({label:label||url,url});
+    const kindSel=cardEl.querySelector('[data-linkkind]');
+    const arr=parseLinks(id); arr.push({label:label||url,url,kind:(kindSel&&kindSel.value)||guessKind(url)});
     record(id,'links',JSON.stringify(arr));
     cardEl.querySelector('[data-linklabel]').value=''; cardEl.querySelector('[data-linkurl]').value='';
     return;
@@ -352,7 +365,7 @@ document.addEventListener('change',async e=>{
     const r=await fetch(API+'upload?name='+encodeURIComponent(file.name)+'&type='+encodeURIComponent(file.type||'application/octet-stream'),{method:'POST',body:file});
     const j=await r.json();
     if(!j.ok) throw new Error(j.error||'upload failed');
-    const arr=parseLinks(id); arr.push({label:file.name,url:j.url});
+    const arr=parseLinks(id); arr.push({label:file.name,url:j.url,kind:guessKind(j.url,file.type)});
     record(id,'links',JSON.stringify(arr));
     btn.textContent='Uploaded ✓';
   }catch(err){ btn.textContent='Upload failed — try again'; }
