@@ -1,12 +1,12 @@
 {
-  "version": "v261213.06 8:01p",
-  "release": 2179,
-  "sha": "02ae29ba80",
-  "fullSha": "02ae29ba80cc9e944b4a00704af13532cbf090cc",
+  "version": "v261213.07 9:51p",
+  "release": 2180,
+  "sha": "285e619225",
+  "fullSha": "285e619225875f7f9221492f78800e7f1f69f6f1",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-140-161",
-  "pushedAt": "2026-12-14T02:01:55+00:00",
-  "commits": [{"sha":"02ae29ba80","message":"Remove Brother printer transcript and associated images","author":"Blotto"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-14T03:51:56+00:00",
+  "commits": [{"sha":"285e619225","message":"Flora plantcare: mobile-first redesign — photo-first Add Plant Photo CTA (no naming), care notes at top, Prescription for Care, spaces ordered dining/living/kitchen/master/skyloft first, light as one-time note, add-photo triggers prescription reassessment; plus Bridgit applet prompt for Claude review/implementation","author":"Muse (Almusca)"}]
 }
