@@ -12,7 +12,21 @@ main{max-width:640px;margin:0 auto;padding:12px;display:grid;gap:14px}
 .addplant{border:2px dashed #9db38f}
 .cta{display:block;text-align:center;background:#1e4620;color:#fff;font-size:20px;font-weight:700;padding:18px;border-radius:12px;cursor:pointer}
 .card{background:#fff;border:1px solid #dde3d8;border-radius:14px;overflow:hidden}
+.card .photos{position:relative}
 .card .photos img{width:100%;height:300px;object-fit:cover;display:block}
+.tl-btn{position:absolute;top:10px;right:10px;background:rgba(20,40,25,.82);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px}
+#tlOverlay{position:fixed;inset:0;background:#0b120c;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center}
+#tlOverlay.open{display:flex}
+#tlStage{position:relative;width:100%;max-width:640px;aspect-ratio:3/4;max-height:76vh;overflow:hidden}
+#tlStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease;animation:tlzoom 3s ease forwards}
+#tlStage img.on{opacity:1}
+@keyframes tlzoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+#tlCap{color:#e8f2e6;font-size:16px;margin-top:12px;min-height:22px}
+#tlDots{display:flex;gap:6px;margin-top:8px}
+#tlDots span{width:8px;height:8px;border-radius:50%;background:#4a5d4c}
+#tlDots span.on{background:#cfe8c8}
+#tlClose{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;width:48px;height:48px;font-size:20px}
+
 .card .photos .extra img{height:auto}
 .body{padding:12px;display:grid;gap:10px}
 .pname{font-size:19px;font-weight:700}
@@ -53,7 +67,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </section>
 <article class="card" data-plant="1" data-source="2665.jpg">
-  <div class="photos"><a href="img/2665.jpg" target="_blank"><img src="img/2665.jpg" alt="Golden pothos" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2665.jpg" target="_blank"><img src="img/2665.jpg" alt="Golden pothos" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Golden pothos</div>
     <div class="species">Epipremnum aureum · naming is optional</div>
@@ -83,7 +97,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="2" data-source="2666.jpg">
-  <div class="photos"><a href="img/2666.jpg" target="_blank"><img src="img/2666.jpg" alt="Money tree" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2666.jpg" target="_blank"><img src="img/2666.jpg" alt="Money tree" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Money tree</div>
     <div class="species">Pachira aquatica · naming is optional</div>
@@ -113,7 +127,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="3" data-source="2667.jpg">
-  <div class="photos"><a href="img/2667.jpg" target="_blank"><img src="img/2667.jpg" alt="Curly spider plant" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2667.jpg" target="_blank"><img src="img/2667.jpg" alt="Curly spider plant" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Curly spider plant</div>
     <div class="species">Chlorophytum comosum 'Bonnie' · naming is optional</div>
@@ -143,7 +157,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="4" data-source="2668.jpg">
-  <div class="photos"><a href="img/2668.jpg" target="_blank"><img src="img/2668.jpg" alt="Bromeliad" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2668.jpg" target="_blank"><img src="img/2668.jpg" alt="Bromeliad" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Bromeliad</div>
     <div class="species">Guzmania · naming is optional</div>
@@ -173,7 +187,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="5" data-source="2669.jpg">
-  <div class="photos"><a href="img/2669.jpg" target="_blank"><img src="img/2669.jpg" alt="Christmas cactus" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2669.jpg" target="_blank"><img src="img/2669.jpg" alt="Christmas cactus" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Christmas cactus</div>
     <div class="species">Schlumbergera · naming is optional</div>
@@ -203,7 +217,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="6" data-source="2670.jpg">
-  <div class="photos"><a href="img/2670.jpg" target="_blank"><img src="img/2670.jpg" alt="Calathea" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2670.jpg" target="_blank"><img src="img/2670.jpg" alt="Calathea" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Calathea</div>
     <div class="species">Calathea / prayer plant · naming is optional</div>
@@ -233,7 +247,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="7" data-source="2671.jpg">
-  <div class="photos"><a href="img/2671.jpg" target="_blank"><img src="img/2671.jpg" alt="Palm" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2671.jpg" target="_blank"><img src="img/2671.jpg" alt="Palm" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Palm</div>
     <div class="species">Areca / parlor palm · naming is optional</div>
@@ -263,7 +277,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="8" data-source="2672.jpg">
-  <div class="photos"><a href="img/2672.jpg" target="_blank"><img src="img/2672.jpg" alt="Norfolk Island pine" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2672.jpg" target="_blank"><img src="img/2672.jpg" alt="Norfolk Island pine" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Norfolk Island pine</div>
     <div class="species">Araucaria heterophylla · naming is optional</div>
@@ -293,7 +307,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="9" data-source="2673.jpg">
-  <div class="photos"><a href="img/2673.jpg" target="_blank"><img src="img/2673.jpg" alt="Monstera" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2673.jpg" target="_blank"><img src="img/2673.jpg" alt="Monstera" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Monstera</div>
     <div class="species">Monstera deliciosa · naming is optional</div>
@@ -323,7 +337,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="10" data-source="2674.jpg">
-  <div class="photos"><a href="img/2674.jpg" target="_blank"><img src="img/2674.jpg" alt="Rubber plant" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2674.jpg" target="_blank"><img src="img/2674.jpg" alt="Rubber plant" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Rubber plant</div>
     <div class="species">Ficus elastica · naming is optional</div>
@@ -353,7 +367,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="11" data-source="2675.jpg">
-  <div class="photos"><a href="img/2675.jpg" target="_blank"><img src="img/2675.jpg" alt="Succulents — tray" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2675.jpg" target="_blank"><img src="img/2675.jpg" alt="Succulents — tray" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Succulents — tray</div>
     <div class="species">Mixed succulents · naming is optional</div>
@@ -383,7 +397,7 @@ button.savenote,button.addsym{background:#fff;color:#1e4620;border:1px solid #1e
   </div>
 </article>
 <article class="card" data-plant="12" data-source="2676.jpg">
-  <div class="photos"><a href="img/2676.jpg" target="_blank"><img src="img/2676.jpg" alt="Succulents — pencil cactus mix" loading="lazy"></a></div>
+  <div class="photos"><a href="img/2676.jpg" target="_blank"><img src="img/2676.jpg" alt="Succulents — pencil cactus mix" loading="lazy"></a><button type="button" class="tl-btn" style="display:none">▶ Timelapse</button></div>
   <div class="body">
     <div class="pname">Succulents — pencil cactus mix</div>
     <div class="species">Mixed succulents / Euphorbia tirucalli · naming is optional</div>
@@ -468,12 +482,19 @@ function wire(card){
     card.querySelector('.photos').appendChild(wrap);
     card.querySelector('.rxstatus').textContent='Reassessment requested — new photo added '+new Date().toLocaleDateString()+'. The Prescription for Care will be reassessed from this photo.';
     const ok=await logCare(card,'photo','New photo added — reassess the Prescription for Care',d);
-    card.querySelector('.photostatus').textContent=ok?'Photo saved — reassessment of the Prescription for Care triggered.':'Photo added on this page — reassessment flagged, not saved to the server yet.';
+    updateTl(card);card.querySelector('.photostatus').textContent=ok?'Photo saved — reassessment of the Prescription for Care triggered.':'Photo added on this page — reassessment flagged, not saved to the server yet.';
   }));
 }
 document.querySelectorAll('.card').forEach(wire);
 // Quick care note at the top
 const qn=document.querySelector('.quicknote');
+
+let tlTimer=null,tlIdx=0,tlFrames=[];
+function tlStop(){if(tlTimer)clearInterval(tlTimer);tlTimer=null;const o=document.getElementById('tlOverlay');o.classList.remove('open');o.querySelector('#tlStage').innerHTML='';}
+function tlShow(i){const st=document.getElementById('tlStage');[...st.children].forEach((im,j)=>im.classList.toggle('on',j===i));document.getElementById('tlCap').textContent=tlFrames[i].label;[...document.getElementById('tlDots').children].forEach((d,j)=>d.classList.toggle('on',j===i));}
+function tlPlay(frames){tlFrames=frames;tlIdx=0;const o=document.getElementById('tlOverlay');const st=o.querySelector('#tlStage');st.innerHTML='';frames.forEach(f=>{const im=document.createElement('img');im.src=f.src;st.appendChild(im);});const dots=document.getElementById('tlDots');dots.innerHTML='';frames.forEach(()=>dots.appendChild(document.createElement('span')));o.classList.add('open');requestAnimationFrame(()=>tlShow(0));tlTimer=setInterval(()=>{tlIdx=(tlIdx+1)%tlFrames.length;tlShow(tlIdx);},2200);}
+function updateTl(card){const imgs=card.querySelectorAll('.photos img');const b=card.querySelector('.tl-btn');if(!b)return;b.style.display=imgs.length>=3?'block':'none';b.onclick=()=>{const frames=[...card.querySelectorAll('.photos img')].map((im,i)=>({src:im.src,label:'Photo '+(i+1)+' of '+imgs.length}));tlPlay(frames);};}
+document.querySelectorAll('.card').forEach(updateTl);
 qn.querySelector('.qn-add').addEventListener('click',async()=>{
   const idx=qn.querySelector('.qn-plant').value, txt=qn.querySelector('.qn-text').value.trim(), st=qn.querySelector('.qn-status');
   if(!idx||!txt){ st.textContent='Pick the plant and write the note.'; return; }
@@ -508,4 +529,5 @@ ap.querySelector('.ap-add').addEventListener('click',()=>{
   st.textContent='Plant added below from its photo.';
   card.scrollIntoView({behavior:'smooth'});
 });
-</script></body></html>
+</script><div id="tlOverlay"><button type="button" id="tlClose" onclick="tlStop()">✕</button><div id="tlStage"></div><div id="tlCap"></div><div id="tlDots"></div></div>
+</body></html>

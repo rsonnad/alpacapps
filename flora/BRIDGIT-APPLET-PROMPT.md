@@ -111,3 +111,27 @@ from those photos and notes.
    `~/workspace/coding-sessions/flora-bridgit-applet/` with: the review
    findings, what you implemented, the commit SHAs, what is verified live,
    and what is still blocked and on whom.
+
+## Addendum (Rahul, 2026-12-13 21:54) — timelapse + records of everything
+
+10. **Timelapse.** Every plant accumulates photos over time. Once a plant has
+    **3 or more frames**, its card shows a **▶ play icon**; tapping it opens a
+    full-screen, artistic timelapse player: slow crossfades with a gentle
+    zoom (Ken Burns), a caption per frame (date), progress dots, close
+    button. Frames play in date order. The prototype already implements this
+    player client-side — port it, don't redesign it away.
+11. **Records of all user additions — append-only, new database structure
+    optimized for this.** Nothing a user adds is ever overwritten:
+    - `flora_photos` — every photo ever added (plant, URL, who added it,
+      source user/camera/system, taken_at, is_current). Timelapse source.
+    - `flora_care_log` — the ledger of every addition: notes, symptoms
+      (+photos), photo adds, waterings, prescription changes.
+    - `flora_location_history` — every space change.
+    - `flora` holds only current state.
+    Storage: **SQLite on-device in the Bridgit applet** (same table shapes)
+    with append-only sync up to the **cloud store (Supabase Postgres)**,
+    which is the shared source of truth. Design the sync so rows are
+    insert-only and conflict-free (UUID ids, created on device, synced when
+    online). The web prototype talks to the cloud store through the
+    AlpacApps API gateway (resource `flora_photos` joins `flora`,
+    `flora_care_log`, `flora_location_history`).
