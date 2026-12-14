@@ -224,7 +224,7 @@ function card(s,idx){
       <div><label>Transition (min)</label><input type="number" min="0" max="60" data-f="trans" data-id="${s.id}" value="${s.trans}"></div>
       <div><label>Performer / host</label><input type="text" data-f="performer" data-id="${s.id}" placeholder="Who performs / hosts — varies by day"></div>
     </div>
-    <div><label>Transition — what happens</label><input type="text" data-f="transNote" data-id="${s.id}" value="${s.transNote||''}" placeholder="e.g. Walk upstairs"></div>
+    <div><label>Transition — what happens</label><input type="text" data-f="transNote" data-id="${s.id}" value="${s.transNote||''}" placeholder="e.g. Into the Skyloft"></div>
     <div><label>Refreshments</label><input type="text" data-f="refresh" data-id="${s.id}" value="${s.refresh||''}" placeholder="What’s served in this segment…"></div>
     <div><label>Media used — tap to toggle</label><div class="mtoggle" data-mtoggle="${s.id}">${Object.entries(MEDIA).map(([k,m])=>`<button type="button" data-media="${k}" data-id="${s.id}"><img src="${m.img}" alt=""> ${m.label}</button>`).join('')}</div></div>
     <div><label>Planning notes</label><textarea data-f="notes" data-id="${s.id}" rows="2" placeholder="Notes for this station…"></textarea></div>
