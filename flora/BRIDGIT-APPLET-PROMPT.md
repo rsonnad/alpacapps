@@ -135,3 +135,20 @@ from those photos and notes.
     online). The web prototype talks to the cloud store through the
     AlpacApps API gateway (resource `flora_photos` joins `flora`,
     `flora_care_log`, `flora_location_history`).
+
+## Addendum 2 (Rahul, 2026-12-13 23:13) — layout corrections
+- **Adding a plant is rare** — it lives at the **bottom** of the page (or a
+  separate tab), never as the top/sticky CTA.
+- **Plants are sorted by room**, with a **quick room selector** (chips):
+  All rooms, then Dining, Living, Kitchen, Master, Skyloft, then others.
+- **The top CTA is "📷 Add Photo of Current Plant State"**, directly under
+  the care-notes box at the top. The care-notes box itself also has a
+  **📷 Photo button next to its Save button** (same action, for the plant
+  selected in the box).
+- **Save buttons stay greyed out (disabled) until text is entered** in the
+  care-notes box — top box and every plant card alike.
+- Care notes are not "add a note anytime": the prompt to the user is
+  **"Describe all nurturing actions"** (watering, misting, rotating,
+  feeding — everything done for the plant). Use that wording in labels and
+  placeholders.
+The prototype already implements all of this — port it as-is.
