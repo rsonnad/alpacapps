@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Leonard Cohen Immersion — Run of Show &amp; Planning</title>
+<meta name="description" content="The Leonard Cohen Immersion at Alpaca Playhouse: a 3–4 hour walking, immersive multimedia tour with live performances, food, community and reflection. Visual run of show with collaborative planning.">
+<meta property="og:title" content="The Leonard Cohen Immersion">
+<meta property="og:description" content="An immersive experience, with alpacas. 3–4 hours · live performances · food · community · reflection. No ‘Hallelujah’.">
+<meta property="og:url" content="https://alpacaplayhouse.com/rahulio/pages/lcim/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://alpacaplayhouse.com/rahulio/pages/lcim/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Leonard Cohen Immersion">
+<meta name="twitter:description" content="An immersive experience, with alpacas. 3–4 hours · live performances · food · community · reflection.">
+<meta name="twitter:image" content="https://alpacaplayhouse.com/rahulio/pages/lcim/og.jpg">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#12101a;--card:#1c1930;--line:#37325a;--ink:#ece7d9;--mut:#a49ec2;--gold:#d8b25a;--live:#e4572e}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:34px 18px 10px;max-width:880px;margin:0 auto}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.12;margin:0 0 6px;font-weight:600}
+h1 .gold{color:var(--gold)}
+.tag{color:var(--mut);font-size:16px;margin:0 0 4px}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.fact{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;color:var(--ink);background:var(--card)}
+.fact.live{border-color:var(--live);color:#ffb59d}
+main{max-width:880px;margin:0 auto;padding:8px 18px 50px}
+h2{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px;font-weight:600}
+.bar{display:flex;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.bar a{flex-grow:0;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#12101a;font-size:11px;font-weight:700;text-decoration:none;min-width:0;overflow:hidden;white-space:nowrap;padding:0 2px}
+.barlabels{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
+.station{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#888);border-radius:14px;padding:14px 16px;margin:12px 0}
+.station .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.time{font-weight:700;color:var(--gold);font-size:15px;white-space:nowrap}
+.station h3{margin:0;font-size:19px;font-family:Georgia,serif;font-weight:600}
+.dur{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--mut)}
+.chip.live{background:var(--live);border-color:var(--live);color:#fff;font-weight:700;letter-spacing:.04em}
+.chip.screen{color:#9fd8e8;border-color:#2c5a6e}
+.what{color:#d9d4c5;font-size:15px;line-height:1.5;margin:8px 0 4px}
+.songs{color:var(--mut);font-size:14px;line-height:1.5;margin:4px 0}
+.songs b{color:#cfc9e8;font-weight:600}
+.plan{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;display:grid;gap:8px}
+.plan label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px;letter-spacing:.05em;text-transform:uppercase}
+.plan input[type=text],.plan textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#141226;color:var(--ink)}
+.planrow{display:grid;grid-template-columns:150px 1fr;gap:10px}
+@media(max-width:560px){.planrow{grid-template-columns:1fr}}
+.ready{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--ink)}
+.ready input{width:22px;height:22px;accent-color:#3d9970}
+.station.ready-st{border-color:#3d9970}
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
+.note .ic{font-size:22px;display:block;margin-bottom:6px}
+.note small{color:var(--mut);display:block;margin-top:3px;font-size:13px}
+#savestatus{color:var(--mut);font-size:14px;margin:8px 0 0}
+.prod .station{border-left-color:var(--gold)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:18px}
+a.src{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Leonard Cohen <span class="gold">Immersion</span></h1>
+  <p class="tag">The Leonard Cohen House — an immersive experience. With alpacas!</p>
+  <p class="tag">An invited experience · a walking, immersive multimedia tour · Alpaca Playhouse</p>
+  <div class="facts">
+    <span class="fact">3–4 hours</span>
+    <span class="fact">Potential start 4:00 PM</span>
+    <span class="fact live">● LIVE performers — lineup varies by day</span>
+    <span class="fact">Food · community · reflection</span>
+    <span class="fact">No ‘Hallelujah’</span>
+  </div>
+  <p id="savestatus">Planning fields save to the shared database — everyone planning sees the same page.</p>
+</header>
+<main>
+
+<h2>Run of show — potential timeline</h2>
+<div class="bar" id="bar"></div>
+<div class="barlabels"><span>4:00 PM</span><span>3 hrs 55 min</span><span>7:55 PM</span></div>
+<div id="stations"></div>
+
+<h2>For attendees — bring &amp; know</h2>
+<div class="notes-grid">
+  <div class="note"><span class="ic">🩱</span>Bring a swimsuit<small>Hot tub and pond moments are part of the journey.</small></div>
+  <div class="note"><span class="ic">🧖</span>Towels optional<small>Bring one if you like — not required.</small></div>
+  <div class="note"><span class="ic">🚪</span>Be OK with confined spaces<small>Some rooms are small and close — trailer, storeroom, sauna.</small></div>
+  <div class="note"><span class="ic">🧥</span>Bring layers<small>The tour moves indoor ↔ outdoor.</small></div>
+  <div class="note"><span class="ic">🥿</span>Easy on/off shoes<small>You’ll slip them on and off at thresholds.</small></div>
+  <div class="note"><span class="ic">🎟️</span>By invitation<small>Invitations go out via Partiful. Parking on site.</small></div>
+</div>
+
+<h2>Production — next steps</h2>
+<div class="prod" id="prod"></div>
+
+<h2>Song bank — also in the doc</h2>
+<p class="songs">Closing Time · Light as the Breeze · Field Commander Cohen · Lover Lover Lover · Bird on the Wire · The Storeroom Song</p>
+<p class="songs">Source: <a class="src" href="https://docs.google.com/document/d/1s_1ZxWzTMNaKyC3DeGhsxzSwGR4OzqqR/edit?pli=1">the original planning doc</a></p>
+
+</main>
+<footer>Times are a potential timeline — edit any station’s time, performer or notes right on this page; edits save to the shared database for everyone.</footer>
+
+<script>
+const API='https://lcim-api.hulrah2000.workers.dev/';
+const STATIONS=[
+ {id:'arrival',n:1,time:'4:00–4:15 PM',mins:15,c:'#8d86b8',title:'Arrival — The Invitation',what:'Invited guests arrive (invitation via Partiful), park, and gather. The house guides from here — hear a song straight through and let the house lead.',songs:''},
+ {id:'trailer',n:2,time:'4:15–4:30 PM',mins:15,c:'#a49a6d',title:'Tacoma Trailer — The Liminal Space',what:'An introduction of what to expect: “Silence (sometimes) · Bathing · Laughing · Old songs, new songs.” A man sits outside the trailer, smoking, greeting the guests. Guests may enter and peruse books about Leonard, and Leonard’s own books. “This trailer was where I wrote a song awaiting Rebecca DeMornay… A ladies’ man, monk — I’ve been these incarnations. You, guest, could flee now if you wish. Or, like a good lyric, this experience has doors and windows you can penetrate if you want to. But it must move swiftly… Let us not lament…”',songs:''},
+ {id:'pond',n:3,time:'4:30–4:40 PM',mins:10,c:'#4e7d96',title:'The Pond',what:'First outdoor pause, with the alpacas nearby.',songs:''},
+ {id:'porch',n:4,time:'4:40–4:50 PM',mins:10,c:'#7d9b76',title:'The Porch — Crossing the Threshold',what:'Crossing into the house proper.',songs:'Listen to the Hummingbird'},
+ {id:'dining',n:5,time:'4:50–5:10 PM',mins:20,c:'#b0764a',title:'The Dining Room',what:'The first album and old interviews — where it began.',songs:'So Long Marianne · Leaving the Table',screen:1},
+ {id:'bedroom',n:6,time:'5:10–5:30 PM',mins:20,c:'#e4572e',title:'Upstairs — R’s Bedroom',what:'The first live performance of the evening.',songs:'Minute Prologue · Suzanne',live:1,screen:1},
+ {id:'storeroom',n:7,time:'5:30–5:40 PM',mins:10,c:'#6d5a80',title:'The Storeroom — The Profane',what:'A small, close room. The profane side of the catalogue.',songs:'The Storeroom Song · Passing Through (from Death of a Ladies’ Man)'},
+ {id:'garage',n:8,time:'5:40–6:00 PM',mins:20,c:'#5a7d8a',title:'Garage — Video Concert Experience',what:'A full video concert moment on the big screen.',songs:'Dance Me to the End of Love · Anthem',screen:1},
+ {id:'living',n:9,time:'6:00–6:30 PM',mins:30,c:'#e4572e',title:'Living Room — Food &amp; Second Performance',what:'Food, community, and the second live performance, spilling onto the back porch.',songs:'Take This Waltz',live:1,screen:1},
+ {id:'tea',n:10,time:'6:30–6:45 PM',mins:15,c:'#7d9b76',title:'Tea in the Woods — Integration',what:'Tea outdoors. A quieter landing for everything so far.',songs:'You Know Who I Am · One of Us Cannot Be Wrong'},
+ {id:'hottub',n:11,time:'6:45–7:05 PM',mins:20,c:'#4e7d96',title:'Hot Tub — Boogie Street',what:'Swimsuits on. The future, sung from the water.',songs:'Boogie Street · Democracy · Waiting for the Miracle · The Future',screen:1},
+ {id:'sauna',n:12,time:'7:05–7:20 PM',mins:15,c:'#a44a3f',title:'Sauna — Transcendence',what:'Heat and the darkest, most transcendent songs.',songs:'You Want It Darker · If It Be Your Will · Who by Fire'},
+ {id:'rooftop',n:13,time:'7:20–7:35 PM',mins:15,c:'#8d86b8',title:'Rooftop — Looking Back, Looking Ahead',what:'Above the house, looking back over the journey and ahead.',songs:'Tennessee Waltz · The Night of Santiago · A Singer Must Die'},
+ {id:'shower',n:14,time:'7:35–7:45 PM',mins:10,c:'#4e96a8',title:'Shower — Cleansing',what:'A rinse and a reset before the farewell.',songs:'Show Me the Place · Alexandra Leaving'},
+ {id:'farewell',n:15,time:'7:45–7:55 PM',mins:10,c:'#d8b25a',title:'Farewell',what:'Closing the night, together.',songs:'Closing Time · Leaving Greensleeves'}
+];
+const PROD=[
+ {id:'prod-media',title:'Drop in media clips for AI programming, per location'},
+ {id:'prod-loops',title:'Edit clips — create a loop per screen'},
+ {id:'prod-songs',title:'Confirm the song choice for each location'},
+ {id:'prod-speakers',title:'Edit clips — create a loop per speaker location'},
+ {id:'prod-lights',title:'Add lights programming'}
+];
+const bar=document.getElementById('bar');
+STATIONS.forEach(s=>{const a=document.createElement('a');a.href='#st-'+s.id;a.style.width=(s.mins/235*100)+'%';a.style.background=s.c;a.textContent=s.n;a.title=s.title;bar.appendChild(a);});
+function card(s,prod){
+  const el=document.createElement('article');el.className='station';el.id='st-'+s.id;el.style.setProperty('--c',s.c||'#d8b25a');
+  el.innerHTML=`<div class="top"><span class="time" data-timefor="${s.id}">${s.time||''}</span><h3>${s.n?s.n+'. ':''}${s.title}</h3>${s.mins?`<span class="dur">${s.mins} min</span>`:''}</div>
+  ${(s.live||s.screen)?`<div class="chips">${s.live?'<span class="chip live">● LIVE PERFORMANCE — performer varies by day</span>':''}${s.screen?'<span class="chip screen">▣ Video screen</span>':''}</div>`:''}
+  ${s.what?`<p class="what">${s.what}</p>`:''}
+  ${s.songs?`<p class="songs"><b>Songs:</b> ${s.songs}</p>`:''}
+  <div class="plan">
+    <div class="planrow">
+      <div><label>Time</label><input type="text" data-f="time" data-id="${s.id}" value="${s.time||''}" placeholder="e.g. 4:15–4:30 PM"></div>
+      <div><label>${prod?'Owner':'Performer / host'}</label><input type="text" data-f="performer" data-id="${s.id}" placeholder="${prod?'Who owns this step':'Who performs / hosts — varies by day'}"></div>
+    </div>
+    <div><label>Planning notes</label><textarea data-f="notes" data-id="${s.id}" rows="2" placeholder="Notes for this ${prod?'step':'station'}…"></textarea></div>
+    <label class="ready"><input type="checkbox" data-f="ready" data-id="${s.id}"> Ready / confirmed</label>
+  </div>`;
+  return el;
+}
+const wrap=document.getElementById('stations');
+STATIONS.forEach(s=>wrap.appendChild(card(s,false)));
+const pw=document.getElementById('prod');
+PROD.forEach(p=>pw.appendChild(card({id:p.id,title:p.title,c:'#d8b25a'},true)));
+
+let state={};
+try{ state=JSON.parse(localStorage.getItem('lcim-v1')||'{}'); }catch(e){ state={}; }
+const statusEl=document.getElementById('savestatus');
+function setStatus(t){ statusEl.textContent=t; }
+function cache(){ localStorage.setItem('lcim-v1', JSON.stringify(state)); }
+async function push(id){
+  setStatus('Saving…');
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,data:state[id]||{}})});
+    if(!r.ok) throw new Error(r.status);
+    setStatus('Saved ✓ — shared in the database, everyone planning sees it');
+  }catch(e){ setStatus('Could not save — check connection, then edit again'); }
+}
+async function loadRemote(){
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const data=await r.json();
+    if(data && data.items){ state=data.items; cache(); }
+    setStatus('Loaded — planning is shared from the database');
+  }catch(e){ setStatus('Showing this device’s copy — could not reach the database'); }
+  apply();
+}
+function apply(){
+  document.querySelectorAll('[data-f]').forEach(el=>{
+    const id=el.dataset.id, f=el.dataset.f, s=state[id]||{};
+    if(f==='ready'){ el.checked=!!s.ready; }
+    else if(document.activeElement!==el && el.value!==(s[f]||'')){ el.value=s[f]||el.value; if(f==='time'&&s[f]){ const t=document.querySelector(`[data-timefor="${id}"]`); if(t) t.textContent=s[f]; } }
+    const cardEl=document.getElementById('st-'+id);
+    if(cardEl) cardEl.classList.toggle('ready-st', !!s.ready);
+  });
+}
+const timers={};
+document.addEventListener('input', e=>{
+  const el=e.target; if(!el.dataset||!el.dataset.f) return;
+  const id=el.dataset.id, f=el.dataset.f;
+  state[id]=state[id]||{};
+  state[id][f]= f==='ready' ? el.checked : el.value;
+  if(f==='time'){ const t=document.querySelector(`[data-timefor="${id}"]`); if(t) t.textContent=el.value; }
+  cache(); apply();
+  clearTimeout(timers[id]); timers[id]=setTimeout(()=>push(id),700);
+});
+document.addEventListener('change', e=>{
+  const el=e.target; if(!el.dataset||el.dataset.f!=='ready') return;
+  const id=el.dataset.id; state[id]=state[id]||{}; state[id].ready=el.checked; cache(); apply(); push(id);
+});
+apply();
+loadRemote();
+setInterval(loadRemote, 60000);
+</script>
+</body>
+</html>
