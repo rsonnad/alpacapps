@@ -1,12 +1,12 @@
 {
-  "version": "v261213.07 9:51p",
-  "release": 2180,
-  "sha": "285e619225",
-  "fullSha": "285e619225875f7f9221492f78800e7f1f69f6f1",
+  "version": "v261213.08 9:55p",
+  "release": 2181,
+  "sha": "3bf6ab0e48",
+  "fullSha": "3bf6ab0e48f90afdb15f069366e76ad2149402df",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T03:51:56+00:00",
-  "commits": [{"sha":"285e619225","message":"Flora plantcare: mobile-first redesign — photo-first Add Plant Photo CTA (no naming), care notes at top, Prescription for Care, spaces ordered dining/living/kitchen/master/skyloft first, light as one-time note, add-photo triggers prescription reassessment; plus Bridgit applet prompt for Claude review/implementation","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-14T03:55:11+00:00",
+  "commits": [{"sha":"3bf6ab0e48","message":"Flora: flora_photos append-only table (every photo ever added, timelapse source) + seed from current photos; README records structure","author":"Muse (Almusca)"}]
 }
