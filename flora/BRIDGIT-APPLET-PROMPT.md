@@ -176,3 +176,13 @@ The prototype already implements all of this — port it as-is.
     under `flora/` ready to move.
 15. The layout corrections in Addendum 2 are already implemented in the
     live prototype — port them, don't regress them.
+
+## Addendum 4 (Rahul, 2026-12-13 23:25) — full review, rewrite authorized
+16. **Review ALL of the Flora code first** — the prototype page, the data
+    files, the generator approach, the migration — and judge it against the
+    goal: getting this into **Bridgit portals format**. If a **rewrite from
+    scratch** is the better approach for that, do the rewrite. You are
+    explicitly authorized to discard the existing implementation; keep only
+    the data (12 plants, photos, prescriptions, details content) and the
+    UX rules in this prompt. State your verdict and reasoning at the top of
+    RESULT.md: keep-and-port, or rewrite, and why.
