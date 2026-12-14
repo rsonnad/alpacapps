@@ -56,6 +56,8 @@ h2{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px;font-weight:600}
 .rolebadge{font-size:9.5px;font-weight:700;letter-spacing:.4px;background:#ddd3ba;color:var(--mut);border-radius:6px;padding:2px 5px}
 .rolebadge.prod{background:var(--ink);color:#e9d9a8}
 .devbadge{font-size:10.5px;font-weight:600;background:#fffdf7;border:1px solid #d8c99a;color:var(--ink);border-radius:6px;padding:2px 6px}
+.chipthumb{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #d8c99a;background:#000}
+.presline{margin-top:8px;font-size:12.5px;background:#f3ecd9;border:1px dashed #c9b678;border-radius:8px;padding:6px 10px;color:var(--ink)}
 .linkchip button{border:none;background:#d8c99a;color:var(--ink);border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
 .addlink{display:flex;flex-wrap:wrap;gap:6px}
 .addlink select{padding:8px;border:1px solid #cfc4a5;border-radius:8px;font:inherit;font-size:13px;background:#fffdf7}
@@ -334,10 +336,21 @@ function guessKind(url,type){
   return 'link';
 }
 function kindIcon(l){ const k=l.kind||guessKind(l.url); return k==='video'?'🎬':k==='audio'?'🎧':k==='image'?'🖼️':'🔗'; }
+function thumbFor(l){
+  const k=l.kind||guessKind(l.url); const u=String(l.url||'');
+  const yt=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+  if(yt) return '<img class="chipthumb" loading="lazy" src="https://img.youtube.com/vi/'+yt[1]+'/mqdefault.jpg" alt="">';
+  if(k==='image') return '<img class="chipthumb" loading="lazy" src="'+u.replace(/"/g,'&quot;')+'" alt="">';
+  if(k==='video' && u.indexOf('/media/')>=0) return '<video class="chipthumb" src="'+u.replace(/"/g,'&quot;')+'" muted preload="metadata" playsinline></video>';
+  return '';
+}
 function renderLinks(id){
   const box=document.querySelector('[data-links="'+id+'"]'); if(!box) return;
   const arr=parseLinks(id);
-  box.innerHTML=arr.length? arr.map((l,i)=>'<span class="linkchip"><a href="'+String(l.url||'').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">'+kindIcon(l)+' '+String(l.label||l.url||'').replace(/</g,'&lt;')+'</a>'+((l.role==='source')?'<span class="rolebadge">SOURCE</span>':'<span class="rolebadge prod">PROD</span>')+(l.device?'<span class="devbadge">▶ '+String(l.device).replace(/</g,'&lt;')+'</span>':'')+'<button type="button" data-dellink="'+id+':'+i+'" title="Remove">×</button></span>').join('') : '<span style="font-size:12px;color:var(--mut)">No assets yet — add links or upload files for this segment.</span>';
+  const sorted=arr.map((l,i)=>({l,i})).sort((a,b)=>{ const ra=a.l.role==='source'?1:0, rb=b.l.role==='source'?1:0; if(ra!==rb) return ra-rb; return String(a.l.device||'').localeCompare(String(b.l.device||'')); });
+  const prod=arr.filter(l=>(l.role||'production')!=='source' && l.device);
+  const pres = prod.length? '<div class="presline">▶ <b>Presentation</b> — '+prod.map(l=>String(l.device).replace(/</g,'&lt;')+': '+kindIcon(l)+' '+String(l.label||l.url||'').replace(/</g,'&lt;')).join(' &nbsp;·&nbsp; ')+'</div>' : '';
+  box.innerHTML=arr.length? sorted.map(o=>{ const l=o.l, i=o.i; return '<span class="linkchip">'+thumbFor(l)+'<a href="'+String(l.url||'').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">'+kindIcon(l)+' '+String(l.label||l.url||'').replace(/</g,'&lt;')+'</a>'+((l.role==='source')?'<span class="rolebadge">SOURCE</span>':'<span class="rolebadge prod">PROD</span>')+(l.device?'<span class="devbadge">▶ '+String(l.device).replace(/</g,'&lt;')+'</span>':'')+'<button type="button" data-dellink="'+id+':'+i+'" title="Remove">×</button></span>'; }).join('')+pres : '<span style="font-size:12px;color:var(--mut)">No assets yet — add links or upload files for this segment.</span>';
 }
 function renderAllLinks(){ STATIONS.forEach(s=>renderLinks(s.id)); }
 document.addEventListener('click',e=>{
