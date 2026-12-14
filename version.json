@@ -1,12 +1,12 @@
 {
-  "version": "v261214.20 4:33p",
-  "release": 2204,
-  "sha": "ba2425eba5",
-  "fullSha": "ba2425eba52e1788cd0012885457cb41ab9e908b",
+  "version": "v261214.22 4:39p",
+  "release": 2206,
+  "sha": "9a2b5496bf",
+  "fullSha": "9a2b5496bfd0e12ccab55d0dc24847687d384f09",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T22:33:29+00:00",
-  "commits": [{"sha":"ba2425eba5","message":"LCIM v21: one logo at the top — wordmark only in the header (emblem stays as favicon, OG image and in the Branding section)","author":"Almusca"}]
+  "pushedAt": "2026-12-14T22:39:34+00:00",
+  "commits": [{"sha":"9a2b5496bf","message":"LCIM v23: composition-first illustrations for the remaining segments (arrival, trailer, pond, hot tub, sauna, Sky Balcony, outhouse) — full set now matches","author":"Almusca"}]
 }
