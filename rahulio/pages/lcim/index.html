@@ -200,7 +200,7 @@ function mediaList(s){ const v=val(s.id,'media',null); return v? String(v).split
 
 function card(s,idx){
   const el=document.createElement('article');el.className='station';el.id='st-'+s.id;el.style.setProperty('--c',s.c);
-  el.innerHTML=`<div class="cols"><img class="photo" src="img/${s.id}.jpg" alt="" loading="lazy"><div>
+  el.innerHTML=`<div class="cols"><img class="photo" src="img/${s.id}.jpg?v=26121407" alt="" loading="lazy"><div>
   <div class="top"><span class="clock" data-clock="${s.id}"></span><h3>${s.icon} ${idx+1}. ${s.title}</h3><span class="durbadge" data-dur="${s.id}"></span></div>
   <div class="media" data-mediachips="${s.id}"></div>
   ${s.what?`<p class="what">${s.what}</p>`:''}
