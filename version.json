@@ -1,12 +1,12 @@
 {
-  "version": "v261214.13 1:26p",
-  "release": 2197,
-  "sha": "1dd749f070",
-  "fullSha": "1dd749f070e17cba5596e26c49e05f5a6d727122",
+  "version": "v261214.14 1:31p",
+  "release": 2198,
+  "sha": "f59e489acd",
+  "fullSha": "f59e489acdf5d0b98c5df138754cfe18c12e3d6e",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T19:26:49+00:00",
-  "commits": [{"sha":"1dd749f070","message":"LCIM v14: fix CSS var (--ink) so year badges and link buttons get their dark background","author":"Almusca"}]
+  "machine": "ip-10-0-134-37",
+  "pushedAt": "2026-12-14T19:31:12+00:00",
+  "commits": [{"sha":"f59e489acd","message":"LCIM v15: vertical proportional timeline, high-contrast emblem, stylized art for arrival/trailer/pond/porch","author":"Almusca"}]
 }
