@@ -1,12 +1,12 @@
 {
-  "version": "v261214.01 12:05p",
-  "release": 2185,
-  "sha": "7448fea0c8",
-  "fullSha": "7448fea0c87faec9448390d10a616a564a7e780b",
+  "version": "v261214.02 12:15p",
+  "release": 2186,
+  "sha": "845d9ad7f6",
+  "fullSha": "845d9ad7f6dd7e6418fdb24ee82bb77121a19f5f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T18:05:46+00:00",
-  "commits": [{"sha":"7448fea0c8","message":"The Leonard Cohen Immersion — visual run of show + collaborative planning (D1-backed)","author":"Almusca"}]
+  "pushedAt": "2026-12-14T18:15:39+00:00",
+  "commits": [{"sha":"845d9ad7f6","message":"LCIM v2: station illustrations, graphic segment+transition timeline, media-type indicators (Audio/Video/Projected/Live Musicians/Other Performers), all editable in D1","author":"Almusca"}]
 }
