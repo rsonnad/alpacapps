@@ -1,12 +1,12 @@
 {
-  "version": "v261214.23 4:43p",
-  "release": 2207,
-  "sha": "19c29b2f19",
-  "fullSha": "19c29b2f1924ff1e555c93f1fa596757f3c75f6c",
+  "version": "v261214.24 4:46p",
+  "release": 2208,
+  "sha": "f9fd5dfb24",
+  "fullSha": "f9fd5dfb242db71f15efc2c3a5f2c0bcb52df771",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T22:43:18+00:00",
-  "commits": [{"sha":"19c29b2f19","message":"LCIM v25: assets carry a role — Source vs Production — shown as a badge on each chip, settable for links and uploads","author":"Almusca"}]
+  "pushedAt": "2026-12-14T22:46:08+00:00",
+  "commits": [{"sha":"f9fd5dfb24","message":"LCIM v27: asset thumbnails (YouTube stills, image files, uploaded-video frames) + per-segment Presentation line grouping production assets by device","author":"Almusca"}]
 }
