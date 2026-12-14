@@ -1,12 +1,12 @@
 {
-  "version": "v261213.09 11:13p",
-  "release": 2182,
-  "sha": "b9683ca04b",
-  "fullSha": "b9683ca04b774ddef1b05929a6221a70024cbee0",
+  "version": "v261213.10 11:16p",
+  "release": 2183,
+  "sha": "219fe25c72",
+  "fullSha": "219fe25c72578bec5ce9799ced960460f9ff46f2",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T05:13:41+00:00",
-  "commits": [{"sha":"b9683ca04b","message":"Flora layout per Rahul: add-a-plant moved to bottom (rare), plants sorted by room with quick room selector, top CTA is Add Photo of Current Plant State under the care-notes box, photo button beside Save, Save greyed out until text entered, care notes worded 'Describe all nurturing actions'","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-14T05:16:58+00:00",
+  "commits": [{"sha":"219fe25c72","message":"Flora applet prompt: addendum 3 — Learn More pages, GLM Flash headlines, bridgit-cloud repo home","author":"Muse (Almusca)"}]
 }
