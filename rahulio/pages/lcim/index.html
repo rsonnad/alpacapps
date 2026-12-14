@@ -53,6 +53,8 @@ h2{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px;font-weight:600}
 .linklist{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .linkchip{display:inline-flex;align-items:center;gap:6px;background:#efe7d2;border:1px solid #d8c99a;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px}
 .linkchip a{color:var(--ink);font-weight:600;text-decoration:none}
+.rolebadge{font-size:9.5px;font-weight:700;letter-spacing:.4px;background:#ddd3ba;color:var(--mut);border-radius:6px;padding:2px 5px}
+.rolebadge.prod{background:var(--ink);color:#e9d9a8}
 .linkchip button{border:none;background:#d8c99a;color:var(--ink);border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
 .addlink{display:flex;flex-wrap:wrap;gap:6px}
 .addlink select{padding:8px;border:1px solid #cfc4a5;border-radius:8px;font:inherit;font-size:13px;background:#fffdf7}
@@ -258,7 +260,7 @@ function card(s,idx){
     <div><label>Media used — tap to toggle</label><div class="mtoggle" data-mtoggle="${s.id}">${Object.entries(MEDIA).map(([k,m])=>`<button type="button" data-media="${k}" data-id="${s.id}"><img src="${m.img}" alt=""> ${m.label}</button>`).join('')}</div></div>
     <div><label>Planning notes</label><textarea data-f="notes" data-id="${s.id}" rows="2" placeholder="Notes for this segment…"></textarea></div>
     <div><label>Media & assets — video, audio, images & files for this segment</label><div class="linklist" data-links="${s.id}"></div>
-    <div class="addlink"><input data-linklabel placeholder="Label — e.g. Anthem (concert video)"><input data-linkurl placeholder="Paste a link — YouTube, Spotify, Drive, anywhere…"><select data-linkkind><option value="">Auto type</option><option value="video">🎬 Video</option><option value="audio">🎧 Audio</option><option value="image">🖼️ Image</option><option value="link">🔗 Link</option></select><button type="button" data-addlink="${s.id}">Add link</button><label class="uploadbtn">⬆ Upload file<input type="file" data-upload="${s.id}" hidden></label></div></div>
+    <div class="addlink"><input data-linklabel placeholder="Label — e.g. Anthem (concert video)"><input data-linkurl placeholder="Paste a link — YouTube, Spotify, Drive, anywhere…"><select data-linkkind><option value="">Auto type</option><option value="video">🎬 Video</option><option value="audio">🎧 Audio</option><option value="image">🖼️ Image</option><option value="link">🔗 Link</option></select><select data-linkrole><option value="production">Production</option><option value="source">Source</option></select><button type="button" data-addlink="${s.id}">Add link</button><label class="uploadbtn">⬆ Upload file<input type="file" data-upload="${s.id}" hidden></label></div></div>
     <label class="ready"><input type="checkbox" data-f="ready" data-id="${s.id}"> Ready / confirmed</label>
   </div></div></div>`;
   return el;
@@ -334,7 +336,7 @@ function kindIcon(l){ const k=l.kind||guessKind(l.url); return k==='video'?'🎬
 function renderLinks(id){
   const box=document.querySelector('[data-links="'+id+'"]'); if(!box) return;
   const arr=parseLinks(id);
-  box.innerHTML=arr.length? arr.map((l,i)=>'<span class="linkchip"><a href="'+String(l.url||'').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">'+kindIcon(l)+' '+String(l.label||l.url||'').replace(/</g,'&lt;')+'</a><button type="button" data-dellink="'+id+':'+i+'" title="Remove">×</button></span>').join('') : '<span style="font-size:12px;color:var(--mut)">No assets yet — add links or upload files for this segment.</span>';
+  box.innerHTML=arr.length? arr.map((l,i)=>'<span class="linkchip"><a href="'+String(l.url||'').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">'+kindIcon(l)+' '+String(l.label||l.url||'').replace(/</g,'&lt;')+'</a>'+((l.role==='source')?'<span class="rolebadge">SOURCE</span>':'<span class="rolebadge prod">PROD</span>')+'<button type="button" data-dellink="'+id+':'+i+'" title="Remove">×</button></span>').join('') : '<span style="font-size:12px;color:var(--mut)">No assets yet — add links or upload files for this segment.</span>';
 }
 function renderAllLinks(){ STATIONS.forEach(s=>renderLinks(s.id)); }
 document.addEventListener('click',e=>{
@@ -345,7 +347,8 @@ document.addEventListener('click',e=>{
     const url=cardEl.querySelector('[data-linkurl]').value.trim();
     if(!url) return;
     const kindSel=cardEl.querySelector('[data-linkkind]');
-    const arr=parseLinks(id); arr.push({label:label||url,url,kind:(kindSel&&kindSel.value)||guessKind(url)});
+    const roleSel=cardEl.querySelector('[data-linkrole]');
+    const arr=parseLinks(id); arr.push({label:label||url,url,kind:(kindSel&&kindSel.value)||guessKind(url),role:(roleSel&&roleSel.value)||'production'});
     record(id,'links',JSON.stringify(arr));
     cardEl.querySelector('[data-linklabel]').value=''; cardEl.querySelector('[data-linkurl]').value='';
     return;
@@ -365,7 +368,8 @@ document.addEventListener('change',async e=>{
     const r=await fetch(API+'upload?name='+encodeURIComponent(file.name)+'&type='+encodeURIComponent(file.type||'application/octet-stream'),{method:'POST',body:file});
     const j=await r.json();
     if(!j.ok) throw new Error(j.error||'upload failed');
-    const arr=parseLinks(id); arr.push({label:file.name,url:j.url,kind:guessKind(j.url,file.type)});
+    const cardEl=up.closest('.station'); const roleSel=cardEl? cardEl.querySelector('[data-linkrole]') : null;
+    const arr=parseLinks(id); arr.push({label:file.name,url:j.url,kind:guessKind(j.url,file.type),role:(roleSel&&roleSel.value)||'production'});
     record(id,'links',JSON.stringify(arr));
     btn.textContent='Uploaded ✓';
   }catch(err){ btn.textContent='Upload failed — try again'; }
