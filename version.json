@@ -1,12 +1,12 @@
 {
-  "version": "v261214.09 1:07p",
-  "release": 2193,
-  "sha": "fbe2d08891",
-  "fullSha": "fbe2d088912300055ecb01fc6be875277c15e34d",
+  "version": "v261214.10 1:14p",
+  "release": 2194,
+  "sha": "bbea66b680",
+  "fullSha": "bbea66b6802c31d899da52e27c5b31ce1ff7fdd5",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T19:07:56+00:00",
-  "commits": [{"sha":"fbe2d08891","message":"LCIM v8: real photos under fresh -photo filenames (defeat stale caches)","author":"Almusca"}]
+  "pushedAt": "2026-12-14T19:14:01+00:00",
+  "commits": [{"sha":"bbea66b680","message":"LCIM v9: Skyloft/Sky Balcony/Outhouse names, alpaca-free emblem, location line, per-station media links + file uploads (D1)","author":"Almusca"}]
 }
