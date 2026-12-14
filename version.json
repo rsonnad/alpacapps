@@ -1,12 +1,12 @@
 {
-  "version": "v261214.12 1:19p",
-  "release": 2196,
-  "sha": "1f555fb278",
-  "fullSha": "1f555fb2781fee24cf9647d1146bf990386decb7",
+  "version": "v261214.13 1:26p",
+  "release": 2197,
+  "sha": "1dd749f070",
+  "fullSha": "1dd749f070e17cba5596e26c49e05f5a6d727122",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T19:19:56+00:00",
-  "commits": [{"sha":"1f555fb278","message":"LCIM v13: placeholder wording","author":"Almusca"}]
+  "pushedAt": "2026-12-14T19:26:49+00:00",
+  "commits": [{"sha":"1dd749f070","message":"LCIM v14: fix CSS var (--ink) so year badges and link buttons get their dark background","author":"Almusca"}]
 }
