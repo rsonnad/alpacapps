@@ -1,12 +1,12 @@
 {
-  "version": "v261214.14 1:31p",
-  "release": 2198,
-  "sha": "f59e489acd",
-  "fullSha": "f59e489acdf5d0b98c5df138754cfe18c12e3d6e",
+  "version": "v261214.16 3:36p",
+  "release": 2200,
+  "sha": "d658a1ce31",
+  "fullSha": "d658a1ce3159b82802d67455c5f325dff7d7fc00",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-134-37",
-  "pushedAt": "2026-12-14T19:31:12+00:00",
-  "commits": [{"sha":"f59e489acd","message":"LCIM v15: vertical proportional timeline, high-contrast emblem, stylized art for arrival/trailer/pond/porch","author":"Almusca"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-14T21:36:24+00:00",
+  "commits": [{"sha":"d658a1ce31","message":"LCIM v17: refreshment illustrations on every segment card (all 15), porch/shower refreshment defaults","author":"Almusca"}]
 }
