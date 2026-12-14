@@ -56,8 +56,8 @@ h2{font-family:Georgia,serif;font-size:22px;margin:30px 0 10px;font-weight:600}
 .station{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#888);border-radius:14px;padding:14px 16px;margin:0}
 .station.ready-st{border-color:#3d9970}
 .station .cols{display:grid;grid-template-columns:170px 1fr;gap:16px}
-@media(max-width:600px){.station .cols{grid-template-columns:1fr}.station .cols img{width:100%;height:170px}}
-.station .cols img{width:170px;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:600px){.station .cols{grid-template-columns:1fr}.station .cols img.photo{width:100%;height:170px}}
+.station .cols img.photo{width:170px;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .clock{font-weight:700;color:var(--gold);font-size:15px;white-space:nowrap}
 .station h3{margin:0;font-size:19px;font-family:Georgia,serif;font-weight:600}
@@ -167,7 +167,7 @@ const MEDIA={
 const START=16*60; // 4:00 PM
 const STATIONS=[
  {id:'arrival',icon:'🚗',mins:10,trans:2,transNote:'Walk to the trailer',c:'#8d86b8',title:'Arrival — The Invitation',media:['audio'],what:'Invited guests arrive (invitation via Partiful), park, and gather. The house guides from here — hear a song straight through and let the house lead.',songs:''},
- {id:'trailer',icon:'🚐',mins:15,trans:3,transNote:'Stroll to the pond',c:'#a49a6d',title:'Tacoma Trailer — The Liminal Space',media:['performers','audio'],what:'An introduction of what to expect: “Silence (sometimes) · Bathing · Laughing · Old songs, new songs.” A man sits outside the trailer, smoking, greeting the guests. Guests may enter and peruse books about Leonard, and Leonard’s own books. “This trailer was where I wrote a song awaiting Rebecca DeMornay… A ladies’ man, monk — I’ve been these incarnations. You, guest, could flee now if you wish. Or, like a good lyric, this experience has doors and windows you can penetrate if you want to. But it must move swiftly… Let us not lament…”',songs:''},
+ {id:'trailer',icon:'🚐',mins:15,trans:3,transNote:'Stroll to the pond',c:'#a49a6d',title:'Spartan Trailer — The Liminal Space',media:['performers','audio'],space:'Spartan Trailer · 400 sq ft · 2 bedrooms + common area · A/C, fridge, living room · currently hosts the community Tea Lounge — the Spartan Tea Lounge, cedar aromas and high-fidelity sound.',what:'An introduction of what to expect: “Silence (sometimes) · Bathing · Laughing · Old songs, new songs.” A man sits outside the trailer, smoking, greeting the guests. Guests may enter and peruse books about Leonard, and Leonard’s own books. “This trailer was where I wrote a song awaiting Rebecca DeMornay… A ladies’ man, monk — I’ve been these incarnations. You, guest, could flee now if you wish. Or, like a good lyric, this experience has doors and windows you can penetrate if you want to. But it must move swiftly… Let us not lament…”',songs:''},
  {id:'pond',icon:'🦙',mins:10,trans:2,transNote:'Up to the porch',c:'#4e7d96',title:'The Pond',media:['audio'],what:'First outdoor pause, with the alpacas nearby.',songs:''},
  {id:'porch',icon:'🚪',mins:5,trans:1,transNote:'Step inside',c:'#7d9b76',title:'The Porch — Crossing the Threshold',media:['audio'],what:'Crossing into the house proper.',songs:'Listen to the Hummingbird'},
  {id:'dining',icon:'💿',mins:15,trans:1,transNote:'Upstairs',c:'#b0764a',title:'The Dining Room',media:['audio','video','proj'],what:'The first album and old interviews — where it began.',songs:'So Long Marianne · Leaving the Table'},
@@ -200,10 +200,11 @@ function mediaList(s){ const v=val(s.id,'media',null); return v? String(v).split
 
 function card(s,idx){
   const el=document.createElement('article');el.className='station';el.id='st-'+s.id;el.style.setProperty('--c',s.c);
-  el.innerHTML=`<div class="cols"><img src="img/${s.id}.jpg" alt="" loading="lazy"><div>
+  el.innerHTML=`<div class="cols"><img class="photo" src="img/${s.id}.jpg" alt="" loading="lazy"><div>
   <div class="top"><span class="clock" data-clock="${s.id}"></span><h3>${s.icon} ${idx+1}. ${s.title}</h3><span class="durbadge" data-dur="${s.id}"></span></div>
   <div class="media" data-mediachips="${s.id}"></div>
   ${s.what?`<p class="what">${s.what}</p>`:''}
+  ${s.space?`<p class="songs"><b>🏠 Space:</b> ${s.space}</p>`:''}
   ${s.songs?`<p class="songs"><b>🎵 Songs:</b> ${s.songs}</p>`:''}
   <div class="plan">
     <div class="planrow">
