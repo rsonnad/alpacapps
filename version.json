@@ -1,12 +1,12 @@
 {
-  "version": "v261214.05 12:30p",
-  "release": 2189,
-  "sha": "172ecc46d4",
-  "fullSha": "172ecc46d4bdd36cdbf99c409320021acdfbc4f1",
+  "version": "v261214.06 12:40p",
+  "release": 2190,
+  "sha": "428422d05a",
+  "fullSha": "428422d05a562dc828fb86c56d091e51e5439633",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T18:30:48+00:00",
-  "commits": [{"sha":"172ecc46d4","message":"LCIM v4: fix media icon sizing (CSS specificity), Spartan Trailer name + real space info","author":"Almusca"}]
+  "pushedAt": "2026-12-14T18:40:04+00:00",
+  "commits": [{"sha":"428422d05a","message":"LCIM v5: widen segment/transition columns, label spacing","author":"Almusca"}]
 }
