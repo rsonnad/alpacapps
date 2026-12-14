@@ -1,12 +1,12 @@
 {
-  "version": "v261214.19 4:31p",
-  "release": 2203,
-  "sha": "303dfd8500",
-  "fullSha": "303dfd8500ceb6735c9c457dc8257027bf8de4ea",
+  "version": "v261214.20 4:33p",
+  "release": 2204,
+  "sha": "ba2425eba5",
+  "fullSha": "ba2425eba52e1788cd0012885457cb41ab9e908b",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T22:31:09+00:00",
-  "commits": [{"sha":"303dfd8500","message":"LCIM v20: mobile fixes — side-by-side header lockup, alpaca-free tagline, timeline titles visible and songs wrap on phones","author":"Almusca"}]
+  "pushedAt": "2026-12-14T22:33:29+00:00",
+  "commits": [{"sha":"ba2425eba5","message":"LCIM v21: one logo at the top — wordmark only in the header (emblem stays as favicon, OG image and in the Branding section)","author":"Almusca"}]
 }
