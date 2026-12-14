@@ -3,7 +3,7 @@
 
 ### Core Tables
 ```
-spaces          - Rental units (name, rates, beds, baths, visibility flags)
+spaces          - Rental units (name, rates, beds, baths, visibility flags, event_capacity)
 people          - Tenants/guests (name, contact, type, residence_location)
 assignments     - Bookings (person_id, dates, rate, status)
 assignment_spaces - Junction: which spaces are in which assignments

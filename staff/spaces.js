@@ -692,6 +692,7 @@ function renderCards(spacesToRender) {
           <div class="card-details">
             ${space.sq_footage ? `<span class="detail-item"><span class="detail-icon">📐</span>${space.sq_footage} sq ft</span>` : ''}
             ${beds ? `<span class="detail-item"><span class="detail-icon">🛏️</span>${beds}</span>` : ''}
+            ${space.can_be_event && space.event_capacity != null ? `<span class="detail-item" title="Event capacity"><span class="detail-icon">👥</span>${space.event_capacity} event</span>` : ''}
             ${bathText ? `<span class="detail-item"><span class="detail-icon">🚿</span>${bathText} bath</span>` : ''}
           </div>
           <div class="card-footer">
@@ -767,6 +768,7 @@ function renderTable(spacesToRender) {
     const detailLines = [];
     if (space.can_be_dwelling && space.bath_privacy && space.bath_privacy !== 'none') detailLines.push(`${space.bath_privacy} bath`);
     if (beds) detailLines.push(beds);
+    if (space.can_be_event && space.event_capacity != null) detailLines.push(`${space.event_capacity} event cap.`);
     const detailsHtml = detailLines.length > 0 ? detailLines.join('<br>') : '-';
 
     return `
@@ -1212,6 +1214,7 @@ function showSpaceDetail(spaceId) {
         <p><strong>Beds:</strong> ${getBedSummary(space) || 'N/A'}</p>
         ${space.can_be_dwelling && ((space.bath_privacy && space.bath_privacy !== 'none') || space.bath_fixture) ? `<p><strong>Bathroom:</strong> ${(space.bath_privacy && space.bath_privacy !== 'none') ? space.bath_privacy : ''}${space.bath_fixture ? ` (${space.bath_fixture})` : ''}</p>` : ''}
         <p><strong>Capacity:</strong> ${space.min_residents || 1}-${space.max_residents || '?'} residents</p>
+        ${space.event_capacity != null ? `<p><strong>Event Capacity:</strong> ${space.event_capacity} people</p>` : ''}
         ${space.gender_restriction && space.gender_restriction !== 'none' ? `<p><strong>Restriction:</strong> ${space.gender_restriction} only</p>` : ''}
       </div>
       <div class="detail-section">
@@ -1274,6 +1277,7 @@ async function openEditSpace(spaceId) {
   document.getElementById('editSqFootage').value = space.sq_footage || '';
   document.getElementById('editMinResidents').value = space.min_residents || 1;
   document.getElementById('editMaxResidents').value = space.max_residents || '';
+  document.getElementById('editEventCapacity').value = space.event_capacity ?? '';
   document.getElementById('editBathPrivacy').value = space.bath_privacy || '';
   document.getElementById('editBathFixture').value = space.bath_fixture || '';
   document.getElementById('editGenderRestriction').value = space.gender_restriction || 'none';
@@ -1474,6 +1478,15 @@ async function handleEditSpaceSubmit() {
       can_be_event: getChecked('editCanBeEvent'),
       is_micro: getChecked('editIsMicro'),
     };
+
+    // Only send event_capacity once the column exists (select * returns it), so saves
+    // don't fail before migration 20261214_spaces_event_capacity.sql is applied.
+    const existingSpace = allSpaces.find(s => s.id === spaceId);
+    if (existingSpace && 'event_capacity' in existingSpace) {
+      const capRaw = document.getElementById('editEventCapacity')?.value;
+      const cap = parseInt(capRaw, 10);
+      updates.event_capacity = Number.isFinite(cap) && cap >= 0 ? cap : null;
+    }
 
     const { error } = await supabase
       .from('spaces')
