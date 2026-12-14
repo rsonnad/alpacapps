@@ -1,12 +1,12 @@
 {
-  "version": "v261214.18 3:47p",
-  "release": 2202,
-  "sha": "867a244004",
-  "fullSha": "867a244004fec298e96f0cdc010eb1f5b4ed8395",
+  "version": "v261214.19 4:31p",
+  "release": 2203,
+  "sha": "303dfd8500",
+  "fullSha": "303dfd8500ceb6735c9c457dc8257027bf8de4ea",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T21:47:04+00:00",
-  "commits": [{"sha":"867a244004","message":"LCIM v19: emblem recolored to true gold-on-indigo with thickened lines (was blue with thin white lines), OG rebuilt, timeline label size","author":"Almusca"}]
+  "pushedAt": "2026-12-14T22:31:09+00:00",
+  "commits": [{"sha":"303dfd8500","message":"LCIM v20: mobile fixes — side-by-side header lockup, alpaca-free tagline, timeline titles visible and songs wrap on phones","author":"Almusca"}]
 }
