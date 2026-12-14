@@ -1,12 +1,12 @@
 {
-  "version": "v261214.22 4:39p",
-  "release": 2206,
-  "sha": "9a2b5496bf",
-  "fullSha": "9a2b5496bfd0e12ccab55d0dc24847687d384f09",
+  "version": "v261214.23 4:43p",
+  "release": 2207,
+  "sha": "19c29b2f19",
+  "fullSha": "19c29b2f1924ff1e555c93f1fa596757f3c75f6c",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T22:39:34+00:00",
-  "commits": [{"sha":"9a2b5496bf","message":"LCIM v23: composition-first illustrations for the remaining segments (arrival, trailer, pond, hot tub, sauna, Sky Balcony, outhouse) — full set now matches","author":"Almusca"}]
+  "pushedAt": "2026-12-14T22:43:18+00:00",
+  "commits": [{"sha":"19c29b2f19","message":"LCIM v25: assets carry a role — Source vs Production — shown as a badge on each chip, settable for links and uploads","author":"Almusca"}]
 }
