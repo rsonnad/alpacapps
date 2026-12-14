@@ -245,8 +245,9 @@
         <thead><tr><th>Device</th><th>Drives</th></tr></thead>
         <tbody>
                     <tr><td>LAB Gruppen E8:2</td><td>JBL subwoofer</td></tr>
-          <tr><td>Buttkicker BKA-1000P</td><td>All three tactile transducers: Buttkicker Concert, Buttkicker Advance, Aurasound AST-2B-4. The BKA-300-4 is no longer in use.</td></tr>
-          <tr><td>LAB Gruppen E4:2</td><td>Main stereo speakers (Polk Atrium 8). Replaced the Yamaha RX-V871 receiver.</td></tr>
+          <tr><td>Buttkicker BKA-1000P</td><td>The middle tactile transducer. The BKA-300-4 is no longer in use.</td></tr>
+          <tr><td>LAB Gruppen E4:2 (second unit)</td><td>The other two tactile transducers, one per channel</td></tr>
+          <tr><td>LAB Gruppen E4:2 (first unit)</td><td>Main stereo speakers (Polk Atrium 8). Replaced the Yamaha RX-V871 receiver.</td></tr>
         </tbody>
       </table>
 
@@ -279,14 +280,15 @@ Flex 8 Out 1&ndash;2 (L/R mains) <span class="arrow">&rarr;</span> LAB Gruppen E
 Flex 8 Out 3 (Sub) <span class="arrow">&rarr;</span> LAB Gruppen E8:2 <span class="arrow">&rarr;</span> JBL C29AV-1 subwoofer<br>
 &nbsp;&nbsp;Purpose: Low frequency for sub<br>
 <br>
-Flex 8 Out 4 (Tactile) <span class="arrow">&rarr;</span> BKA-1000P <span class="arrow">&rarr;</span> Buttkicker Concert, Buttkicker Advance, Aurasound<br>
+Flex 8 Out 4 (Tactile) <span class="arrow">&rarr;</span> BKA-1000P <span class="arrow">&rarr;</span> middle transducer<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ LAB Gruppen E4:2 (second unit) <span class="arrow">&rarr;</span> the other two transducers<br>
 &nbsp;&nbsp;Purpose: Low frequency for tactile transducers<br>
 <br>
 Outs 5&ndash;8: Spare / future expansion
       </div>
 
       <div class="info-box">
-        <strong>Tactile path:</strong> one amp, the BKA-1000P, drives all three transducers. The older two-amp chain (BKA-300-4 Line Out feeding the BKA-1000P) is retired.
+        <strong>Tactile path:</strong> the BKA-1000P drives the middle transducer and the second LAB Gruppen E4:2 drives the other two, one per channel. The older chain (BKA-300-4 Line Out feeding the BKA-1000P) is retired.
       </div>
     </section>
 
@@ -303,7 +305,7 @@ Outs 5&ndash;8: Spare / future expansion
             <li>Role: input source, volume, and all frequency routing</li>
             <li>Out 1&ndash;2: L/R mains to LAB Gruppen E4:2</li>
             <li>Out 3: sub to LAB Gruppen</li>
-            <li>Out 4: tactile to BKA-1000P</li>
+            <li>Out 4: tactile to BKA-1000P and the second E4:2</li>
             <li>Per-output crossovers/EQ: pending the calibration pass (section 9)</li>
             <li>Outs 5&ndash;8: spare</li>
           </ul>
@@ -334,7 +336,7 @@ Outs 5&ndash;8: Spare / future expansion
         </div>
 
         <div class="config-card">
-          <h4>BKA-1000P (all tactile transducers)</h4>
+          <h4>BKA-1000P (middle transducer)</h4>
           <ul>
             <li>Input: Line input</li>
             <li>High cut: 80 Hz</li>
@@ -369,9 +371,9 @@ Outs 5&ndash;8: Spare / future expansion
 
       <h3>Tactile transducers on the BKA-1000P</h3>
       <ul>
-        <li>Buttkicker Concert + Buttkicker Advance (seating platform) and one Aurasound AST-2B-4 (bench), all on the BKA-1000P</li>
-        <li>The Concert and Advance were commissioned in <strong>series</strong> (6 ohm). How the Aurasound is joined in, and the total load the BKA-1000P sees, still needs confirming at the amp.</li>
-        <li>Give each transducer its own silicone run back to the amp and make the series/parallel links at the amp terminals</li>
+        <li>Three transducers: Buttkicker Concert and Buttkicker Advance (seating platform), one Aurasound AST-2B-4 (bench)</li>
+        <li>Middle transducer: BKA-1000P. The other two: the second LAB Gruppen E4:2, one per channel.</li>
+        <li>Each transducer has its own amp channel, so each gets its own silicone run with no series or parallel links</li>
         <li>Verify phase alignment. A transducer wired backwards cancels the others.</li>
         <li>Securely mounted to seating structure</li>
       </ul>
@@ -389,7 +391,7 @@ Outs 5&ndash;8: Spare / future expansion
           <ul>
             <li>Start with main speakers (LAB Gruppen E4:2)</li>
             <li>Add subwoofer (LAB Gruppen)</li>
-            <li>Finally bring in tactile transducers (BKA-1000P)</li>
+            <li>Finally bring in tactile transducers (BKA-1000P and the second E4:2)</li>
           </ul>
         </li>
         <li>Fine-tune crossover points if needed</li>
@@ -432,7 +434,7 @@ Sonos / WiiM <span class="arrow">&rarr;</span> miniDSP Flex 8 (input / volume / 
 <br>
 Flex 8 Out 1&ndash;2 (L/R mains) <span class="arrow">&rarr;</span> LAB Gruppen E4:2 <span class="arrow">&rarr;</span> Polk Atrium 8 speakers<br>
 Flex 8 Out 3 (Sub)    <span class="arrow">&rarr;</span> LAB Gruppen E8:2 <span class="arrow">&rarr;</span> JBL sub<br>
-Flex 8 Out 4 (Tactile) <span class="arrow">&rarr;</span> BKA-1000P <span class="arrow">&rarr;</span> Buttkickers + Aurasound<br>
+Flex 8 Out 4 (Tactile) <span class="arrow">&rarr;</span> BKA-1000P (middle) + E4:2 (other two) <span class="arrow">&rarr;</span> transducers<br>
 Outs 5-8: Future expansion
       </div>
 
