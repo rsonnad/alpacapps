@@ -1,12 +1,12 @@
 {
-  "version": "v261214.02 12:15p",
-  "release": 2186,
-  "sha": "845d9ad7f6",
-  "fullSha": "845d9ad7f6dd7e6418fdb24ee82bb77121a19f5f",
+  "version": "v261214.03 12:22p",
+  "release": 2187,
+  "sha": "682bcf0300",
+  "fullSha": "682bcf03008a497a22148cf2eb231567045237b3",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T18:15:39+00:00",
-  "commits": [{"sha":"845d9ad7f6","message":"LCIM v2: station illustrations, graphic segment+transition timeline, media-type indicators (Audio/Video/Projected/Live Musicians/Other Performers), all editable in D1","author":"Almusca"}]
+  "pushedAt": "2026-12-14T18:22:24+00:00",
+  "commits": [{"sha":"682bcf0300","message":"LCIM v3: light background, branding (wordmark + emblem + key art), media icon set","author":"Almusca"}]
 }
