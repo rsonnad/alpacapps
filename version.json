@@ -1,12 +1,12 @@
 {
-  "version": "v261214.07 12:56p",
-  "release": 2191,
-  "sha": "277cbe6419",
-  "fullSha": "277cbe6419af1083a9e3efa08506403cdb9fadd8",
+  "version": "v261214.08 1:03p",
+  "release": 2192,
+  "sha": "86d7fc2bc0",
+  "fullSha": "86d7fc2bc0a422aa117b1f2017e8a81d04c71b03",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T18:56:37+00:00",
-  "commits": [{"sha":"277cbe6419","message":"LCIM v6: real intranet space photos for 14 stations (graded, square), space lines with intranet gathering capacities","author":"Almusca"}]
+  "pushedAt": "2026-12-14T19:03:38+00:00",
+  "commits": [{"sha":"86d7fc2bc0","message":"LCIM v7: cache-bust station photos","author":"Almusca"}]
 }
