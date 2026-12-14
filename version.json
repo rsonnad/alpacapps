@@ -1,12 +1,12 @@
 {
-  "version": "v261214.08 1:03p",
-  "release": 2192,
-  "sha": "86d7fc2bc0",
-  "fullSha": "86d7fc2bc0a422aa117b1f2017e8a81d04c71b03",
+  "version": "v261214.09 1:07p",
+  "release": 2193,
+  "sha": "fbe2d08891",
+  "fullSha": "fbe2d088912300055ecb01fc6be875277c15e34d",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T19:03:38+00:00",
-  "commits": [{"sha":"86d7fc2bc0","message":"LCIM v7: cache-bust station photos","author":"Almusca"}]
+  "pushedAt": "2026-12-14T19:07:56+00:00",
+  "commits": [{"sha":"fbe2d08891","message":"LCIM v8: real photos under fresh -photo filenames (defeat stale caches)","author":"Almusca"}]
 }
