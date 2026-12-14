@@ -1,12 +1,12 @@
 {
-  "version": "v261214.04 12:28p",
-  "release": 2188,
-  "sha": "aec6aeca92",
-  "fullSha": "aec6aeca925576f0c4a0410a4a84d2a5032fb297",
+  "version": "v261214.05 12:30p",
+  "release": 2189,
+  "sha": "172ecc46d4",
+  "fullSha": "172ecc46d4bdd36cdbf99c409320021acdfbc4f1",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T18:28:25+00:00",
-  "commits": [{"sha":"aec6aeca92","message":"Spaces: add event_capacity (max people for an event) — migration, staff spaces UI, API docs","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-14T18:30:48+00:00",
+  "commits": [{"sha":"172ecc46d4","message":"LCIM v4: fix media icon sizing (CSS specificity), Spartan Trailer name + real space info","author":"Almusca"}]
 }
