@@ -1,12 +1,12 @@
 {
-  "version": "v261213.05 6:01p",
-  "release": 2178,
-  "sha": "8f0e1acba7",
-  "fullSha": "8f0e1acba79925b4c5f37ced883012891a6fac25",
+  "version": "v261213.06 8:01p",
+  "release": 2179,
+  "sha": "02ae29ba80",
+  "fullSha": "02ae29ba80cc9e944b4a00704af13532cbf090cc",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T00:01:32+00:00",
-  "commits": [{"sha":"8f0e1acba7","message":"Sauna pages: BKA-1000P drives the middle transducer; second E4:2 drives the other two","author":"Blotto"}]
+  "machine": "ip-10-0-140-161",
+  "pushedAt": "2026-12-14T02:01:55+00:00",
+  "commits": [{"sha":"02ae29ba80","message":"Remove Brother printer transcript and associated images","author":"Blotto"}]
 }
