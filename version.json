@@ -1,12 +1,12 @@
 {
-  "version": "v261214.16 3:36p",
-  "release": 2200,
-  "sha": "d658a1ce31",
-  "fullSha": "d658a1ce3159b82802d67455c5f325dff7d7fc00",
+  "version": "v261214.17 3:40p",
+  "release": 2201,
+  "sha": "fb9a0229f0",
+  "fullSha": "fb9a0229f084bcf3ab760d19cb8142b9990a7756",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T21:36:24+00:00",
-  "commits": [{"sha":"d658a1ce31","message":"LCIM v17: refreshment illustrations on every segment card (all 15), porch/shower refreshment defaults","author":"Almusca"}]
+  "pushedAt": "2026-12-14T21:40:10+00:00",
+  "commits": [{"sha":"fb9a0229f0","message":"LCIM v18: actually render the refreshment illustrations beside the refreshments field","author":"Almusca"}]
 }
