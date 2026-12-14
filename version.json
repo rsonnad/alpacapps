@@ -1,12 +1,12 @@
 {
-  "version": "v261214.17 3:40p",
-  "release": 2201,
-  "sha": "fb9a0229f0",
-  "fullSha": "fb9a0229f084bcf3ab760d19cb8142b9990a7756",
+  "version": "v261214.18 3:47p",
+  "release": 2202,
+  "sha": "867a244004",
+  "fullSha": "867a244004fec298e96f0cdc010eb1f5b4ed8395",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T21:40:10+00:00",
-  "commits": [{"sha":"fb9a0229f0","message":"LCIM v18: actually render the refreshment illustrations beside the refreshments field","author":"Almusca"}]
+  "pushedAt": "2026-12-14T21:47:04+00:00",
+  "commits": [{"sha":"867a244004","message":"LCIM v19: emblem recolored to true gold-on-indigo with thickened lines (was blue with thin white lines), OG rebuilt, timeline label size","author":"Almusca"}]
 }
