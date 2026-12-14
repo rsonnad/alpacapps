@@ -1,12 +1,12 @@
 {
-  "version": "v261214.10 1:14p",
-  "release": 2194,
-  "sha": "bbea66b680",
-  "fullSha": "bbea66b6802c31d899da52e27c5b31ce1ff7fdd5",
+  "version": "v261214.11 1:16p",
+  "release": 2195,
+  "sha": "2c3dc7cc67",
+  "fullSha": "2c3dc7cc6783228ee68ec11d067f8f9e96b0d455",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T19:14:01+00:00",
-  "commits": [{"sha":"bbea66b680","message":"LCIM v9: Skyloft/Sky Balcony/Outhouse names, alpaca-free emblem, location line, per-station media links + file uploads (D1)","author":"Almusca"}]
+  "pushedAt": "2026-12-14T19:16:57+00:00",
+  "commits": [{"sha":"2c3dc7cc67","message":"LCIM v11: featured songs highlighted with years per station, song bank years, pond icon de-alpacaed","author":"Almusca"}]
 }
