@@ -152,3 +152,27 @@ from those photos and notes.
   feeding — everything done for the plant). Use that wording in labels and
   placeholders.
 The prototype already implements all of this — port it as-is.
+
+## Addendum 3 (Rahul, 2026-12-13 23:15) — Learn More, headlines, bridgit-cloud
+12. **Learn More, to the right of the plant name** on every card. It opens a
+    detailed plant page (full-screen view is fine on mobile) with:
+    scientific classification, a **scientific-style diagram** of the plant
+    (labeled botanical SVG in the style of plant portals — leaf/flower/
+    growth-habit diagrams), **origin**, **interesting facts**, **biggest
+    threats and problems with care**, plus the Prescription for Care.
+    A starting content draft for all 12 plants is at
+    `~/workspace/flora-build/flora_details.py` — review, correct, and use it.
+13. **Headline description per plant: 5–8 words, fun and catchy, one line**,
+    shown under the plant name. Generate these with **GLM (z-ai) Flash via
+    OpenRouter** — helper: `python3 ~/workspace/custom-connectors/custom.openrouter/bin/openrouter.py chat <model>`,
+    pick the current GLM Flash model from `... openrouter.py models glm`.
+    Store the result in the plant data (and in `flora_details.py`).
+14. **All of this lives in the bridgit-cloud repo.** Find or clone it
+    (check `gh repo list rsonnad` / GitHub for `bridgit-cloud`); the applet
+    code, the prompt, and the plant data belong there under a `flora/`
+    folder. The alpacapps web prototype stays as the temporary host, kept
+    in sync from the bridgit-cloud source. If the repo truly does not
+    exist, say so in RESULT.md and keep everything in the alpacapps repo
+    under `flora/` ready to move.
+15. The layout corrections in Addendum 2 are already implemented in the
+    live prototype — port them, don't regress them.
