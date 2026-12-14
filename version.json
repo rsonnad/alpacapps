@@ -1,12 +1,12 @@
 {
-  "version": "v261214.06 12:40p",
-  "release": 2190,
-  "sha": "428422d05a",
-  "fullSha": "428422d05a562dc828fb86c56d091e51e5439633",
+  "version": "v261214.07 12:56p",
+  "release": 2191,
+  "sha": "277cbe6419",
+  "fullSha": "277cbe6419af1083a9e3efa08506403cdb9fadd8",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T18:40:04+00:00",
-  "commits": [{"sha":"428422d05a","message":"LCIM v5: widen segment/transition columns, label spacing","author":"Almusca"}]
+  "pushedAt": "2026-12-14T18:56:37+00:00",
+  "commits": [{"sha":"277cbe6419","message":"LCIM v6: real intranet space photos for 14 stations (graded, square), space lines with intranet gathering capacities","author":"Almusca"}]
 }
