@@ -1,12 +1,12 @@
 {
-  "version": "v261215.05 4:08p",
-  "release": 2213,
-  "sha": "7159caa7d6",
-  "fullSha": "7159caa7d6c2fce0956dc52805a8a40c76cbde56",
+  "version": "v261215.06 4:13p",
+  "release": 2214,
+  "sha": "e93ffae2ac",
+  "fullSha": "e93ffae2ac61e93cde5732bc0988ef22afebab5b",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-15T22:08:23+00:00",
-  "commits": [{"sha":"7159caa7d6","message":"Woodstock QR page: add Bearsville distance (4 mi / 8 min) and directions link","author":"Almusca"}]
+  "machine": "ip-10-0-141-20",
+  "pushedAt": "2026-12-15T22:13:40+00:00",
+  "commits": [{"sha":"e93ffae2ac","message":"Woodstock QR page: small top band — Dave Rawlings, Gillian Welch, Dead Reckoning with thumbnail","author":"Almusca"}]
 }
