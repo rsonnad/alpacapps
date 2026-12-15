@@ -1,12 +1,12 @@
 {
-  "version": "v261215.03 3:57p",
-  "release": 2211,
-  "sha": "a3ee208d22",
-  "fullSha": "a3ee208d2260150b6abe9668b59454ee3496b2ea",
+  "version": "v261215.05 4:08p",
+  "release": 2213,
+  "sha": "7159caa7d6",
+  "fullSha": "7159caa7d6c2fce0956dc52805a8a40c76cbde56",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-133-124",
-  "pushedAt": "2026-12-15T21:57:51+00:00",
-  "commits": [{"sha":"a3ee208d22","message":"Woodstock poster QR page: temporary house / party invite version for Dec 15 night","author":"Almusca"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-15T22:08:23+00:00",
+  "commits": [{"sha":"7159caa7d6","message":"Woodstock QR page: add Bearsville distance (4 mi / 8 min) and directions link","author":"Almusca"}]
 }
