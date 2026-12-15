@@ -1,12 +1,12 @@
 {
-  "version": "v261215.06 4:13p",
-  "release": 2214,
-  "sha": "e93ffae2ac",
-  "fullSha": "e93ffae2ac61e93cde5732bc0988ef22afebab5b",
+  "version": "v261215.07 4:22p",
+  "release": 2215,
+  "sha": "49c65e8765",
+  "fullSha": "49c65e8765d021a55d8a6ad1ded477f7700a6801",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-141-20",
-  "pushedAt": "2026-12-15T22:13:40+00:00",
-  "commits": [{"sha":"e93ffae2ac","message":"Woodstock QR page: small top band — Dave Rawlings, Gillian Welch, Dead Reckoning with thumbnail","author":"Almusca"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-15T22:22:23+00:00",
+  "commits": [{"sha":"49c65e8765","message":"Woodstock QR page: add tonight's night photo of the Barn House","author":"Almusca"}]
 }
