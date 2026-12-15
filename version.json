@@ -1,12 +1,12 @@
 {
-  "version": "v261214.24 4:46p",
-  "release": 2208,
-  "sha": "f9fd5dfb24",
-  "fullSha": "f9fd5dfb242db71f15efc2c3a5f2c0bcb52df771",
+  "version": "v261215.02 11:05a",
+  "release": 2210,
+  "sha": "ba2b79098b",
+  "fullSha": "ba2b79098b3e1e5c6eb660d7bc6e451855c296d3",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-14T22:46:08+00:00",
-  "commits": [{"sha":"f9fd5dfb24","message":"LCIM v27: asset thumbnails (YouTube stills, image files, uploaded-video frames) + per-segment Presentation line grouping production assets by device","author":"Almusca"}]
+  "pushedAt": "2026-12-15T17:05:51+00:00",
+  "commits": [{"sha":"ba2b79098b","message":"Woodstock poster page: house address as map link, Rahul first name + Pixel SMS","author":"Muse (Almusca)"}]
 }
