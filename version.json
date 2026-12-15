@@ -1,12 +1,12 @@
 {
-  "version": "v261215.02 11:05a",
-  "release": 2210,
-  "sha": "ba2b79098b",
-  "fullSha": "ba2b79098b3e1e5c6eb660d7bc6e451855c296d3",
+  "version": "v261215.03 3:57p",
+  "release": 2211,
+  "sha": "a3ee208d22",
+  "fullSha": "a3ee208d2260150b6abe9668b59454ee3496b2ea",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-15T17:05:51+00:00",
-  "commits": [{"sha":"ba2b79098b","message":"Woodstock poster page: house address as map link, Rahul first name + Pixel SMS","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-133-124",
+  "pushedAt": "2026-12-15T21:57:51+00:00",
+  "commits": [{"sha":"a3ee208d22","message":"Woodstock poster QR page: temporary house / party invite version for Dec 15 night","author":"Almusca"}]
 }
