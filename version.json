@@ -1,12 +1,12 @@
 {
-  "version": "v261215.07 4:22p",
-  "release": 2215,
-  "sha": "49c65e8765",
-  "fullSha": "49c65e8765d021a55d8a6ad1ded477f7700a6801",
+  "version": "v261215.08 5:32p",
+  "release": 2216,
+  "sha": "91be088579",
+  "fullSha": "91be088579b5757e4a07301f6afe6c953e9f9f6a",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-15T22:22:23+00:00",
-  "commits": [{"sha":"49c65e8765","message":"Woodstock QR page: add tonight's night photo of the Barn House","author":"Almusca"}]
+  "pushedAt": "2026-12-15T23:32:10+00:00",
+  "commits": [{"sha":"91be088579","message":"Woodstock QR page: add BYOB to after-show gathering heading line","author":"Rahul"}]
 }
