@@ -1,12 +1,12 @@
 {
-  "version": "v261216.06 5:29p",
-  "release": 2222,
-  "sha": "772566a94f",
-  "fullSha": "772566a94f1cca24123abb03a9b40913888e69ee",
+  "version": "v261216.07 5:33p",
+  "release": 2223,
+  "sha": "3ef3acc0d2",
+  "fullSha": "3ef3acc0d2aa59eca5441ad389fe9d932e39a95b",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-16T23:29:51+00:00",
-  "commits": [{"sha":"772566a94f","message":"LCIM: hot tub illustration redone from the actual Swim Spa space photo (long swim spa, open cover, deck, coffee hut) — replaces the generic square tub; wide version added for the deck","author":"Almusca"}]
+  "machine": "runnervmee2he",
+  "pushedAt": "2026-12-16T23:33:44+00:00",
+  "commits": [{"sha":"3ef3acc0d2","message":"LCIM: add swimspa-wide.jpg (wide swim spa illustration for the deck; hottub-wide.jpg path serves a stuck 404)","author":"Almusca"}]
 }
