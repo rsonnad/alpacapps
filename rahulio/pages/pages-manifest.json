@@ -1,10 +1,16 @@
 {
-  "generatedAt": "2026-12-16T22:15:35.690Z",
+  "generatedAt": "2026-12-16T22:18:42.824Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
+    {
+      "path": "lcim/deck/mobile.html",
+      "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
+      "section": null,
+      "modifiedAt": "2026-12-16T22:17:38.000Z"
+    },
     {
       "path": "lcim/deck/index.html",
       "title": "The Leonard Cohen Immersion — Concept Deck",
@@ -14,12 +20,6 @@
     {
       "path": "lcim/deck/laptop.html",
       "title": "The Leonard Cohen Immersion — Concept Overview",
-      "section": null,
-      "modifiedAt": "2026-12-16T22:13:46.000Z"
-    },
-    {
-      "path": "lcim/deck/mobile.html",
-      "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
       "section": null,
       "modifiedAt": "2026-12-16T22:13:46.000Z"
     },

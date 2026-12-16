@@ -1,12 +1,12 @@
 {
-  "version": "v261216.03 4:13p",
-  "release": 2219,
-  "sha": "32c05908fc",
-  "fullSha": "32c05908fc8e3c7d2957e9cf3bb821a446a91544",
+  "version": "v261216.04 4:17p",
+  "release": 2220,
+  "sha": "4c7b6207be",
+  "fullSha": "4c7b6207beed8cd8c7fda6a5d59f13d78c145418",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmee2he",
-  "pushedAt": "2026-12-16T22:13:51+00:00",
-  "commits": [{"sha":"32c05908fc","message":"LCIM deck: auto-detect device at deck/ — phones go to the phone version, laptops to the laptop version (laptop.html / mobile.html, ?v= override)","author":"Almusca"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-16T22:17:45+00:00",
+  "commits": [{"sha":"4c7b6207be","message":"LCIM deck: phone version refit for iPhone screens (100dvw/100dvh, no overflow) + small round arrow nav buttons","author":"Almusca"}]
 }
