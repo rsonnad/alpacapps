@@ -1,12 +1,12 @@
 {
-  "version": "v261216.01 5:03a",
-  "release": 2217,
-  "sha": "dce73f7576",
-  "fullSha": "dce73f75768e72329188d91db6aa8d22b43313cb",
+  "version": "v261216.02 1:50p",
+  "release": 2218,
+  "sha": "001a64062b",
+  "fullSha": "001a64062bcac5d98178486c2ab5ca75b30f8cae",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-16T11:03:49+00:00",
-  "commits": [{"sha":"dce73f7576","message":"Woodstock QR page: revert to poster version (Dec 16 6 AM, as directed)","author":"Rahul"}]
+  "pushedAt": "2026-12-16T19:50:12+00:00",
+  "commits": [{"sha":"001a64062b","message":"LCIM: publish the concept deck (laptop + phone versions) under lcim/deck/ and link it from the run-of-show homepage","author":"Almusca"}]
 }

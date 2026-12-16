@@ -1,21 +1,33 @@
 {
-  "generatedAt": "2026-12-16T11:04:33.198Z",
+  "generatedAt": "2026-12-16T19:51:09.820Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
     {
-      "path": "woodstockposter/index.html",
-      "title": "Woodstock Poster — Gillian Welch &amp; David Rawlings, Bearsville Theater, Dec 15–16, 2026",
+      "path": "lcim/deck/index.html",
+      "title": "The Leonard Cohen Immersion — Concept Overview",
       "section": null,
-      "modifiedAt": "2026-12-16T11:03:49.000Z"
+      "modifiedAt": "2026-12-16T19:50:08.000Z"
+    },
+    {
+      "path": "lcim/deck/mobile.html",
+      "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
+      "section": null,
+      "modifiedAt": "2026-12-16T19:50:08.000Z"
     },
     {
       "path": "lcim/index.html",
       "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
       "section": null,
-      "modifiedAt": "2026-12-14T22:46:08.000Z"
+      "modifiedAt": "2026-12-16T19:50:08.000Z"
+    },
+    {
+      "path": "woodstockposter/index.html",
+      "title": "Woodstock Poster — Gillian Welch &amp; David Rawlings, Bearsville Theater, Dec 15–16, 2026",
+      "section": null,
+      "modifiedAt": "2026-12-16T11:03:49.000Z"
     },
     {
       "path": "daveposters/full-poster-comparison.html",
