@@ -13,19 +13,22 @@
   --ink:#232038; --muted:#5c584e; --line:#ddd2b8;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;width:100%;max-width:100dvw;overflow-x:hidden}
 body{
   margin:0;background:var(--indigo);color:var(--ink);
   font-family:Georgia,'Times New Roman',serif;
   -webkit-font-smoothing:antialiased;overflow:hidden;
+  overflow-wrap:break-word;
 }
+img{max-width:100%}
 button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 
 /* Phone column — this deck is designed for a phone, full stop.
    On a wider screen it stays a phone-width column, centred. */
 .phone{
-  position:relative;max-width:480px;margin:0 auto;height:100dvh;
+  position:relative;width:100%;max-width:min(480px,100dvw);margin:0 auto;
+  height:100vh;height:100dvh;
   background:var(--cream);overflow:hidden;
   box-shadow:0 0 60px rgba(0,0,0,.45);
 }
@@ -34,25 +37,28 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .progress{position:absolute;top:0;left:0;height:4px;background:var(--gold);z-index:40;transition:width .4s ease;width:0}
 .topbar{
   position:absolute;top:0;left:0;right:0;z-index:30;
-  display:flex;justify-content:space-between;align-items:center;
-  padding:12px 16px;pointer-events:none;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:10px 12px;pointer-events:none;max-width:100%;
 }
 .topbar .brand{
-  font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
-  color:#fff;background:rgba(35,32,56,.72);padding:8px 12px;border-radius:999px;
+  font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;
+  color:#fff;background:rgba(35,32,56,.72);padding:7px 10px;border-radius:999px;
   backdrop-filter:blur(4px);
+  min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .topbar .count{
-  font-size:14px;letter-spacing:.06em;color:var(--indigo);font-weight:700;
+  font-size:13px;letter-spacing:.04em;color:var(--indigo);font-weight:700;
   background:rgba(251,248,241,.92);border:1px solid var(--line);
-  padding:8px 14px;border-radius:999px;pointer-events:auto;
+  padding:7px 11px;border-radius:999px;pointer-events:auto;
+  flex:0 0 auto;white-space:nowrap;
 }
 
 /* Slides — one column, image full-width at the top, text stacked below */
-.deck{position:relative;height:100%}
+.deck{position:relative;height:100%;width:100%;max-width:100%}
 .slide{
   position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;
-  padding:0 0 150px;-webkit-overflow-scrolling:touch;
+  width:100%;max-width:100%;
+  padding:0 0 96px;-webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;background:var(--cream);
 }
 .slide.active{display:block;animation:in .35s ease both}
@@ -96,6 +102,9 @@ h3{font-size:20px;margin:0 0 6px;font-weight:600;line-height:1.25}
   border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.45;
 }
 .meta .row b{color:var(--gold);font-size:13px;letter-spacing:.14em;text-transform:uppercase;flex:0 0 52px}
+.meta .row span{min-width:0;overflow-wrap:anywhere}
+.fact>div,.stop>div{min-width:0}
+.cost-row span:first-child{min-width:0;overflow-wrap:anywhere}
 .swipe-hint{
   margin-top:22px;display:flex;align-items:center;gap:10px;
   font-size:16px;color:var(--muted);
@@ -126,8 +135,10 @@ h3{font-size:20px;margin:0 0 6px;font-weight:600;line-height:1.25}
 
 /* Songs */
 .songs{margin:18px 0 0;padding:0;list-style:none}
-.songs li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;font-size:21px;line-height:1.3}
+.songs li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;font-size:20px;line-height:1.3;flex-wrap:wrap}
+.songs li span:first-child{min-width:0;overflow-wrap:anywhere}
 .songs li span:last-child{color:var(--gold);font-weight:700;white-space:nowrap;font-size:18px}
+.slide a{overflow-wrap:anywhere;word-break:break-word}
 
 /* Media chips — big enough to read at a glance */
 .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
@@ -152,29 +163,46 @@ h3{font-size:20px;margin:0 0 6px;font-weight:600;line-height:1.25}
 .cost-row.total{background:var(--indigo);color:#fff;border-color:var(--indigo);font-weight:700}
 .cost-row.total .tbd{color:var(--gold2)}
 
-/* Bottom nav — swipe is primary; buttons are big thumb targets */
+/* Bottom nav — swipe is primary; small circular arrow buttons only */
 .nav{
-  position:absolute;left:0;right:0;bottom:0;z-index:30;
-  background:linear-gradient(transparent,var(--cream) 30%);
-  padding:18px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  position:absolute;left:0;right:0;bottom:0;z-index:30;width:100%;max-width:100%;
+  background:linear-gradient(transparent,var(--cream) 38%);
+  padding:14px 14px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
 }
-.segs{display:flex;gap:5px;margin-bottom:12px}
+.segs{display:flex;gap:4px;margin-bottom:6px;width:100%}
 .segs button{
-  flex:1;height:44px;min-height:44px;padding:0;border:0;background:transparent;cursor:pointer;
+  flex:1 1 0;min-width:0;height:32px;min-height:32px;padding:0;border:0;background:transparent;cursor:pointer;
   display:flex;align-items:center;
 }
 .segs button i{display:block;width:100%;height:5px;border-radius:99px;background:#d8cb9f}
 .segs button.done i{background:var(--gold2)}
 .segs button[aria-current="true"] i{background:var(--gold);height:7px}
-.navrow{display:flex;gap:12px;align-items:stretch}
+.navrow{display:flex;justify-content:space-between;align-items:center;width:100%}
 .navrow button{
-  min-height:58px;border-radius:999px;font-size:18px;cursor:pointer;
-  padding:12px 22px;border:1.5px solid var(--indigo);background:var(--paper);color:var(--indigo);
+  width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px;
+  border-radius:50%;font-size:26px;line-height:1;cursor:pointer;
+  padding:0 0 3px;display:grid;place-items:center;
+  border:1.5px solid var(--indigo);background:var(--paper);color:var(--indigo);
 }
-.navrow button.primary{background:var(--indigo);color:#fff;flex:1;font-weight:700}
-.navrow button:disabled{opacity:.35;cursor:default}
-.navrow .prevbtn{flex:0 0 118px}
+.navrow button.primary{background:var(--indigo);color:#fff;font-weight:400}
+.navrow button:disabled{opacity:.3;cursor:default}
 a{color:var(--gold)}
+/* Short / narrow iPhone screens (e.g. 375×667): tighten so the cover fits */
+@media (max-height:700px){
+  .hero img{height:30dvh;min-height:190px}
+  .hero.tall img{height:38dvh;min-height:230px}
+  .cover-slide .hero img{height:26dvh;min-height:190px}
+  .cover-slide h1{font-size:34px}
+  .cover-slide .body{padding-top:12px}
+  .body{padding:16px 20px 6px}
+  h1{font-size:40px} h2{font-size:29px}
+  .lede{font-size:18px}
+}
+@media (max-width:360px){
+  .body{padding-left:18px;padding-right:18px}
+  h1{font-size:38px} .cover-slide h1{font-size:34px}
+  h2{font-size:28px}
+}
 </style>
 </head>
 <body>
@@ -433,8 +461,8 @@ a{color:var(--gold)}
   <nav class="nav" aria-label="Slides">
     <div class="segs" id="segs" role="tablist" aria-label="Go to slide"></div>
     <div class="navrow">
-      <button id="prev" type="button" class="prevbtn">← Prev</button>
-      <button id="next" type="button" class="primary">Next →</button>
+      <button id="prev" type="button" aria-label="Previous slide">‹</button>
+      <button id="next" type="button" class="primary" aria-label="Next slide">›</button>
     </div>
   </nav>
 </div>
@@ -466,7 +494,6 @@ a{color:var(--gold)}
     bar.style.width=((i+1)/slides.length*100)+'%';
     prev.disabled=(i===0);
     next.disabled=(i===slides.length-1);
-    next.textContent=(i===slides.length-1)?'End':'Next →';
   }
   prev.addEventListener('click',function(){go(i-1);});
   next.addEventListener('click',function(){go(i+1);});
