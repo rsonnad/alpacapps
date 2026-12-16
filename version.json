@@ -1,12 +1,12 @@
 {
-  "version": "v261216.04 4:17p",
-  "release": 2220,
-  "sha": "4c7b6207be",
-  "fullSha": "4c7b6207beed8cd8c7fda6a5d59f13d78c145418",
+  "version": "v261216.05 5:18p",
+  "release": 2221,
+  "sha": "edb7e480d8",
+  "fullSha": "edb7e480d8283089c016d5536d31ade014a81730",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-16T22:17:45+00:00",
-  "commits": [{"sha":"4c7b6207be","message":"LCIM deck: phone version refit for iPhone screens (100dvw/100dvh, no overflow) + small round arrow nav buttons","author":"Almusca"}]
+  "pushedAt": "2026-12-16T23:18:03+00:00",
+  "commits": [{"sha":"edb7e480d8","message":"LCIM deck: OG/Twitter sharing tags + custom deck-og.jpg preview on all three deck pages","author":"Almusca"}]
 }
