@@ -1,12 +1,12 @@
 {
-  "version": "v261216.02 1:50p",
-  "release": 2218,
-  "sha": "001a64062b",
-  "fullSha": "001a64062bcac5d98178486c2ab5ca75b30f8cae",
+  "version": "v261216.03 4:13p",
+  "release": 2219,
+  "sha": "32c05908fc",
+  "fullSha": "32c05908fc8e3c7d2957e9cf3bb821a446a91544",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-16T19:50:12+00:00",
-  "commits": [{"sha":"001a64062b","message":"LCIM: publish the concept deck (laptop + phone versions) under lcim/deck/ and link it from the run-of-show homepage","author":"Almusca"}]
+  "machine": "runnervmee2he",
+  "pushedAt": "2026-12-16T22:13:51+00:00",
+  "commits": [{"sha":"32c05908fc","message":"LCIM deck: auto-detect device at deck/ — phones go to the phone version, laptops to the laptop version (laptop.html / mobile.html, ?v= override)","author":"Almusca"}]
 }
