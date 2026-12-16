@@ -1,12 +1,12 @@
 {
-  "version": "v261216.07 5:33p",
-  "release": 2223,
-  "sha": "3ef3acc0d2",
-  "fullSha": "3ef3acc0d2aa59eca5441ad389fe9d932e39a95b",
+  "version": "v261216.08 5:36p",
+  "release": 2224,
+  "sha": "b456a1e649",
+  "fullSha": "b456a1e6496dd305644c64dfbb5dfce6b6b90c2f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmee2he",
-  "pushedAt": "2026-12-16T23:33:44+00:00",
-  "commits": [{"sha":"3ef3acc0d2","message":"LCIM: add swimspa-wide.jpg (wide swim spa illustration for the deck; hottub-wide.jpg path serves a stuck 404)","author":"Almusca"}]
+  "machine": "runnervm5g69j",
+  "pushedAt": "2026-12-16T23:36:47+00:00",
+  "commits": [{"sha":"b456a1e649","message":"LCIM deck: Hot Tub slide now uses the swim spa illustration (from the actual Swim Spa photo) in both laptop and phone versions","author":"Almusca"}]
 }
