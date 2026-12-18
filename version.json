@@ -1,12 +1,12 @@
 {
-  "version": "v261218.05 3:11p",
-  "release": 2229,
-  "sha": "ad08f9d1e4",
-  "fullSha": "ad08f9d1e4f8297ba7a135ff6dc2cff42f2ff12b",
+  "version": "v261218.06 3:52p",
+  "release": 2230,
+  "sha": "319f942ecc",
+  "fullSha": "319f942ecc94246da2b2681407ea14adb13467fe",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-18T21:11:12+00:00",
-  "commits": [{"sha":"ad08f9d1e4","message":"LCIM deck: lighter optimized files (images resized to display size + recompressed) — laptop 2.67MB, phone 2.44MB","author":"Almusca"}]
+  "pushedAt": "2026-12-18T21:52:21+00:00",
+  "commits": [{"sha":"319f942ecc","message":"Table-chew page: add Analysis context section at the top","author":"Muse (Almusca)"}]
 }
