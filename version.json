@@ -1,12 +1,12 @@
 {
-  "version": "v261218.06 3:52p",
-  "release": 2230,
-  "sha": "319f942ecc",
-  "fullSha": "319f942ecc94246da2b2681407ea14adb13467fe",
+  "version": "v261218.07 4:15p",
+  "release": 2231,
+  "sha": "43b3c243ee",
+  "fullSha": "43b3c243eecf729f59c3001dea9ba79357b96251",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-18T21:52:21+00:00",
-  "commits": [{"sha":"319f942ecc","message":"Table-chew page: add Analysis context section at the top","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-18T22:15:12+00:00",
+  "commits": [{"sha":"43b3c243ee","message":"Table-chew page: full width, remove the 960px wrapper constraint","author":"Muse (Almusca)"}]
 }
