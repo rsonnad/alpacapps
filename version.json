@@ -1,12 +1,12 @@
 {
-  "version": "v261218.03 2:31p",
-  "release": 2227,
-  "sha": "8a8aff1e59",
-  "fullSha": "8a8aff1e5932913e8c0794eedbb7f92e5e819cf8",
+  "version": "v261218.04 2:59p",
+  "release": 2228,
+  "sha": "21199ad84c",
+  "fullSha": "21199ad84c88d429bda0bdf35bbc9838b07f4bcf",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-18T20:31:56+00:00",
-  "commits": [{"sha":"8a8aff1e59","message":"Table-chew: drop image-generation metadata file","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-18T20:59:47+00:00",
+  "commits": [{"sha":"21199ad84c","message":"Tesla poller: Brisa Branca priority tracking + on-site/off-site status","author":"Muse (Almusca)"}]
 }
