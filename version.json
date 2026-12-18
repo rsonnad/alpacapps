@@ -1,12 +1,12 @@
 {
-  "version": "v261216.08 5:36p",
-  "release": 2224,
-  "sha": "b456a1e649",
-  "fullSha": "b456a1e6496dd305644c64dfbb5dfce6b6b90c2f",
+  "version": "v261218.01 2:25p",
+  "release": 2225,
+  "sha": "6e721350b5",
+  "fullSha": "6e721350b58c4b21f7237a8ef1941308531b61bd",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervm5g69j",
-  "pushedAt": "2026-12-16T23:36:47+00:00",
-  "commits": [{"sha":"b456a1e649","message":"LCIM deck: Hot Tub slide now uses the swim spa illustration (from the actual Swim Spa photo) in both laptop and phone versions","author":"Almusca"}]
+  "machine": "runnervmee2he",
+  "pushedAt": "2026-12-18T20:25:37+00:00",
+  "commits": [{"sha":"6e721350b5","message":"Dependency audit baseline: owner extension 30 days to 2027-01-17 (Rahul, 2026-12-18)","author":"Muse (Almusca)"}]
 }
