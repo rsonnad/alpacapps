@@ -13,6 +13,18 @@
  *                     = 'unverified' car is awake but was not fetched this cycle,
  *                                    so it may have moved since location_fix_at
  *   Carried/unverified rows cost no API call.
+ * - TESLA_PRIORITY_VEHICLES (default Brisa Branca, 2026-12-18) are tracked cars
+ *   fetched EVERY cycle while Tesla reports them online, from their own explicit
+ *   monthly allowance (TESLA_PRIORITY_DATA_BUDGET, spread evenly per Chicago day,
+ *   unused days roll forward). The one exception: right after a fetch shows the
+ *   car parked, the next fetch waits PRIORITY_PARKED_RECHECK_MS (30 min) so a
+ *   parked car can fall asleep. When the day's allowance is used up the car falls
+ *   back to normal tracked behaviour on the shared pool. Priority fetches are
+ *   tagged metadata.priority=true in api_usage_log and excluded from the shared
+ *   pacing below, so the other cars keep their cadence.
+ * - Every history row carries site_status ('on_site' | 'off_site') from its
+ *   latitude/longitude vs the Playhouse geofence (SITE_LAT/SITE_LON/SITE_RADIUS_M).
+ *   Arrivals and departures are logged as "Site transition".
  * - TESLA_DAILY_VEHICLES (default Cygnus) get one vehicle_data per day, only
  *   when Tesla already reports them online (never woken).
  * - Every other vehicle gets no vehicle_data call at all.
@@ -47,6 +59,23 @@ const nameList = (v) => String(v).split(',').map(n => n.trim().toLowerCase()).fi
 // Names match vehicles.name, case-insensitive.
 const TESLA_TRACKED_VEHICLES = nameList(process.env.TESLA_TRACKED_VEHICLES ?? 'Casper,Sloop,Brisa Branca');
 const TESLA_DAILY_VEHICLES = nameList(process.env.TESLA_DAILY_VEHICLES ?? 'Cygnus');
+// Priority cars: fetched every cycle while online, from their own allowance.
+const TESLA_PRIORITY_VEHICLES = nameList(process.env.TESLA_PRIORITY_VEHICLES ?? 'Brisa Branca');
+// Monthly vehicle_data calls reserved for priority cars, ON TOP of TESLA_MONTHLY_TARGET.
+// Default 450 keeps target + reserve (4,450) under the WARN line (90% of 5,000 = 4,500).
+// Full 15-min coverage of one car online all day would need ~3,000.
+const TESLA_PRIORITY_DATA_BUDGET = parseInt(process.env.TESLA_PRIORITY_DATA_BUDGET || '450');
+// After a fetch shows a priority car parked, wait this long before the next fetch
+// (lets it sleep; a sleeping car cannot move). 0 = fetch every cycle regardless.
+const PRIORITY_PARKED_RECHECK_MS = parseInt(process.env.PRIORITY_PARKED_RECHECK_MS || '1800000'); // 30 min
+
+// Site geofence: Alpaca Playhouse, 160 Still Forest Dr, Cedar Creek TX. Center is
+// the centroid of the parcel corners in devcontrol/devdocs/SITE-PLAN-PIPELINE.md;
+// every corner is 67 m from it, so 150 m covers the parcel plus ~80 m for GPS
+// error and parking on Still Forest Dr.
+const SITE_LAT = parseFloat(process.env.SITE_LAT || '30.131046');
+const SITE_LON = parseFloat(process.env.SITE_LON || '-97.460232');
+const SITE_RADIUS_M = parseFloat(process.env.SITE_RADIUS_M || '150');
 const DAILY_TIMEZONE = process.env.DAILY_TIMEZONE || 'America/Chicago';
 
 // Monthly pacing target: ALL Tesla calls we log (list + vehicle_data + token refresh).
@@ -155,6 +184,59 @@ async function getThrottleState() {
   return { tier, count, pct };
 }
 
+// Priority allowance: vehicle_data calls tagged metadata.priority=true.
+function dayStartIso(ms, tz = DAILY_TIMEZONE) {
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' })
+    .formatToParts(new Date(ms)).find(p => p.type === 'timeZoneName').value; // "GMT-06:00"
+  return new Date(`${localDay(ms)}T00:00:00${off === 'GMT' ? 'Z' : off.slice(3)}`).toISOString();
+}
+
+async function countPriorityCalls(sinceIso) {
+  const { count, error } = await supabase
+    .from('api_usage_log')
+    .select('*', { count: 'exact', head: true })
+    .eq('vendor', 'tesla')
+    .eq('endpoint', 'vehicle_data')
+    .eq('metadata->>priority', 'true')
+    .gte('created_at', sinceIso);
+  if (error) throw error;
+  return count || 0;
+}
+
+// Returns { month, today, allowanceToday, left } or null when unavailable.
+// allowanceToday = what is left of the month's reserve (before today) / days left.
+async function getPriorityState(now = Date.now()) {
+  if (!TESLA_PRIORITY_VEHICLES.length || TESLA_PRIORITY_DATA_BUDGET <= 0) return null;
+  try {
+    const month = await countPriorityCalls(new Date(monthBounds(new Date(now)).start).toISOString());
+    const today = await countPriorityCalls(dayStartIso(now));
+    const daysLeft = Math.max(1, Math.ceil((monthBounds(new Date(now)).end - now) / 86400000));
+    const beforeToday = Math.max(0, month - today);
+    const allowanceToday = Math.max(0, (TESLA_PRIORITY_DATA_BUDGET - beforeToday) / daysLeft);
+    const left = Math.max(0, Math.min(allowanceToday - today, TESLA_PRIORITY_DATA_BUDGET - month));
+    return { month, today, allowanceToday, left };
+  } catch (err) {
+    log('warn', 'Failed to read priority usage; priority cars use the shared pool this cycle', { error: err.message });
+    return null;
+  }
+}
+
+// ============================================
+// Site geofence
+// ============================================
+function distanceM(lat1, lon1, lat2, lon2) {
+  const rad = (d) => d * Math.PI / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+}
+
+function siteStatus(lat, lon) {
+  if (lat == null || lon == null) return null;
+  return distanceM(SITE_LAT, SITE_LON, lat, lon) <= SITE_RADIUS_M ? 'on_site' : 'off_site';
+}
+
 // ============================================
 // vehicle_data pacing (credit balance)
 // ============================================
@@ -182,10 +264,13 @@ function canSpend(must) {
 // ============================================
 function roleFor(name) {
   const n = String(name || '').trim().toLowerCase();
+  if (TESLA_PRIORITY_VEHICLES.includes(n)) return 'priority';
   if (TESLA_TRACKED_VEHICLES.includes(n)) return 'tracked';
   if (TESLA_DAILY_VEHICLES.includes(n)) return 'daily';
   return null;
 }
+
+const hasHistory = (role) => role === 'tracked' || role === 'priority';
 
 function localDay(ms) {
   return new Date(ms).toLocaleDateString('en-CA', { timeZone: DAILY_TIMEZONE });
@@ -194,7 +279,7 @@ function localDay(ms) {
 // ============================================
 // Tesla Fleet API Helper
 // ============================================
-async function teslaApi(accessToken, path, apiBase = DEFAULT_FLEET_API_BASE) {
+async function teslaApi(accessToken, path, apiBase = DEFAULT_FLEET_API_BASE, meta = {}) {
   const response = await fetch(`${apiBase}${path}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -208,7 +293,7 @@ async function teslaApi(accessToken, path, apiBase = DEFAULT_FLEET_API_BASE) {
     : path.includes('/wake_up') ? 'wake_up'
     : path;
   // fire-and-forget; we don't want to delay the poll on logging
-  logTeslaCall(endpointLabel, { status: response.status, path });
+  logTeslaCall(endpointLabel, { status: response.status, path, ...meta });
   // Bust cache so kill-switch sees fresh count
   usageCache.checkedAt = 0;
 
@@ -456,6 +541,8 @@ function parseVehicleState(data) {
     longitude: ds.longitude ?? null,
     speed_mph: ds.speed ?? null,
     heading: ds.heading ?? null,
+    shift_state: ds.shift_state ?? null,
+    site_status: siteStatus(ds.latitude, ds.longitude),
     tpms_fl_psi: vs.tpms_pressure_fl != null ? Math.round(vs.tpms_pressure_fl * 14.5038) : null,
     tpms_fr_psi: vs.tpms_pressure_fr != null ? Math.round(vs.tpms_pressure_fr * 14.5038) : null,
     tpms_rl_psi: vs.tpms_pressure_rl != null ? Math.round(vs.tpms_pressure_rl * 14.5038) : null,
@@ -528,6 +615,7 @@ function observedRow(vehicleId, state, nowIso) {
     sentry_mode: b(state.sentry_mode),
     latitude: state.latitude,
     longitude: state.longitude,
+    site_status: state.site_status,
     speed_mph: state.speed_mph,
     heading: state.heading,
     software_version: state.software_version,
@@ -553,6 +641,7 @@ function carriedRow(vehicleId, vehicleState, lastState, source, nowIso) {
     location_fix_at: ls.fetched_at || null,
     latitude: ls.latitude ?? null,
     longitude: ls.longitude ?? null,
+    site_status: siteStatus(ls.latitude, ls.longitude),
     heading: ls.heading ?? null,
   };
 }
@@ -593,6 +682,13 @@ function fetchWant(role, ls, now) {
     return fixAt && localDay(fixAt) === localDay(now) ? null : { tier: 1, must: true };
   }
   if (fixAt && fixAge < POLL_INTERVAL_MS / 2) return null; // just fetched
+  if (role === 'priority') {
+    // Treat as moving unless the last fetch proved it parked (and it hasn't slept since).
+    const parked = !(ls?.speed_mph > 0) && (!ls?.shift_state || ls.shift_state === 'P');
+    if (fixAt && parked && !ls?.slept_since_fix
+        && fixAge < PRIORITY_PARKED_RECHECK_MS - POLL_INTERVAL_MS / 2) return null;
+    return { tier: -1, must: true };
+  }
   if (ls?.speed_mph > 0) return { tier: 0, must: true };   // last seen driving
   if (!fixAt || ls?.slept_since_fix) return { tier: 1, must: false }; // woke since last fix
   if (fixAge >= IDLE_DATA_INTERVAL_MS) return { tier: 2, must: false }; // awake, parked, stale
@@ -609,7 +705,7 @@ async function setVehicle(id, fields) {
 // ============================================
 // Poll a single account
 // ============================================
-async function pollAccount(account, { dataEnabled }) {
+async function pollAccount(account, { dataEnabled, prio }) {
   // Skip accounts that need re-authorization
   if (account.needs_reauth) {
     log('warn', 'Account needs re-auth, skipping', { accountId: account.id, owner: account.owner_name });
@@ -703,18 +799,28 @@ async function pollAccount(account, { dataEnabled }) {
       const fields = { vehicle_state: v.state };
       if (ls.fetched_at && !ls.slept_since_fix) fields.last_state = { ...ls, slept_since_fix: true };
       await setVehicle(dbVehicle.id, fields);
-      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, v.state, ls, 'carried', nowIso));
+      if (hasHistory(role)) rows.push(carriedRow(dbVehicle.id, v.state, ls, 'carried', nowIso));
       summary[dbVehicle.name] = v.state;
       continue;
     }
 
     // Online
-    const want = role ? fetchWant(role, ls, now) : null;
+    let want = role ? fetchWant(role, ls, now) : null;
+    let priority = false;
+    if (want && role === 'priority') {
+      if (prio && prio.left >= 1) {
+        prio.left -= 1; // reserve it now; refunded below if the fetch is not made
+        priority = true;
+      } else {
+        want = fetchWant('tracked', ls, now); // allowance spent: shared pool, normal rules
+        if (prio) summary[`${dbVehicle.name} allowance`] = 'used up today';
+      }
+    }
     if (want) {
-      candidates.push({ v, dbVehicle, role, ls, ...want, fixAt: ls.fetched_at ? Date.parse(ls.fetched_at) : 0 });
+      candidates.push({ v, dbVehicle, role, ls, ...want, priority, fixAt: ls.fetched_at ? Date.parse(ls.fetched_at) : 0 });
     } else {
       await setVehicle(dbVehicle.id, { vehicle_state: 'online' });
-      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
+      if (hasHistory(role)) rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
       summary[dbVehicle.name] = role ? 'online (no fetch due)' : 'online (not tracked)';
     }
   }
@@ -723,26 +829,28 @@ async function pollAccount(account, { dataEnabled }) {
   candidates.sort((a, b) => a.tier - b.tier || a.fixAt - b.fixAt);
   for (const c of candidates) {
     const { v, dbVehicle, role, ls } = c;
-    if (!dataEnabled || !canSpend(c.must)) {
+    if (!dataEnabled || (!c.priority && !canSpend(c.must))) {
+      if (c.priority) prio.left += 1;
       await setVehicle(dbVehicle.id, { vehicle_state: 'online' });
-      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
+      if (hasHistory(role)) rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
       summary[dbVehicle.name] = `online (waiting for budget, tier ${c.tier})`;
       continue;
     }
 
-    dataCredit -= 1;
+    if (!c.priority) dataCredit -= 1; // priority fetches spend their own allowance
     await new Promise(r => setTimeout(r, API_DELAY_MS));
     const endpoints = ['location_data', 'charge_state', 'climate_state', 'vehicle_state', 'drive_state'];
     if (!dbVehicle.vehicle_config) endpoints.push('vehicle_config'); // one-time, same call
     try {
       const vehicleData = await retryOn401(account, (token) =>
-        teslaApi(token, `/api/1/vehicles/${v.id}/vehicle_data?endpoints=${encodeURIComponent(endpoints.join(';'))}`, apiBase)
+        teslaApi(token, `/api/1/vehicles/${v.id}/vehicle_data?endpoints=${encodeURIComponent(endpoints.join(';'))}`, apiBase,
+          c.priority ? { priority: true, vehicle_id: dbVehicle.id } : {})
       );
 
       if (vehicleData.sleeping) {
         // Fell asleep between the list and data calls
         await setVehicle(dbVehicle.id, { vehicle_state: 'asleep', last_state: { ...ls, slept_since_fix: true } });
-        if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'asleep', ls, 'carried', nowIso));
+        if (hasHistory(role)) rows.push(carriedRow(dbVehicle.id, 'asleep', ls, 'carried', nowIso));
         summary[dbVehicle.name] = 'asleep (fetch missed)';
         continue;
       }
@@ -752,10 +860,17 @@ async function pollAccount(account, { dataEnabled }) {
       if (vehicleData.response?.vehicle_config) fields.vehicle_config = vehicleData.response.vehicle_config;
       await setVehicle(dbVehicle.id, fields);
       rows.push(observedRow(dbVehicle.id, state, nowIso));
-      summary[dbVehicle.name] = `fetched (tier ${c.tier}, battery ${state.battery_level}%)`;
+      summary[dbVehicle.name] = `fetched (tier ${c.tier}${c.priority ? ', priority' : ''}, battery ${state.battery_level}%, ${state.site_status || 'no fix'})`;
+      if (ls.site_status && state.site_status && ls.site_status !== state.site_status) {
+        log('info', 'Site transition', {
+          name: dbVehicle.name, vehicle_id: dbVehicle.id,
+          event: state.site_status === 'on_site' ? 'arrived' : 'left',
+          between: [ls.fetched_at || null, nowIso],
+        });
+      }
     } catch (err) {
       log('error', 'Vehicle data fetch failed', { name: dbVehicle.name, error: err.message });
-      if (role === 'tracked') rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
+      if (hasHistory(role)) rows.push(carriedRow(dbVehicle.id, 'online', ls, 'unverified', nowIso));
       if (err.terminal) {
         await markNeedsReauth(account.id, err.message);
         break;
@@ -797,7 +912,9 @@ async function pollAllAccounts() {
 
     usageCache.checkedAt = 0; // fresh count for pacing
     const { tier, count, pct } = await getThrottleState();
-    const pace = addCycleCredit(count, accounts.length);
+    const prio = await getPriorityState();
+    // Shared pacing ignores priority calls: they have their own reserve.
+    const pace = addCycleCredit(count - (prio?.month || 0), accounts.length);
     const dataEnabled = tier === 'normal';
     log(tier === 'normal' ? 'info' : 'warn', `Tesla usage this month [${tier}]`, {
       thisMonthCalls: count,
@@ -808,11 +925,17 @@ async function pollAllAccounts() {
       dataBudgetLeft: pace.budgetLeft,
       credit: Number(dataCredit.toFixed(2)),
       dataEnabled,
+      priority: prio && {
+        monthCalls: prio.month,
+        reserve: TESLA_PRIORITY_DATA_BUDGET,
+        todayCalls: prio.today,
+        todayAllowance: Number(prio.allowanceToday.toFixed(1)),
+      },
     });
 
     for (const account of accounts) {
       try {
-        await pollAccount(account, { dataEnabled });
+        await pollAccount(account, { dataEnabled, prio });
       } catch (err) {
         log('error', 'Account poll failed', { accountId: account.id, owner: account.owner_name, error: err.message });
       }
@@ -835,6 +958,10 @@ async function main() {
     pollInterval: `${POLL_INTERVAL_MS / 1000}s`,
     trackedVehicles: TESLA_TRACKED_VEHICLES,
     dailyVehicles: TESLA_DAILY_VEHICLES,
+    priorityVehicles: TESLA_PRIORITY_VEHICLES,
+    priorityDataBudget: TESLA_PRIORITY_DATA_BUDGET,
+    priorityParkedRecheck: `${PRIORITY_PARKED_RECHECK_MS / 1000}s`,
+    site: { lat: SITE_LAT, lon: SITE_LON, radiusM: SITE_RADIUS_M },
     monthlyTarget: TESLA_MONTHLY_TARGET,
     idleDataInterval: `${IDLE_DATA_INTERVAL_MS / 1000}s`,
     monthlyCallCap: TESLA_MONTHLY_CALL_CAP,
@@ -855,6 +982,12 @@ async function main() {
   }
 
   log('info', `Connected to Supabase. ${count || 0} active account(s) with tokens.`);
+  if (TESLA_MONTHLY_TARGET + TESLA_PRIORITY_DATA_BUDGET > TESLA_MONTHLY_CALL_CAP * TESLA_WARN_PCT) {
+    log('warn', 'TESLA_MONTHLY_TARGET + TESLA_PRIORITY_DATA_BUDGET exceeds the WARN line; vehicle_data will stop late in the month', {
+      planned: TESLA_MONTHLY_TARGET + TESLA_PRIORITY_DATA_BUDGET,
+      warnLine: Math.floor(TESLA_MONTHLY_CALL_CAP * TESLA_WARN_PCT),
+    });
+  }
 
   setInterval(pollAllAccounts, POLL_INTERVAL_MS);
   await pollAllAccounts(); // Run immediately

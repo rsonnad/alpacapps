@@ -12,7 +12,7 @@ const SNAPSHOT_COLS = [
   'latitude', 'longitude', 'speed_mph', 'heading', 'software_version',
   'tpms_fl_psi', 'tpms_fr_psi', 'tpms_rl_psi', 'tpms_rr_psi',
   'doors_open', 'windows_open', 'full_state',
-  'location_source', 'location_fix_at',
+  'location_source', 'location_fix_at', 'site_status',
 ];
 const MAX_BATCH = 50;
 
