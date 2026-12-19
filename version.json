@@ -1,12 +1,12 @@
 {
-  "version": "v261218.10 7:14p",
-  "release": 2234,
-  "sha": "1472629084",
-  "fullSha": "14726290848896d94d6a1a4262210d7f1621f821",
+  "version": "v261218.11 7:18p",
+  "release": 2235,
+  "sha": "95ed83a9ef",
+  "fullSha": "95ed83a9efab0a5a23a0062115d711ba158bec72",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T01:14:20+00:00",
-  "commits": [{"sha":"1472629084","message":"Ryman invitation: add rahulio testimonial (last, after Grateful Web)","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-19T01:18:26+00:00",
+  "commits": [{"sha":"95ed83a9ef","message":"LC Immersion run of show: apply Dec 18 brainstorm — Skyloft opening segment 2 (Tibetan monks video, earliest poetry), Night of Santiago to Sauna (off Sky Balcony), Gypsy Wife + interactive Dance Me in Garage, Tower of Song (Tom Jones) in Shower Tower, Famous Blue Raincoat at backyard fire pit in Farewell, new Art Car (Steer Your Way) and Parking Lot (You Got Me Singing) segments, Notes section","author":"Muse (Almusca)"}]
 }

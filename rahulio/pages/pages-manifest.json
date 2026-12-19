@@ -1,10 +1,16 @@
 {
-  "generatedAt": "2026-12-19T01:15:11.483Z",
+  "generatedAt": "2026-12-19T01:19:38.169Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
+    {
+      "path": "lcim/index.html",
+      "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
+      "section": null,
+      "modifiedAt": "2026-12-19T01:18:26.000Z"
+    },
     {
       "path": "ryman-show/index.html",
       "title": "Ryman Auditorium — Gillian Welch &amp; David Rawlings, March 29, 2027",
@@ -34,12 +40,6 @@
       "title": "The Leonard Cohen Immersion — Concept Deck",
       "section": null,
       "modifiedAt": "2026-12-16T23:17:59.000Z"
-    },
-    {
-      "path": "lcim/index.html",
-      "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
-      "section": null,
-      "modifiedAt": "2026-12-16T19:50:08.000Z"
     },
     {
       "path": "woodstockposter/index.html",
