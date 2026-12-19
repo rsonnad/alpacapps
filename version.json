@@ -1,12 +1,12 @@
 {
-  "version": "v261219.06 11:06a",
-  "release": 2243,
-  "sha": "1925ef05bc",
-  "fullSha": "1925ef05bcdd104eb256c0752d8de47df637204a",
+  "version": "v261219.07 11:59a",
+  "release": 2244,
+  "sha": "319e9e3c5b",
+  "fullSha": "319e9e3c5b751b1bda67931dc74266802bfdcf34",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-143-244",
-  "pushedAt": "2026-12-19T17:06:03+00:00",
-  "commits": [{"sha":"1925ef05bc","message":"Ryman invitation: add small Nashville highlights section under the intro (Lower Broadway, Country Music Hall of Fame, hot chicken, the Parthenon — Wikimedia Commons photos, credited in footer)","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-130-52",
+  "pushedAt": "2026-12-19T17:59:58+00:00",
+  "commits": [{"sha":"319e9e3c5b","message":"Ryman invitation: header now reads as an invitation (cordially line, host, weekend dates, RSVP button, photos inside the header), invite block restyled as a short formal card with the Ryman illustration, Nashville section expanded to 8 highlights + practical notes (4 new Wikimedia Commons photos, credited)","author":"Almusca"}]
 }
