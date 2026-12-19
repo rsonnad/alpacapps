@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T19:45:32.290Z",
+  "generatedAt": "2026-12-19T19:52:59.512Z",
   "sections": [
     "E-2 Visa",
     "Projects"
@@ -9,13 +9,31 @@
       "path": "lcim/concept/index.html",
       "title": "The Leonard Cohen Immersion — Concept Overview",
       "section": null,
-      "modifiedAt": "2026-12-19T19:37:01.000Z"
+      "modifiedAt": "2026-12-19T19:51:18.000Z"
+    },
+    {
+      "path": "lcim/index.html",
+      "title": "The Leonard Cohen Immersion",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:51:18.000Z"
+    },
+    {
+      "path": "lcim/lcrunofshow/index.html",
+      "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:51:18.000Z"
+    },
+    {
+      "path": "lcim/relatedcontent/index.html",
+      "title": "The Leonard Cohen Immersion — Related Content",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:51:18.000Z"
     },
     {
       "path": "lcim/deck/index.html",
       "title": "The Leonard Cohen Immersion — Concept Deck",
       "section": null,
-      "modifiedAt": "2026-12-19T19:37:01.000Z"
+      "modifiedAt": "2026-12-19T19:49:28.000Z"
     },
     {
       "path": "lcim/deck/laptop.html",
@@ -26,24 +44,6 @@
     {
       "path": "lcim/deck/mobile.html",
       "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
-      "section": null,
-      "modifiedAt": "2026-12-19T19:37:01.000Z"
-    },
-    {
-      "path": "lcim/index.html",
-      "title": "The Leonard Cohen Immersion",
-      "section": null,
-      "modifiedAt": "2026-12-19T19:37:01.000Z"
-    },
-    {
-      "path": "lcim/lcrunofshow/index.html",
-      "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
-      "section": null,
-      "modifiedAt": "2026-12-19T19:37:01.000Z"
-    },
-    {
-      "path": "lcim/relatedcontent/index.html",
-      "title": "The Leonard Cohen Immersion — Related Content",
       "section": null,
       "modifiedAt": "2026-12-19T19:37:01.000Z"
     },

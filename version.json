@@ -1,12 +1,12 @@
 {
-  "version": "v261219.13 1:40p",
-  "release": 2250,
-  "sha": "8e05ce5e65",
-  "fullSha": "8e05ce5e650acba465595c77797a91d295aa0dca",
+  "version": "v261219.14 1:51p",
+  "release": 2251,
+  "sha": "e791423c19",
+  "fullSha": "e791423c191b344af3f81441f718d16710088bb7",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T19:40:58Z",
-  "commits": [{"sha":"8e05ce5e65","message":"Ryman invitation: fresher faces in the header illustration - Dave, Gil and Paul redrawn rested and vibrant (no longer old/tired/sweaty), same composition, banner lettering and Ryman front unchanged; img/duo.jpg same-name swap + img/og.jpg regenerated from the new composite (Rahul, Dec 19)","author":"Rahul"}]
+  "pushedAt": "2026-12-19T19:51:39Z",
+  "commits": [{"sha":"e791423c19","message":"Ryman invitation: header illustration revision 2 — current ages, softer poster style (P0043)","author":"Rahul"}]
 }
