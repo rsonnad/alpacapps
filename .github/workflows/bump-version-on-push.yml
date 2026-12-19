@@ -90,9 +90,15 @@ jobs:
             test ! -L "$RUNNER_TEMP/generated-site-assets/$file"
             cp -- "$RUNNER_TEMP/generated-site-assets/$file" "$file"
           done
+      # Supabase is best effort here: if record_release_event is slow or down,
+      # the script computes the version locally and the last step of this job
+      # retries the recording after the site artifact is built.
+      # A Supabase outage must never block a deploy.
       - name: Bump version (REST API + HTML + version.json)
+        id: bump
         if: github.event_name == 'push'
         env:
+          RELEASE_PENDING_FILE: ${{ runner.temp }}/release-event-pending.json
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RELEASE_PUSH_SHA: ${{ needs.build.outputs.source_sha }}
@@ -103,6 +109,16 @@ jobs:
           RELEASE_PUSHED_AT: ${{ github.event.head_commit.timestamp }}
           RELEASE_SOURCE: github-main-push
         run: ./scripts/bump-version.sh --model ci
+      - name: Keep deferred release event for manual replay
+        if: steps.bump.outputs.pending == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-event-pending
+          path: ${{ runner.temp }}/release-event-pending.json
+          if-no-files-found: error
+          retention-days: 7
+          # Manual replay if the retry below also fails: download this artifact and run
+          #   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... scripts/record-release-event.sh release-event-pending.json
       - name: Commit and push version bump
         id: release
         env:
@@ -146,6 +162,17 @@ jobs:
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: ${{ runner.temp }}/pages-site
+      # Only runs when the bump had to defer the release event. Bounded retry,
+      # never fails the job: the site is already built and will deploy either way.
+      - name: Retry deferred release event (non-blocking)
+        if: steps.bump.outputs.pending == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RECORD_RETRY_BUDGET: '150'
+        run: ./scripts/record-release-event.sh "$RUNNER_TEMP/release-event-pending.json"
 
   deploy:
     needs: release

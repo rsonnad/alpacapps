@@ -35,8 +35,10 @@ done
 # ── resolve Supabase API credentials ────────────────────────────────
 SUPABASE_URL="${SUPABASE_URL:-}"
 SUPABASE_SERVICE_ROLE_KEY="${SUPABASE_SERVICE_ROLE_KEY:-}"
-[ -z "$SUPABASE_URL" ] && { echo "ERROR: SUPABASE_URL is required" >&2; exit 1; }
-[ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && { echo "ERROR: SUPABASE_SERVICE_ROLE_KEY is required" >&2; exit 1; }
+# Missing credentials no longer block a deploy: the RPC is skipped and the
+# version is computed locally (see step 1).
+[ -z "$SUPABASE_URL" ] && echo "WARN: SUPABASE_URL is not set; release event will be deferred" >&2
+[ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && echo "WARN: SUPABASE_SERVICE_ROLE_KEY is not set; release event will be deferred" >&2
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$PROJECT_ROOT"
@@ -116,58 +118,101 @@ payload = {
 print(json.dumps(payload))
 " "$PUSH_SHA" "$BRANCH" "$FROM_SHA" "$TO_SHA" "$PUSHED_AT" "$ACTOR" "$SOURCE" "$MODEL" "$MACHINE" "$META" "$COMMITS_FOR_DB")
 
-echo "Recording release event via REST API..."
-API_RESULT=$(curl -s -w "\n%{http_code}" -X POST \
-  "${SUPABASE_URL}/rest/v1/rpc/record_release_event" \
-  -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-  -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
-  -H "Content-Type: application/json" \
-  -H "Prefer: return=representation" \
-  -d "$RPC_PAYLOAD")
+# A static-site deploy must never be blocked by Supabase. Try the RPC briefly;
+# if Supabase is slow or down, compute the version locally from the committed
+# version.json and hand the event to a later, non-blocking CI job
+# (scripts/record-release-event.sh, last step of the release job) via $RELEASE_PENDING_FILE.
+RPC_MAX_TIME="${RELEASE_RPC_MAX_TIME:-20}"
+RPC_ATTEMPTS="${RELEASE_RPC_ATTEMPTS:-3}"
+{ [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; } && RPC_ATTEMPTS=0
+PENDING_FILE="${RELEASE_PENDING_FILE:-}"
+RECORDED=false
+SEQ=""; VER=""; R_AT=""; R_ACT=""; R_SRC=""
 
-HTTP_CODE=$(echo "$API_RESULT" | tail -1)
-API_BODY=$(echo "$API_RESULT" | sed '$d')
+parse_field() { python3 -c "import json,sys; d=json.load(sys.stdin); v=d.get(sys.argv[1]); print('' if v is None else v)" "$1" 2>/dev/null || true; }
 
-if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
-  echo "ERROR: Supabase RPC failed (HTTP $HTTP_CODE)" >&2
-  echo "Response: $API_BODY" >&2
-  exit 1
+echo "Recording release event via REST API (up to $RPC_ATTEMPTS tries, ${RPC_MAX_TIME}s each)..."
+for attempt in $(seq 1 "$RPC_ATTEMPTS"); do
+  API_RESULT=$(curl -sS --max-time "$RPC_MAX_TIME" -w "\n%{http_code}" -X POST \
+    "${SUPABASE_URL}/rest/v1/rpc/record_release_event" \
+    -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+    -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+    -H "Content-Type: application/json" \
+    -H "Prefer: return=representation" \
+    -d "$RPC_PAYLOAD" 2>&1) || true
+  HTTP_CODE=$(echo "$API_RESULT" | tail -1)
+  API_BODY=$(echo "$API_RESULT" | sed '$d')
+  if [[ "$HTTP_CODE" =~ ^2[0-9][0-9]$ ]]; then
+    SEQ=$(echo "$API_BODY" | parse_field seq)
+    VER=$(echo "$API_BODY" | parse_field display_version)
+    R_AT=$(echo "$API_BODY" | parse_field pushed_at)
+    R_ACT=$(echo "$API_BODY" | parse_field actor_login)
+    R_SRC=$(echo "$API_BODY" | parse_field source)
+    if [ -n "$VER" ] && [ -n "$SEQ" ]; then RECORDED=true; break; fi
+  fi
+  echo "WARN: release RPC attempt $attempt failed (HTTP $HTTP_CODE): $(echo "$API_BODY" | head -c 300)" >&2
+  [ "$attempt" -lt "$RPC_ATTEMPTS" ] && sleep $((attempt * 5))
+done
+
+if [ "$RECORDED" != true ]; then
+  # Local fallback: same vYYMMDD.NN H:MMa format (America/Chicago), counter and
+  # release number continued from the committed version.json.
+  IFS=$'\t' read -r VER SEQ < <(python3 - "$PUSHED_AT" "$PROJECT_ROOT/version.json" <<'PYEOF'
+import json, sys, re
+from datetime import datetime
+from zoneinfo import ZoneInfo
+ts = datetime.fromisoformat(sys.argv[1].replace('Z', '+00:00')).astimezone(ZoneInfo('America/Chicago'))
+day = ts.strftime('%y%m%d')
+try:
+    prev = json.load(open(sys.argv[2]))
+except Exception:
+    prev = {}
+m = re.match(r'v(\d{6})\.(\d+)', str(prev.get('version', '')))
+nn = int(m.group(2)) + 1 if m and m.group(1) == day else 1
+rel = prev.get('release')
+rel = rel + 1 if isinstance(rel, int) else 0
+hour = ts.hour % 12 or 12
+print(f"v{day}.{nn:02d} {hour}:{ts.minute:02d}{'a' if ts.hour < 12 else 'p'}\t{rel}")
+PYEOF
+  )
+  echo "WARN: Supabase unavailable; using local version $VER (release $SEQ). Deploy continues; event recording deferred." >&2
+  echo "::warning title=Release event deferred::Supabase record_release_event failed; shipped $VER without it. A later CI step will retry."
+  if [ -n "$PENDING_FILE" ]; then
+    python3 -c "
+import json, sys
+json.dump({'payload': json.loads(sys.argv[1]), 'display_version': sys.argv[2], 'commit_shas': [c['sha'] for c in json.loads(sys.argv[3])]}, open(sys.argv[4], 'w'))
+" "$RPC_PAYLOAD" "$VER" "$COMMITS_FOR_DB" "$PENDING_FILE"
+    echo "Pending release event written to $PENDING_FILE"
+  fi
+  [ -n "${GITHUB_OUTPUT:-}" ] && echo "pending=true" >> "$GITHUB_OUTPUT"
+else
+  [ -n "${GITHUB_OUTPUT:-}" ] && echo "pending=false" >> "$GITHUB_OUTPUT"
 fi
 
-# Parse response — the RPC returns a single row (the release_events record)
-SEQ=$(echo "$API_BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['seq'])" 2>/dev/null)
-VER=$(echo "$API_BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['display_version'])" 2>/dev/null)
-R_AT=$(echo "$API_BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('pushed_at',''))" 2>/dev/null)
-R_ACT=$(echo "$API_BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('actor_login',''))" 2>/dev/null)
-R_SRC=$(echo "$API_BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('source',''))" 2>/dev/null)
-
-[ -z "$VER" ] || [ "$VER" = "null" ] && { echo "ERROR: Failed to get version from API" >&2; echo "Response: $API_BODY" >&2; exit 1; }
 [ -z "$R_AT" ]  && R_AT="$PUSHED_AT"
 [ -z "$R_ACT" ] && R_ACT="$ACTOR"
 [ -z "$R_SRC" ] && R_SRC="$SOURCE"
 
-# Keep legacy site_config in sync via REST API
-curl -s -X PATCH \
-  "${SUPABASE_URL}/rest/v1/site_config?id=eq.1" \
-  -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-  -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
-  -H "Content-Type: application/json" \
-  -d "{\"version\":\"$(json_esc "$VER")\",\"updated_at\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\"}" \
-  >/dev/null 2>&1 || true
+if [ "$RECORDED" = true ]; then
+  # Keep legacy site_config in sync via REST API (best effort, bounded)
+  curl -s --max-time 10 -X PATCH \
+    "${SUPABASE_URL}/rest/v1/site_config?id=eq.1" \
+    -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+    -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "{\"version\":\"$(json_esc "$VER")\",\"updated_at\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\"}" \
+    >/dev/null 2>&1 || true
 
-# ── 1b) backfill deployed_version for feature requests whose commit is in this push ──
-if [ -n "$COMMITS_FOR_DB" ] && [ "$COMMITS_FOR_DB" != "[]" ]; then
-  SHAS=$(echo "$COMMITS_FOR_DB" | python3 -c "
+  # ── 1b) backfill deployed_version for feature requests whose commit is in this push ──
+  if [ -n "$COMMITS_FOR_DB" ] && [ "$COMMITS_FOR_DB" != "[]" ]; then
+    SHAS=$(echo "$COMMITS_FOR_DB" | python3 -c "
 import sys, json
-commits = json.loads(sys.stdin.read())
-for c in commits:
+for c in json.loads(sys.stdin.read()):
     print(c['sha'])
 " 2>/dev/null || true)
-  if [ -n "$SHAS" ]; then
     while IFS= read -r sha; do
       [ -z "$sha" ] && continue
-      # Update feature_requests where commit_sha matches and deployed_version is null
-      curl -s -X PATCH \
+      curl -s --max-time 10 -X PATCH \
         "${SUPABASE_URL}/rest/v1/feature_requests?commit_sha=eq.${sha}&deployed_version=is.null" \
         -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
         -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
