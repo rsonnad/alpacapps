@@ -1,12 +1,12 @@
 {
-  "version": "v261219.01 10:32a",
-  "release": 2238,
-  "sha": "8799fbf8e8",
-  "fullSha": "8799fbf8e8bb6c445356aa6a57d5a1439a6628c0",
+  "version": "v261219.02 10:36a",
+  "release": 2239,
+  "sha": "5edaa47d6e",
+  "fullSha": "5edaa47d6ebbbf72d572abb135ce8dff8ebbe3ea",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-128-225",
-  "pushedAt": "2026-12-19T16:32:47+00:00",
-  "commits": [{"sha":"8799fbf8e8","message":"Ryman invitation: correct guest name Amina -> Emina Sonnad (Emina & Alek)","author":"Muse (Almusca)"}]
+  "machine": "runnervmee2he",
+  "pushedAt": "2026-12-19T16:36:21+00:00",
+  "commits": [{"sha":"5edaa47d6e","message":"Ryman invitation: name corrections — Haydn (not Hayden), merge Phoebe into Hannah (Phoebe) Sonnad, Jackie Giroux","author":"Muse (Almusca)"}]
 }
