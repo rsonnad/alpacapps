@@ -1092,3 +1092,10 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 **Decision** — Clock-out asks for location the same way but **never blocks**. If no fix arrives within about 13 s (GPS off, denied, or a prompt nobody answers), the entry closes without a clock-out location and the associate is told to turn location on.
 
 **Why** — The owner said "make sure we ask for location and that they enable it". Blocking clock-in enforces that. Blocking clock-out would trap people clocked in and inflate hours, which is worse than one missing clock-out point. The old clock-out path could hang forever on an unanswered permission prompt, because the browser's geolocation timeout doesn't start until permission is granted. It now has its own safety timer.
+
+## Deploys don't depend on Supabase (2026-12-19)
+
+**Decision** — The static-site release no longer waits for Supabase. `bump-version.sh` tries `record_release_event` briefly. If that fails, it computes the version locally from `version.json`, ships, and records the event afterwards in a non-blocking retry, or by manual replay from the `release-event-pending` artifact. See `devcontrol/devdocs/DEPLOY.md` → "Supabase never blocks a deploy".
+
+**Why** — On 2026-12-19 a Supabase Disk IO budget depletion made the RPC time out (57014) on five pushes in a row, and no page could ship, although the site is static and needs nothing from the database to deploy. The release ledger is useful history but not worth an outage. The IO drain itself was `payroll_cron_watchdog()` full-scanning the never-purged `cron.job_run_details` every hour. It is fixed in `supabase/migrations/20261219_io_budget_watchdog_release_event.sql`.
+

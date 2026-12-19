@@ -154,6 +154,36 @@ for attempt in $(seq 1 "$RPC_ATTEMPTS"); do
   [ "$attempt" -lt "$RPC_ATTEMPTS" ] && sleep $((attempt * 5))
 done
 
+if [ "$RECORDED" = true ]; then
+  # After a deferred (fallback) release the DB's day counter can lag behind
+  # what already shipped. Never reissue a daily number: if the committed
+  # version.json is from the same day with NN >= the DB's, take its NN + 1 and
+  # store that in the ledger too.
+  FIXED_VER=$(python3 - "$VER" "$PROJECT_ROOT/version.json" <<'PYEOF' || true
+import json, re, sys
+ver = sys.argv[1]
+m = re.match(r'v(\d{6})\.(\d+)( .*)?$', ver)
+try:
+    prev = json.load(open(sys.argv[2]))
+except Exception:
+    prev = {}
+p = re.match(r'v(\d{6})\.(\d+)', str(prev.get('version', '')))
+if m and p and p.group(1) == m.group(1) and int(p.group(2)) >= int(m.group(2)):
+    print(f"v{m.group(1)}.{int(p.group(2)) + 1:02d}{m.group(3) or ''}")
+PYEOF
+  )
+  if [ -n "$FIXED_VER" ] && [ "$FIXED_VER" != "$VER" ]; then
+    echo "DB day counter lagged ($VER); using $FIXED_VER"
+    VER="$FIXED_VER"
+    curl -s --max-time 10 -X PATCH \
+      "${SUPABASE_URL}/rest/v1/release_events?push_sha=eq.${PUSH_SHA}" \
+      -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+      -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+      -H "Content-Type: application/json" \
+      -d "{\"display_version\":\"$(json_esc "$VER")\"}" >/dev/null 2>&1 || true
+  fi
+fi
+
 if [ "$RECORDED" != true ]; then
   # Local fallback: same vYYMMDD.NN H:MMa format (America/Chicago), counter and
   # release number continued from the committed version.json.

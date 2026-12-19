@@ -46,6 +46,25 @@ Grokbot pages work the same way, in two folders: `https://alpacaplayhouse.com/bo
 
 - Supabase secrets used by the release job are in the `release` environment, which only `main` can use, so workflows on other branches cannot read them.
 
+### Supabase never blocks a deploy (since 2026-12-19)
+
+`scripts/bump-version.sh` records each release with the Supabase RPC `record_release_event`. That call is best effort: three tries, 20 s each. If Supabase is slow or down (or the secrets are missing), the script:
+
+1. computes the same `vYYMMDD.NN H:MMa` version locally (America/Chicago), continuing the day counter and `release` number from the committed `version.json`;
+2. writes the event to `$RUNNER_TEMP/release-event-pending.json`, uploads it as the run artifact **`release-event-pending`** (kept 7 days) and prints a `Release event deferred` warning;
+3. carries on, so the commit, Pages deploy and verification run as normal.
+
+The last step of the `release` job, "Retry deferred release event (non-blocking)", retries for 150 s (`continue-on-error`). If that also fails, replay the event later. Either run the script with the artifact:
+
+```bash
+gh run download <run-id> --repo rsonnad/alpacapps -n release-event-pending -D /tmp/rel
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... scripts/record-release-event.sh /tmp/rel/release-event-pending.json
+```
+
+or call `public.record_release_event(...)` with the artifact's `payload` through the Management API SQL endpoint, then set `release_events.display_version` to its `display_version`. The replay sets `display_version` to the version that actually shipped. On the next healthy run, the script never reissues a daily number already in `version.json`.
+
+The commit step still refuses to release if `main` moved during the build ("Main advanced during the build"). That is expected: the newer push's run releases instead. For the same reason, `gh run rerun --failed` of an old run cannot release once `main` has moved.
+
 ### Push Workflow
 ```bash
 git add -A && git commit -m "message"
