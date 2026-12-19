@@ -206,7 +206,7 @@ Deno.serve(async (req) => {
     const uniqueEntryIds = [...new Set(time_entry_ids)].filter((id): id is string => typeof id === 'string' && id.length > 0);
     const { data: entries } = await supabase
       .from('time_entries')
-      .select('id, associate_id, clock_in, clock_out, is_paid, payment_status, work_evidence_status')
+      .select('id, associate_id, clock_in, clock_out, is_paid, payment_status')
       .in('id', uniqueEntryIds)
       .eq('associate_id', associate_id);
     if (!entries || entries.length !== uniqueEntryIds.length || entries.some((entry: any) => entry.is_paid || !entry.clock_out)) {
