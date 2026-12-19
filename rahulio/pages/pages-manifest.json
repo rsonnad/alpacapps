@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T19:21:34.930Z",
+  "generatedAt": "2026-12-19T19:29:09.538Z",
   "sections": [
     "E-2 Visa",
     "Projects"
@@ -9,7 +9,13 @@
       "path": "ryman-show/index.html",
       "title": "Invitation to Acoustic Reckoning — Gillian Welch &amp; David Rawlings at Ryman Auditorium, Nashville",
       "section": null,
-      "modifiedAt": "2026-12-19T19:18:00.000Z"
+      "modifiedAt": "2026-12-19T19:27:57.000Z"
+    },
+    {
+      "path": "ryman-show/rsvp/index.html",
+      "title": "RSVP — Acoustic Reckoning at Ryman Auditorium, March 29, 2027",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:27:57.000Z"
     },
     {
       "path": "lcim/index.html",

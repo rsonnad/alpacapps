@@ -1,12 +1,12 @@
 {
-  "version": "v261219.10 1:18p",
-  "release": 2247,
-  "sha": "9a5776595b",
-  "fullSha": "9a5776595b09f6e5d113edf20d3c72491d577dbf",
+  "version": "v261219.11 1:27p",
+  "release": 2248,
+  "sha": "6a404d05d2",
+  "fullSha": "6a404d05d216df8600b5b5729d07976bc9f8e2f9",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T13:18:22-06:00",
-  "commits": [{"sha":"9a5776595b","message":"Deploy: never reissue a daily version number after a deferred release; document the Supabase-independent deploy","author":"Blotto"}]
+  "machine": "ip-10-0-140-194",
+  "pushedAt": "2026-12-19T19:27:57Z",
+  "commits": [{"sha":"6a404d05d2","message":"Ryman: RSVP moves to its own page (ryman-show/rsvp/) with flight picker; main page keeps a simple RSVP link block; Google sign-in autofill wired at the top of the RSVP form (server-side token verification via ryman-rsvp-api /prefill, activates when the Google OAuth client ID is set); pick buttons show the pair total","author":"Muse (Almusca)"}]
 }
