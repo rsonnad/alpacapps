@@ -1053,3 +1053,17 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 **Decision** — Track vehicle rental tax separately. Hold unpaid vehicle reminders for review until the treatment is known. Only an explicitly configured separate rental tax amount increases the total.
 
 **Why** — A Tesla payment confirmation shows a vendor charge. It does not establish the tax treatment of the rental contract.
+
+## Clock-in location guards and 8-hour check-out email (2026-12-18)
+
+**Decision** — No location, no clock-in. The associate time clock asks the browser for a fresh position on every Clock In tap and creates no entry if it is denied, unavailable or times out. There is no skip. The database rejects any live clock-in without a location, so other clients can't get around it. Manual entries (always closed) are unchanged.
+
+**Why** — The owner asked that associates not be able to check in without a location, and that the app keep asking.
+
+**Decision** — "The property" is the surveyed parcel boundary (`parcels` id 1) plus a 50 m buffer, configured only in `public.time_clock_geofence()`. A clock-in outside it is still allowed, flagged on the entry (`location_flag`, distance shown in Staff → Work Tracking), and the associate gets one email. Clock-ins marked Remote/Virtual are flagged `remote`, and spaces at another street address (Sharingwood) are flagged `other_property`. Neither is emailed.
+
+**Why** — The owner asked for an email, not a block. The parcel is the authoritative geometry. `spaces.gps` for the Playhouse is about 5.6 km off. Remote work and the WA property are legitimate, so emailing those associates on every shift would be noise. Admins still see the flag.
+
+**Decision** — If an entry is still open 8 hours after clock-in, the associate gets one email linking to the time clock. It is checked every 15 minutes. There is no daily repeat and no auto clock-out. Manual and hidden entries are skipped.
+
+**Why** — The owner asked for an email only. One email per entry keeps it from becoming nagging spam. The admin view shows "8h reminder sent".

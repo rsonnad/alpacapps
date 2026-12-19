@@ -147,6 +147,7 @@
 - `error-report/` - Error logging and daily digest emails
 - `contact-form/` - Public contact form submission handler
 - `event-payment-reminder/` - Daily cron: 10-day payment reminders for events
+- `time-clock-guards/` - Every 15 min + instant on off-property clock-in: emails associates once per entry for off-property clock-ins and entries still open after 8 hours (logic in `_shared/time-clock-guards.ts`)
 - `ask-question/` - PAI Q&A backend
 - `share-space/` - Serves OG meta tags for space share links (dynamic title, image, description) + redirects to real page
 - `api/` - **Centralized Internal REST API** — single permissioned endpoint for all entity CRUD (spaces, people, tasks, assignments, vehicles, media, payments, bug_reports, time_entries, events, documents, sms, faq, invitations, password_vault, feature_requests, pai_config, tesla_accounts). Role-based access control (0=public → 4=oracle). Smart behaviors: fuzzy name/space resolution, auto-timestamps, row-level scoping. See `API.md` for full reference.

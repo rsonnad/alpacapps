@@ -638,6 +638,13 @@
         <div class="timer-label" id="timerLabel" style="display:none;">Time this session</div>
         <div class="rate-display" id="rateDisplay"></div>
 
+        <!-- No location, no check-in: shown after a failed location request. No skip. -->
+        <div id="locationRequired" role="alert" hidden style="background:#fee2e2;border:1px solid #f87171;border-radius:8px;padding:0.75rem;margin:0.75rem 0;text-align:center;">
+          <strong style="color:#991b1b;">📍 Location is required to clock in</strong>
+          <p id="locationRequiredHelp" style="margin:0.35rem 0 0.5rem;font-size:0.85rem;color:#7f1d1d;"></p>
+          <button type="button" id="btnLocationRetry" style="background:#991b1b;color:#fff;border:none;border-radius:6px;padding:0.45rem 0.9rem;font-size:0.9rem;cursor:pointer;">Allow location &amp; clock in</button>
+        </div>
+
         <div class="clockout-prompt" id="clockoutPrompt">
           <div class="photo-warning" id="afterPhotoWarning" style="display:none;">
             <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:0.75rem;margin-bottom:0.75rem;text-align:center;">

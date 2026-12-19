@@ -238,6 +238,11 @@ function renderEntries() {
     } else {
       metaParts.push(`<span style="color:#6b7280;">Unknown</span>`);
     }
+    const locFlag = formatLocationFlag(e);
+    if (locFlag) metaParts.push(locFlag);
+    if (e.overdue_checkout_email_sent_at) {
+      metaParts.push(`<span style="font-size:0.7rem;background:#fef3c7;color:#92400e;padding:0.1rem 0.35rem;border-radius:3px;font-weight:600;" title="Emailed ${escapeHtml(new Date(e.overdue_checkout_email_sent_at).toLocaleString('en-US', { timeZone: AUSTIN_TIMEZONE }))}">⏰ 8h reminder sent</span>`);
+    }
     metaParts.push(`<button class="btn-small" data-edit="${e.id}" style="font-size:0.7rem;padding:0.2rem 0.4rem;">Edit</button>`);
 
     return `<tr class="entry-row1">
@@ -976,6 +981,22 @@ function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
+}
+
+// Clock-in geofence flag (set by trg_time_entries_clock_in_location; see SCHEMA.md).
+function formatLocationFlag(e) {
+  if (!e.location_flag) return '';
+  const m = Number(e.clock_in_distance_m);
+  const dist = Number.isFinite(m) ? (m < 1000 ? `${Math.round(m)} m` : `${(m / 1609.344).toFixed(1)} mi`) : '';
+  const acc = Number.isFinite(Number(e.clock_in_accuracy_m)) && e.clock_in_accuracy_m != null ? ` (±${Math.round(e.clock_in_accuracy_m)} m GPS)` : '';
+  const styles = {
+    off_property: ['#fee2e2', '#991b1b', '📍 Off property'],
+    remote: ['#f3f4f6', '#4b5563', '📍 Remote'],
+    other_property: ['#e0f2fe', '#075985', '📍 Other property'],
+  };
+  const [bg, fg, label] = styles[e.location_flag] || ['#f3f4f6', '#4b5563', `📍 ${e.location_flag}`];
+  const emailed = e.off_property_email_sent_at ? ' · emailed' : '';
+  return `<span style="font-size:0.7rem;background:${bg};color:${fg};padding:0.1rem 0.35rem;border-radius:3px;font-weight:600;" title="Clock-in point ${escapeHtml(dist)} outside the property boundary${escapeHtml(acc)}">${label}${dist ? ' · ' + escapeHtml(dist) : ''}${emailed}</span>`;
 }
 
 function formatGpsUrl(entry) {

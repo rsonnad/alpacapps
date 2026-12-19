@@ -14,6 +14,7 @@ import { payoutService } from '../shared/payout-service.js';
 import { initTabList } from '../shared/tab-utils.js';
 import { initReimbursements } from './reimbursements.js';
 import { emailService } from '../shared/email-service.js';
+import { requireClockInLocation } from '../shared/clockin-location.js';
 
 // =============================================
 // STATE
@@ -303,11 +304,28 @@ async function handleClockIn() {
   }
   const spaceId = getSelectedSpaceId(); // null for virtual/other, UUID for real spaces
   const btn = document.getElementById('clockBtn');
+  if (btn.disabled) return; // an attempt is already in progress (retry button + main button)
   btn.disabled = true;
   try {
-    const loc = await getLocation();
-    activeEntry = await hoursService.clockIn(profile.id, { ...(loc || {}), spaceId, taskId: getSelectedTaskId() });
-    showToast('Clocked in!', 'success');
+    // No location, no check-in. Every attempt asks the browser again (no skip).
+    const origLabel = btn.textContent;
+    btn.textContent = 'Getting location…';
+    const loc = await requireClockInLocation();
+    btn.textContent = origLabel;
+    if (!loc.ok) {
+      showLocationRequired(loc);
+      return;
+    }
+    hideLocationRequired();
+    const remote = getSelectedWorkplace() === 'remote' || spaceVal === 'virtual';
+    activeEntry = await hoursService.clockIn(profile.id, {
+      lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy, remote, spaceId, taskId: getSelectedTaskId(),
+    });
+    if (activeEntry?.location_flag === 'off_property') {
+      showToast('Clocked in, but your location does not show you at the property. We emailed you about it.', 'warning', 8000);
+    } else {
+      showToast('Clocked in!', 'success');
+    }
     updateClockUI();
     await refreshToday();
 
@@ -332,10 +350,28 @@ async function handleClockIn() {
       }, 15 * 60 * 1000);
     }
   } catch (err) {
-    showToast('Failed to clock in: ' + err.message, 'error');
+    if (err?.code === 'location_required') {
+      showLocationRequired({ message: 'Location is required to clock in.', help: err.message });
+    } else {
+      showToast('Failed to clock in: ' + err.message, 'error');
+    }
   } finally {
     btn.disabled = false;
   }
+}
+
+function showLocationRequired(loc) {
+  const box = document.getElementById('locationRequired');
+  if (!box) { showToast(`${loc.message} ${loc.help || ''}`, 'error', 10000); return; }
+  document.getElementById('locationRequiredHelp').textContent = loc.help || '';
+  box.hidden = false;
+  showToast(loc.message, 'error');
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function hideLocationRequired() {
+  const box = document.getElementById('locationRequired');
+  if (box) box.hidden = true;
 }
 
 async function showClockoutPrompt() {
@@ -1605,6 +1641,7 @@ function setupEventListeners() {
 
   // Manual entry modal
   document.getElementById('btnManualEntry').addEventListener('click', openManualModal);
+  document.getElementById('btnLocationRetry')?.addEventListener('click', handleClockIn);
   document.getElementById('btnManualClose').addEventListener('click', closeManualModal);
   document.getElementById('manualEntryModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeManualModal();
