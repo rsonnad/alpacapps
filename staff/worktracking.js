@@ -4,7 +4,7 @@
 import { initAdminPage, showToast } from '../shared/admin-shell.js';
 import { getAuthState } from '../shared/auth.js';
 import { supabase } from '../shared/supabase.js';
-import { hoursService, HoursService } from '../shared/hours-service.js';
+import { hoursService, HoursService, isWorkEvidenceHeld, WORK_EVIDENCE_LABELS } from '../shared/hours-service.js';
 import { PAYMENT_METHOD_LABELS } from '../shared/accounting-service.js';
 import { payoutService } from '../shared/payout-service.js';
 import { identityService } from '../shared/identity-service.js';
@@ -14,6 +14,7 @@ import { AUSTIN_TIMEZONE } from '../shared/timezone.js';
 // State
 let associates = [];
 let entries = [];
+let evidenceReviews = {}; // time_entry_id → latest work_evidence_reviews row (held / checked entries)
 let selectedIds = new Set();
 let editingEntryId = null;
 let workGroups = [];
@@ -116,6 +117,8 @@ async function loadEntries() {
   try {
     const filters = getFilters();
     entries = await hoursService.getAllEntries(filters);
+    evidenceReviews = await hoursService.getLatestWorkEvidenceReviews(
+      entries.filter(e => e.work_evidence_status && !e.is_paid).map(e => e.id));
     selectedIds.clear();
     renderEntries();
     renderSummary();
@@ -223,12 +226,16 @@ function renderEntries() {
     const spaceName = e.space?.name || '';
     const manualTag = e.is_manual ? ' <span style="font-size:0.6rem;background:#eef2ff;color:#6366f1;padding:0.1rem 0.3rem;border-radius:3px;font-weight:700;">M</span>' : '';
     const checked = selectedIds.has(e.id) ? 'checked' : '';
-    const canCheck = !isDemoUser() && e.clock_out;
+    // Work-evidence hold: not payable, so not selectable for payment.
+    const held = isWorkEvidenceHeld(e);
+    const canCheck = !isDemoUser() && e.clock_out && !held;
     const gpsUrl = formatGpsUrl(e);
 
     // Build second row meta items
     const metaParts = [];
-    if (status) metaParts.push(status);
+    if (held) {
+      metaParts.push(`<span class="badge" style="background:#fef3c7;color:#92400e;" title="Held from pay until the work-done description and photos pass analysis">On hold — ${escapeHtml(WORK_EVIDENCE_LABELS[e.work_evidence_status] || e.work_evidence_status)}</span>`);
+    } else if (status) metaParts.push(status);
     if (spaceName && gpsUrl) {
       metaParts.push(`<a class="loc-link" href="${gpsUrl}" target="_blank" rel="noopener" title="View location">${escapeHtml(spaceName)} ↗</a>`);
     } else if (spaceName) {
@@ -239,6 +246,20 @@ function renderEntries() {
       metaParts.push(`<span style="color:#6b7280;">Unknown</span>`);
     }
     metaParts.push(`<button class="btn-small" data-edit="${e.id}" style="font-size:0.7rem;padding:0.2rem 0.4rem;">Edit</button>`);
+    if (held) {
+      metaParts.push(`<button class="btn-small" data-evidence-recheck="${e.id}" style="font-size:0.7rem;padding:0.2rem 0.4rem;" title="Run the photo & description analysis again now">Re-check</button>`);
+    }
+    // Why it's held: the recorded reasons from the latest analysis.
+    const review = held ? evidenceReviews[e.id] : null;
+    const reasons = review && Array.isArray(review.reasons) ? review.reasons : [];
+    const evidenceHtml = held
+      ? `<div style="margin-top:0.3rem;font-size:0.75rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.35rem 0.5rem;">
+          ${e.work_evidence_status === 'pending' || !review
+            ? 'Waiting for photo & description analysis.'
+            : `<strong>Analysis ${escapeHtml(review.status)}</strong> (${escapeHtml(new Date(review.analysed_at).toLocaleString('en-US', { timeZone: AUSTIN_TIMEZONE }))}${review.email_sent_at ? ', fix-it email sent' : ''}):
+               <ul style="margin:0.2rem 0 0 1rem;padding:0;">${reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`}
+        </div>`
+      : '';
 
     return `<tr class="entry-row1">
       <td class="cb" rowspan="2">${canCheck ? `<input type="checkbox" class="entry-cb" data-id="${e.id}" ${checked}>` : ''}</td>
@@ -251,7 +272,7 @@ function renderEntries() {
       <td class="${isDemoUser() ? 'demo-redacted' : ''}"><strong>${amount}</strong></td>
     </tr>
     <tr class="entry-row2">
-      <td colspan="7"><div class="entry-meta">${metaParts.join('<span style="color:#d1d5db;">|</span>')} <span class="entry-desc">${desc}</span></div></td>
+      <td colspan="7"><div class="entry-meta">${metaParts.join('<span style="color:#d1d5db;">|</span>')} <span class="entry-desc">${desc}</span></div>${evidenceHtml}</td>
     </tr>`;
   }).join('');
 }
@@ -286,6 +307,10 @@ function renderAssociateConfig() {
         <span class="rate-value">${rateDisplay}</span>
         <span class="rate-unit">/ hour</span>
       </div>
+      <label class="detail" style="display:flex;align-items:flex-start;gap:0.4rem;margin:0.4rem 0;cursor:pointer;">
+        <input type="checkbox" data-evidence-flag="${a.id}" ${a.work_evidence_analysis_required ? 'checked' : ''} ${isDemoUser() ? 'disabled' : ''} style="margin-top:0.15rem;">
+        <span>Require photo &amp; work-description analysis before pay</span>
+      </label>
       <div class="rate-row">
         <label style="font-size:0.75rem;font-weight:600;white-space:nowrap;">Set rate:</label>
         <input type="number" step="0.50" min="0" value="${rate}" class="rate-input" data-id="${a.id}">
@@ -403,6 +428,18 @@ function setupEventListeners() {
   document.getElementById('entriesBody').addEventListener('click', (e) => {
     const editBtn = e.target.closest('[data-edit]');
     if (editBtn) openEditEntry(editBtn.dataset.edit);
+    const recheckBtn = e.target.closest('[data-evidence-recheck]');
+    if (recheckBtn) {
+      recheckBtn.disabled = true;
+      recheckBtn.textContent = 'Checking...';
+      hoursService.requestWorkEvidenceReview(recheckBtn.dataset.evidenceRecheck, 'manual')
+        .then(r => {
+          if (!r) throw new Error('analysis request failed');
+          showToast(r.status === 'clear' ? 'Work log passed — hold lifted' : `Still on hold: ${r.status}`, r.status === 'clear' ? 'success' : 'info');
+          return loadEntries();
+        })
+        .catch(err => { showToast('Re-check failed: ' + err.message, 'error'); recheckBtn.disabled = false; recheckBtn.textContent = 'Re-check'; });
+    }
   });
 
   // Recalc
@@ -511,6 +548,23 @@ function setupEventListeners() {
     }
   });
 
+  // Work-evidence analysis flag (delegated)
+  document.getElementById('associateConfig').addEventListener('change', async (e) => {
+    const cb = e.target.closest('[data-evidence-flag]');
+    if (!cb) return;
+    const on = cb.checked;
+    try {
+      await hoursService.updateProfile(cb.dataset.evidenceFlag, { work_evidence_analysis_required: on });
+      showToast(on
+        ? 'Photo & work-description analysis is now required before pay (applies to days submitted from now on)'
+        : 'Analysis no longer required — any held entries for this associate were released', 'success', 5000);
+      await Promise.all([loadAssociates(), loadEntries()]);
+    } catch (err) {
+      cb.checked = !on;
+      showToast('Failed to update: ' + err.message, 'error');
+    }
+  });
+
   // Save rate buttons (delegated)
   document.getElementById('associateConfig').addEventListener('click', async (e) => {
     const saveBtn = e.target.closest('[data-save-rate]');
@@ -590,6 +644,10 @@ function openPaidModal() {
   // Only mark unpaid entries
   const selectedEntries = entries.filter(e => selectedIds.has(e.id) && !e.is_paid);
   if (selectedEntries.length === 0) return;
+  if (selectedEntries.some(isWorkEvidenceHeld)) {
+    showToast('Some selected entries are on hold until the work-done description and photos pass analysis.', 'error', 6000);
+    return;
+  }
   // Compute summary of selected entries
   let totalMins = 0, totalAmt = 0;
   for (const e of selectedEntries) {

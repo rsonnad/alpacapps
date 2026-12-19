@@ -3,7 +3,7 @@
  * Business logic for associate time tracking, work photos, and payment integration.
  */
 
-import { supabase } from './supabase.js';
+import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase.js';
 import { accountingService, DIRECTION, PAYMENT_METHOD_LABELS } from './accounting-service.js';
 import { AUSTIN_TIMEZONE } from './timezone.js';
 
@@ -15,6 +15,22 @@ export const PHOTO_TYPES = {
   AFTER: 'after',
   PROGRESS: 'progress'
 };
+
+// Work-evidence analysis (associate_profiles.work_evidence_analysis_required).
+// See supabase/migrations/20261218_work_evidence_analysis.sql.
+export const WORK_EVIDENCE_PAY_RULE =
+  'Your work-done description and photos must be proper and readable before pay is sent.';
+export const WORK_EVIDENCE_LABELS = {
+  pending: 'Checking work log',
+  clear: 'Work log OK',
+  unclear: 'Work log unclear',
+  missing: 'Work log incomplete'
+};
+/** Entry is held from pay by the work-evidence check. */
+export function isWorkEvidenceHeld(entry) {
+  return !!entry && entry.payment_status === 'pending_review'
+    && !!entry.work_evidence_status && entry.work_evidence_status !== 'clear';
+}
 
 export const PHOTO_TYPE_LABELS = {
   before: 'Before',
@@ -95,6 +111,9 @@ class HoursService {
     if (updates.payment_handle !== undefined) allowed.payment_handle = updates.payment_handle;
     if (updates.is_active !== undefined) allowed.is_active = updates.is_active;
     if (updates.notes !== undefined) allowed.notes = updates.notes;
+    if (updates.work_evidence_analysis_required !== undefined) {
+      allowed.work_evidence_analysis_required = !!updates.work_evidence_analysis_required;
+    }
     allowed.updated_at = new Date().toISOString();
 
     const { data, error } = await supabase
@@ -565,6 +584,10 @@ class HoursService {
     if (fetchErr) throw fetchErr;
     if (!entries || entries.length === 0) throw new Error('No entries found');
     if (entries.some(e => e.is_paid)) throw new Error('Some of these entries are already paid');
+    const held = entries.filter(isWorkEvidenceHeld);
+    if (held.length) {
+      throw new Error(`${held.length} of these entries are on hold until the associate's work-done description and photos pass analysis`);
+    }
 
     // Compute total
     let totalAmount = 0;
@@ -624,6 +647,61 @@ class HoursService {
     if (updateErr) throw updateErr;
 
     return { ledgerEntry, totalAmount, totalHours: parseFloat(totalHours), entriesUpdated: entries.length };
+  }
+
+  // ---- Work Evidence Analysis ----
+
+  /**
+   * Ask the work-evidence-review edge function to analyse an entry now.
+   * Fire-and-forget from the UI: the DB already queued it (status 'pending'),
+   * and a 5-minute cron scan catches anything this call misses.
+   */
+  async requestWorkEvidenceReview(timeEntryId, trigger = 'manual') {
+    if (!timeEntryId) return null;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return null;
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/work-evidence-review`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': SUPABASE_ANON_KEY,
+      },
+      body: JSON.stringify({ time_entry_id: timeEntryId, trigger }),
+    });
+    return res.ok ? res.json() : null;
+  }
+
+  /** Request analysis for an associate's closed entries on a Central date (backdated photo uploads). */
+  async requestWorkEvidenceReviewForDate(associateId, workDate, trigger = 'photo_change') {
+    const { data } = await supabase
+      .from('time_entries')
+      .select('id, clock_in')
+      .eq('associate_id', associateId)
+      .not('clock_out', 'is', null)
+      .not('work_evidence_status', 'is', null)
+      .gte('clock_in', `${workDate}T00:00:00-12:00`)
+      .lte('clock_in', `${workDate}T23:59:59+12:00`);
+    const ids = (data || [])
+      .filter(e => new Date(e.clock_in).toLocaleDateString('en-CA', { timeZone: AUSTIN_TIMEZONE }) === workDate)
+      .map(e => e.id);
+    return Promise.all(ids.map(id => this.requestWorkEvidenceReview(id, trigger).catch(() => null)));
+  }
+
+  /** Latest work-evidence review per entry id → { [time_entry_id]: review } */
+  async getLatestWorkEvidenceReviews(entryIds) {
+    const ids = [...new Set((entryIds || []).filter(Boolean))];
+    if (!ids.length) return {};
+    const { data, error } = await supabase
+      .from('work_evidence_reviews')
+      .select('time_entry_id, status, reasons, analysed_at, email_sent_at, superseded')
+      .in('time_entry_id', ids)
+      .eq('superseded', false)
+      .order('analysed_at', { ascending: false });
+    if (error) { console.warn('work_evidence_reviews load failed:', error.message); return {}; }
+    const latest = {};
+    for (const r of data || []) if (!latest[r.time_entry_id]) latest[r.time_entry_id] = r;
+    return latest;
   }
 
   // ---- Work Photos ----

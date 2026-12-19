@@ -4,7 +4,7 @@
  */
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../shared/supabase.js';
 import { initAssociatePage, showToast as shellShowToast } from '../shared/associate-shell.js';
-import { hoursService, HoursService, PHOTO_TYPE_LABELS } from '../shared/hours-service.js';
+import { hoursService, HoursService, PHOTO_TYPE_LABELS, isWorkEvidenceHeld, WORK_EVIDENCE_LABELS, WORK_EVIDENCE_PAY_RULE } from '../shared/hours-service.js';
 import { mediaService } from '../shared/media-service.js';
 import { PAYMENT_METHOD_LABELS } from '../shared/accounting-service.js';
 import { identityService } from '../shared/identity-service.js';
@@ -71,6 +71,14 @@ async function initApp() {
 
   // Handle Stripe onboarding return
   const urlParams = new URLSearchParams(window.location.search);
+
+  // Deep link from the work-evidence fix-it email: open that day's entry.
+  const linkedEntry = urlParams.get('entry');
+  if (linkedEntry && /^[0-9a-f-]{36}$/i.test(linkedEntry)) {
+    window.history.replaceState({}, '', window.location.pathname);
+    switchToTab('history');
+    openEditModal(linkedEntry);
+  }
   if (urlParams.get('stripe_onboarding') === 'complete') {
     showToast(profile?.w9_status === 'submitted'
       ? 'Stripe Connect onboarding completed!'
@@ -349,6 +357,11 @@ async function showClockoutPrompt() {
 
   prompt.classList.add('visible');
   document.getElementById('clockoutDesc').value = '';
+  const evidenceRequired = isEvidenceRequired();
+  document.getElementById('workEvidenceNotice').style.display = evidenceRequired ? 'block' : 'none';
+  document.getElementById('clockoutDesc').placeholder = evidenceRequired
+    ? 'What did you do today, and where? (needed before pay is sent)'
+    : 'What did you work on? (optional)';
   switchToTab('today');
   setPhotoType('after');
 
@@ -401,6 +414,13 @@ async function handleClockOut(description, { photosNotRelevant = false } = {}) {
 
     // Fire-and-forget: send checkout summary email
     sendCheckoutSummaryEmail(updatedEntry, entrySpaceId, entryTaskId, entryRate, description);
+
+    // Work-evidence analysis (flagged associates): analyse this day now. An empty
+    // description still clocks out — it just fails analysis and holds pay.
+    if (isEvidenceRequired()) {
+      if (!description) showToast(WORK_EVIDENCE_PAY_RULE + ' Add a description from History.', 'info', 7000);
+      hoursService.requestWorkEvidenceReview(entryId, 'clock_out').catch(() => {});
+    }
 
     // Check for after photos — if missing, send reminder email immediately
     if (!photosNotRelevant) try {
@@ -620,6 +640,37 @@ function getPhotoWorkDate() {
 
 function isBackdatedPhotoDate() {
   return getPhotoWorkDate() !== todayInAustin();
+}
+
+// ---- Work-evidence analysis (associate_profiles.work_evidence_analysis_required) ----
+function isEvidenceRequired() {
+  return !!profile?.work_evidence_analysis_required;
+}
+
+/**
+ * A photo added to a day that's already submitted re-runs that day's analysis.
+ * (Photos taken while still clocked in are analysed at clock-out.)
+ */
+function requestEvidenceReviewAfterPhoto() {
+  if (!isEvidenceRequired()) return;
+  if (activeEntry?.id && !isBackdatedPhotoDate()) return;
+  hoursService.requestWorkEvidenceReviewForDate(profile.id, getPhotoWorkDate(), 'photo_change')
+    .then(() => refreshHistory())
+    .catch(() => {});
+}
+
+/** Hold notice for an entry, listing the recorded reasons from the latest analysis. */
+function workEvidenceHoldHtml(entry, review) {
+  if (!isWorkEvidenceHeld(entry)) return '';
+  const reasons = review && Array.isArray(review.reasons) ? review.reasons : [];
+  const body = entry.work_evidence_status === 'pending' || !review
+    ? 'Checking your description and photos…'
+    : `<ul style="margin:0.2rem 0 0 1rem;padding:0;">${reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`;
+  return `<div style="margin-top:0.3rem;font-size:0.75rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.35rem 0.5rem;">
+    <strong>Pay on hold — ${escapeHtml(WORK_EVIDENCE_LABELS[entry.work_evidence_status] || entry.work_evidence_status)}.</strong>
+    ${body}
+    <div style="margin-top:0.2rem;">${escapeHtml(WORK_EVIDENCE_PAY_RULE)} Tap ✎ to fix the description; add photos under Photos for that date.</div>
+  </div>`;
 }
 
 function initPhotoDatePicker() {
@@ -862,6 +913,7 @@ async function handlePhotoUpload(file) {
     showToast(isBackdatedPhotoDate() ? `Photo uploaded for ${getPhotoWorkDate()}` : 'Photo uploaded!', 'success');
     await refreshTodayPhotos();
     await refreshAfterPhotoWarning();
+    requestEvidenceReviewAfterPhoto();
   } catch (err) {
     showToast('Failed to upload photo: ' + err.message, 'error');
   }
@@ -946,6 +998,7 @@ async function handleFileUpload(file) {
 
     showToast(isBackdatedPhotoDate() ? `File uploaded for ${getPhotoWorkDate()}` : 'File uploaded!', 'success');
     await refreshTodayPhotos();
+    requestEvidenceReviewAfterPhoto();
   } catch (err) {
     showToast('Failed to upload file: ' + err.message, 'error');
   }
@@ -969,6 +1022,8 @@ async function refreshHistory() {
 
     const isPaid = statusFilter === 'paid' ? true : (statusFilter === 'unpaid' ? false : undefined);
     const days = await hoursService.getHistory(profile.id, { dateFrom, isPaid });
+    const evidenceReviews = await hoursService.getLatestWorkEvidenceReviews(
+      days.flatMap(d => d.entries).filter(isWorkEvidenceHeld).map(e => e.id));
 
     // Load schedule data for the same period to build weekly comparison
     const scheduleRows = await hoursService.getSchedule(profile.id, dateFrom, today);
@@ -1091,6 +1146,7 @@ async function refreshHistory() {
             <div class="ed-duration">${dur}${manualHtml}${editBtnHtml}</div>
             ${desc}
             ${spaceHtml}
+            ${workEvidenceHoldHtml(e, evidenceReviews[e.id])}
           </div>
           ${earned ? `<div class="entry-earned">${earned}</div>` : ''}
           <div class="entry-paid-dot ${paidClass}" title="${e.is_paid ? 'Paid' : 'Payment pending'}"></div>
@@ -1687,7 +1743,7 @@ async function handleManualSubmit() {
   btn.textContent = 'Adding...';
 
   try {
-    await hoursService.createManualEntry(profile.id, {
+    const manualEntry = await hoursService.createManualEntry(profile.id, {
       clockIn: ciDateTime,
       clockOut: coDateTime,
       description: description || null,
@@ -1697,6 +1753,9 @@ async function handleManualSubmit() {
       taskId: getSelectedTaskId()
     });
     showToast('Manual entry added!', 'success');
+    if (isEvidenceRequired() && manualEntry?.id) {
+      hoursService.requestWorkEvidenceReview(manualEntry.id, 'manual_entry').catch(() => {});
+    }
     closeManualModal();
     await Promise.all([refreshToday(), refreshHistory()]);
   } catch (err) {
@@ -1737,6 +1796,22 @@ async function openEditModal(entryId) {
 
   editingEntryId = entryId;
   editingEntryOriginal = { ...entry };
+
+  // Work-evidence: tell a flagged associate why this day is held, and the rule.
+  const evNotice = document.getElementById('editEvidenceNotice');
+  if (evNotice) {
+    if (isEvidenceRequired()) {
+      const review = isWorkEvidenceHeld(entry)
+        ? (await hoursService.getLatestWorkEvidenceReviews([entry.id]))[entry.id]
+        : null;
+      const reasons = review && Array.isArray(review.reasons) ? review.reasons : [];
+      evNotice.innerHTML = `<strong>${escapeHtml(WORK_EVIDENCE_PAY_RULE)}</strong>` +
+        (reasons.length ? `<ul style="margin:0.25rem 0 0 1rem;padding:0;">${reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>` : '');
+      evNotice.style.display = 'block';
+    } else {
+      evNotice.style.display = 'none';
+    }
+  }
 
   // Capture old values for email notification
   const ciOld = new Date(entry.clock_in);
@@ -1867,6 +1942,7 @@ async function handleEditSubmit() {
     }
 
     showToast('Entry updated!', 'success');
+    if (isEvidenceRequired()) hoursService.requestWorkEvidenceReview(editingEntryId, 'description_edit').catch(() => {});
 
     // Send email notification (fire-and-forget)
     if (editingOldValues) {
