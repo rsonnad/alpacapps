@@ -61,10 +61,12 @@ p{margin:8px 0}
 .tix .spec{background:#fff;border:1px solid var(--goldl);border-radius:8px;padding:4px 11px;font-size:13.5px;font-weight:600}
 .seatchart{position:relative;margin:12px 0 4px;border:1px solid var(--goldl);border-radius:10px;overflow:hidden;background:#fff}
 .seatchart img{display:block;width:100%}
-.seatchart .wedge{position:absolute;inset:0;background:rgba(217,164,32,.34);clip-path:polygon(66% 9%,81% 11%,85% 23%,79% 34%,70% 41%,58% 41%,59% 32%,63% 20%);pointer-events:none}
+.seatchart .stage-mark{position:absolute;left:50%;top:67.9%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;pointer-events:none;background:rgba(255,253,244,.95);border:1.5px solid #d9a420;border-radius:999px;padding:4px 10px 4px 4px;box-shadow:0 2px 8px rgba(18,36,77,.25)}
+.seatchart .stage-mark img{width:46px;height:46px;object-fit:cover;border-radius:50%;border:2px solid #d9a420}
+.seatchart .stage-tag{background:var(--burg);color:#f3d98b;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:14.5px;letter-spacing:.16em;padding:5px 11px 5px 14px;border-radius:999px;border:2px solid #d9a420;box-shadow:0 2px 8px rgba(18,36,77,.35);white-space:nowrap}
 .seatchart .seats{position:absolute;left:58.6%;top:35.2%;width:6.2%;height:5.2%;background:rgba(255,176,0,.5);border:3px solid #a87400;border-radius:3px;transform:rotate(17deg);pointer-events:none}
 .seatchart .callout{position:absolute;left:50%;transform:translateX(-50%);top:2.2%;background:#12244d;color:#f5c86b;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px;border:2px solid #d9a420;box-shadow:0 2px 8px rgba(18,36,77,.35);white-space:nowrap}
-@media(max-width:560px){.seatchart .callout{font-size:10px;padding:4px 8px}.seatchart .seats{border-width:2px}}
+@media(max-width:560px){.seatchart .callout{font-size:10px;padding:4px 8px}.seatchart .seats{border-width:2px}.seatchart .stage-mark img{width:30px;height:30px}.seatchart .stage-tag{font-size:10px;padding:3px 7px 3px 10px}}
 .featured{border:3px double var(--gold);background:#fbf3dd;border-radius:14px;padding:16px 18px;margin:12px 0}
 .featured .tag{display:inline-block;background:var(--burg);color:#f3d98b;border-radius:999px;padding:3px 12px;font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:700;letter-spacing:.06em}
 .featured h3{margin:10px 0 4px;font-size:20px;color:var(--navy);font-family:'Playfair Display',Georgia,serif}
@@ -160,6 +162,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <span class="chip">Kathy</span><span class="chip">Haydn</span><span class="chip">Emina &amp; Alek</span><span class="chip">Hannah (Phoebe) &amp; Jackie</span><span class="chip">+ Rahul</span>
 </div>
 <p class="mut">Tickets are already held — see <a href="#tickets">your seats</a> below. Flights and the house are not booked yet; prices on this page are real checked prices, so everyone can decide.</p>
+<p style="text-align:center;margin:10px 0 2px"><a class="btn airbnb" href="#flights">See your flight options ↓</a></p>
 
 <h2>Your weekend — Saturday to Tuesday</h2>
 <div class="week">
@@ -174,6 +177,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="fl"><strong>Los Angeles</strong> · Nashville → Los Angeles · departs 6:45 AM – 5:43 PM · $445.67</div>
 <div class="fl"><strong>Austin</strong> · Nashville → Austin · departs 5:15 AM – 7:40 PM · $266.79</div></div>
 </div>
+<p class="mut" style="text-align:center;margin-top:8px"><a href="#flights">See all the flight options ↓</a></p>
 
 <h2 id="tickets">Your tickets</h2>
 <div class="tix">
@@ -183,11 +187,12 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <p>Row M sits right behind Row L, so the whole family is in two rows, one behind the other.</p>
 <p class="mut">AXS Mobile ID only — the tickets live in the AXS app, and the app is required for entry.</p>
 <div class="seatchart">
-<img src="img/seating-chart.jpg" alt="Ryman Auditorium official seating chart, Level 1 Main Floor, with Section 6 highlighted">
-<div class="wedge"></div><div class="seats"></div>
+<img src="img/seating-chart.jpg" alt="Ryman Auditorium official seating chart, Level 1 Main Floor — our seats outlined in Section 6, and the stage at the bottom centre marked with a photo of Dave and Gil">
+<div class="seats"></div>
 <div class="callout">★ Our seats — Section 6 · Row L 1–6 · Row M 1–2</div>
+<div class="stage-mark"><img src="img/duo.jpg" alt="Gillian Welch and David Rawlings"><span class="stage-tag">STAGE</span></div>
 </div>
-<p class="mut" style="margin-bottom:2px">The official Ryman Auditorium seating chart (Level 1 — Main Floor). Gold shading is Section 6, on the right side of the main floor; the outlined seats at its front are Row L seats 1–6 with Row M seats 1–2 right behind them.</p>
+<p class="mut" style="margin-bottom:2px">The official Ryman Auditorium seating chart (Level 1 — Main Floor). Our seats are the outlined ones at the front of Section 6, on the right side of the main floor: Row L seats 1–6, with Row M seats 1–2 right behind them. The stage is at the bottom centre — marked with a little photo of Dave &amp; Gil, who will be standing right about there.</p>
 </div>
 
 <h2>What people are saying about the Reckoning shows</h2>
@@ -219,8 +224,229 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <span class="play"></span>
 </a>
 
-<h2>Getting there — flights</h2>
-<p class="mut" style="text-align:center">Out Saturday, March 27 · home Tuesday, March 30, 2027. Every flight below — Saturday outbounds and Tuesday returns alike — has a “Pick this flight” button; it fills in your choice in the survey under the flights. Fares are Duffel ticketable offer totals checked Dec 18, 2026; offers expire, and every fare is re-checked at booking. Basic / carry-on fares; checked bags are not included. Nothing is booked yet.</p>
+
+<h2>All the 5-bedroom houses we looked at</h2>
+<p class="mut">Whole homes, 5+ bedrooms, Sat Mar 27 – Tue Mar 30 (3 nights). No price below is a confirmed quote for these dates — Airbnb/Vrbo show the exact total only when the dates are entered in a booking flow. Every price is marked to be confirmed at booking.</p>
+
+<div class="house">
+<h3><a href="https://www.airbnb.com/rooms/604425173495162829">5 Bedroom 5 Bathroom Cottage at Five Points</a> ★ the pick</h3>
+<img src="img/houses/cottage.jpg" alt="Cottage at Five Points living room">
+<div class="specs"><span class="spec">5 bedrooms · 5 bathrooms</span><span class="spec">Sleeps 12</span><span class="spec">East Nashville · Airbnb</span><span class="spec">4.93★ · 172 reviews</span><span class="spec">Superhost · Guest Favorite</span></div>
+<p class="mut">Two living rooms, two kitchens; Broadway about a mile away. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
+</div>
+
+<div class="house">
+<h3><a href="https://www.airbnb.com/rooms/1827008809205862786">Lux 5BR with Sauna — Music Row</a></h3>
+<img src="img/houses/lux5br.jpg" alt="Lux 5BR Music Row house">
+<div class="specs"><span class="spec">5 bedrooms · 5.5 bathrooms</span><span class="spec">Sleeps 16+</span><span class="spec">12 beds</span><span class="spec">Music Row · Airbnb</span><span class="spec">New listing · no reviews yet</span><span class="spec">Private sauna · 5 min to downtown</span></div>
+<p class="mut">Biggest sleep count of the set, but brand new with no reviews. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
+</div>
+
+<div class="house">
+<h3><a href="https://www.vrbo.com/2532035">Nashville Large Home — Pool &amp; Hot Tub, Brentwood</a></h3>
+<img src="img/houses/brentwood.jpg" alt="Brentwood house pool at night">
+<div class="specs"><span class="spec">5 bedrooms · 3.5 bathrooms</span><span class="spec">Sleeps 12</span><span class="spec">Brentwood · Vrbo</span><span class="spec">9.8/10 · 7 reviews</span><span class="spec">Pool · hot tub · ~13 min to downtown</span></div>
+<p class="mut">A songwriter estate on acreage, farther out than the others. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
+</div>
+
+<div class="house">
+<h3><a href="https://www.wander.com/property/2-calm-units-sleeps-16-groups-parking-723640631506765447">The Salemtown House — two townhomes</a></h3>
+<img src="img/houses/salemtown.jpg" alt="Salemtown House">
+<div class="specs"><span class="spec">5 bedrooms · 3.5 bathrooms</span><span class="spec">Sleeps 16</span><span class="spec">7 beds</span><span class="spec">Salemtown · Wander / Playlist Properties</span><span class="spec">4.25/5 · 16 reviews</span><span class="spec">Ryman 1–2 miles · 6–11 min by car</span></div>
+<p class="mut">Two combined townhomes with two kitchens; the weakest rating of the set. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
+</div>
+
+<h2 id="survey">RSVP — tell us your plans</h2>
+<p class="mut" style="text-align:center">One form per guest. Pick the flight you would like us to book for you and fill in the booking details — it just gives Rahul and Almusca everything needed. Your answers go only to Rahul and Almusca.</p>
+<p style="text-align:center"><strong>Nothing is booked automatically — your answers go to Rahul, who books everything personally.</strong></p>
+<p class="mut" style="text-align:center">The flight options are at the <a href="#flights">bottom of this section ↓</a> — pick one there and it fills in the flight fields in this form.</p>
+<form class="survey" id="rsvpForm" novalidate>
+<fieldset>
+<legend>Coming?</legend>
+<div class="grid2">
+<div class="fld"><label for="f_guest">Your name *</label>
+<select id="f_guest" name="guest_name" required>
+<option value="">— choose —</option>
+<option>Kathy</option><option>Haydn</option>
+<option>Emina</option><option>Alek</option><option>Hannah (Phoebe)</option><option>Jackie</option>
+<option>Rahul</option><option>Someone else</option>
+</select></div>
+<div class="fld"><label for="f_att">Are you coming? *</label>
+<select id="f_att" name="attendance" required>
+<option value="">— choose —</option>
+<option value="yes">Yes — I'll be there</option>
+<option value="not yet sure">Not yet sure</option>
+<option value="can't make it">Can't make it</option>
+</select></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Your flight</legend>
+<div class="grid2">
+<div class="fld"><label for="f_route">Your route</label>
+<select id="f_route" name="route">
+<option value="">— choose —</option>
+<option value="LAX">Los Angeles (LAX)</option>
+<option value="ORD">Chicago O'Hare (ORD)</option>
+<option value="MDW">Chicago Midway (MDW)</option>
+<option value="AUS">Austin (AUS)</option>
+<option value="to confirm">Not sure / to confirm</option>
+</select></div>
+<div class="fld"><label for="f_bag">Checked bag?</label>
+<select id="f_bag" name="checked_bag">
+<option value="">— choose —</option>
+<option value="yes">Yes — add a checked bag (extra cost)</option>
+<option value="no">No — carry-on only</option>
+</select></div>
+</div>
+<div class="fld"><label for="f_outbound">The Saturday outbound I want <span class="hint">(or use the “Pick this flight” button on any outbound below)</span></label>
+<select id="f_outbound" name="outbound_option">
+<option value="">— choose —</option>
+<optgroup label="Los Angeles (LAX) — Kathy &amp; Haydn">
+<option value="LAX-O1 AA3193 Sat 4:00pm→9:59pm LAX→BNA $445.67pp with AA2727 or AA1303">AA3193 · Sat 4:00pm → 9:59pm · American · $445.67 with AA2727 or AA1303 back</option>
+<option value="LAX-O2 DL858 Sat 3:00pm→8:53pm LAX→BNA $449.80pp with DL891 or DL355">DL858 · Sat 3:00pm → 8:53pm · Delta · $449.80 with DL891 or DL355 back</option>
+<option value="LAX-O3 WN4553 Sat 7:10am→1:05pm LAX→BNA $499.80pp with WN4524">WN4553 · Sat 7:10am → 1:05pm · Southwest · $499.80 with WN4524 back</option>
+</optgroup>
+<optgroup label="Chicago O'Hare (ORD) — Emina &amp; Alek">
+<option value="ORD-O1 AA3953 Sat 8:10am→9:54am ORD→BNA from $330.80pp (return-dependent)">AA3953 · Sat 8:10am → 9:54am · American · from $330.80, depends on the return</option>
+</optgroup>
+<optgroup label="Chicago Midway (MDW) — Emina &amp; Alek">
+<option value="MDW-O1 WN1667 Sat 9:55pm→11:25pm MDW→BNA $330.80pp with any Midway return">WN1667 · Sat 9:55pm → 11:25pm · Southwest · $330.80 with any Midway return</option>
+</optgroup>
+<optgroup label="Austin (AUS) — Rahul · Hannah (Phoebe) &amp; Jackie if from Austin">
+<option value="AUS-O1 WN250 Sat 9:50am→11:50am AUS→BNA $266.79pp with any Southwest return">WN250 · Sat 9:50am → 11:50am · Southwest · $266.79 with any Southwest return</option>
+<option value="AUS-O2 DL3960 Sat 7:45am→10:05am AUS→BNA $266.79pp with DL4146 or DL3960 (Tue)">DL3960 · Sat 7:45am → 10:05am · Delta · $266.79 with DL4146 or DL3960 (Tue) back</option>
+</optgroup>
+<optgroup label="Other">
+<option value="no outbound preference">No outbound preference — pair it with my Tuesday return pick</option>
+</optgroup>
+</select></div>
+<div class="fld"><label for="f_flight">The flight I want booked for me <span class="hint">(Tuesday return options; the Saturday outbound it pairs with is in brackets — prices are round trip per person, checked Dec 18, 2026 and re-checked at booking)</span></label>
+<select id="f_flight" name="flight_option">
+<option value="">— choose —</option>
+<optgroup label="Los Angeles (LAX) — Kathy &amp; Haydn">
+<option value="LAX-R1 DL891 Tue 6:25am→9:11am [out DL858 Sat 3:00pm] $449.80pp">DL891 · Tue 6:25am → 9:11am · with DL858 out Sat 3:00pm · $449.80</option>
+<option value="LAX-R2 AA2727 Tue 6:45am→9:43am [out AA3193 Sat 4:00pm] $445.67pp">AA2727 · Tue 6:45am → 9:43am · with AA3193 out Sat 4:00pm · $445.67</option>
+<option value="LAX-R3 WN4524 Tue 8:00am→10:40am [out WN4553 Sat 7:10am] $499.80pp">WN4524 · Tue 8:00am → 10:40am · with WN4553 out Sat 7:10am · $499.80</option>
+<option value="LAX-R4 DL355 Tue 2:45pm→5:24pm [out DL858 Sat 3:00pm] $449.80pp">DL355 · Tue 2:45pm → 5:24pm · with DL858 out Sat 3:00pm · $449.80</option>
+<option value="LAX-R5 AA1303 Tue 5:43pm→8:30pm [out AA3193 Sat 4:00pm] $445.67pp">AA1303 · Tue 5:43pm → 8:30pm · with AA3193 out Sat 4:00pm · $445.67 (current)</option>
+</optgroup>
+<optgroup label="Chicago O'Hare (ORD) — Emina &amp; Alek">
+<option value="ORD-R1 AA6507 Tue 5:18am→7:27am [out AA3953 Sat 8:10am] $420.80pp Main Cabin">AA6507 · Tue 5:18am → 7:27am · $420.80 (Main Cabin)</option>
+<option value="ORD-R2 AA4777 Tue 7:00am→9:08am [out AA3953 Sat 8:10am] $420.80pp Main Cabin">AA4777 · Tue 7:00am → 9:08am · $420.80 (Main Cabin)</option>
+<option value="ORD-R3 AA2112 Tue 8:07am→10:08am [out AA3953 Sat 8:10am] $420.80pp Main Cabin / $330.80 Basic with later Sat outbound">AA2112 · Tue 8:07am → 10:08am · $420.80, or $330.80 Basic with a later Saturday outbound</option>
+<option value="ORD-R4 AA3953 Tue 10:30am→12:30pm [out AA3953 Sat 8:10am] $330.80pp">AA3953 · Tue 10:30am → 12:30pm · $330.80</option>
+<option value="ORD-R5 AA3544 Tue 12:15pm→2:14pm [out AA3953 Sat 8:10am] $330.80pp">AA3544 · Tue 12:15pm → 2:14pm · $330.80 (current)</option>
+</optgroup>
+<optgroup label="Chicago Midway (MDW) — Emina &amp; Alek">
+<option value="MDW-R1 WN581 Tue 5:05am→6:40am [out WN1667 Sat 9:55pm] $330.80pp">WN581 · Tue 5:05am → 6:40am · $330.80</option>
+<option value="MDW-R2 WN3378 Tue 8:55am→10:30am [out WN1667 Sat 9:55pm] $330.80pp">WN3378 · Tue 8:55am → 10:30am · $330.80</option>
+<option value="MDW-R3 WN88 Tue 11:55am→1:30pm [out WN1667 Sat 9:55pm] $330.80pp">WN88 · Tue 11:55am → 1:30pm · $330.80</option>
+<option value="MDW-R4 WN586 Tue 5:00pm→6:40pm [out WN1667 Sat 9:55pm] $330.80pp">WN586 · Tue 5:00pm → 6:40pm · $330.80</option>
+<option value="MDW-R5 WN89 Tue 6:45pm→8:25pm [out WN1667 Sat 9:55pm] $330.80pp">WN89 · Tue 6:45pm → 8:25pm · $330.80</option>
+</optgroup>
+<optgroup label="Austin (AUS) — Rahul · Hannah (Phoebe) &amp; Jackie if from Austin">
+<option value="AUS-R1 WN448 Tue 5:15am→7:40am [out WN250 Sat 9:50am] $266.79pp">WN448 · Tue 5:15am → 7:40am · Southwest · $266.79</option>
+<option value="AUS-R2 WN449 Tue 8:00am→10:30am [out WN250 Sat 9:50am] $266.79pp">WN449 · Tue 8:00am → 10:30am · Southwest · $266.79</option>
+<option value="AUS-R7 DL4146 Tue 7:35am→10:11am [out DL3960 Sat 7:45am] $266.79pp">DL4146 · Tue 7:35am → 10:11am · Delta · $266.79</option>
+<option value="AUS-R8 DL3960 Tue 10:45am→1:16pm [out DL3960 Sat 7:45am] $266.79pp">DL3960 · Tue 10:45am → 1:16pm · Delta · $266.79</option>
+<option value="AUS-R3 WN450 Tue 12:30pm→3:00pm [out WN250 Sat 9:50am] $266.79pp">WN450 · Tue 12:30pm → 3:00pm · Southwest · $266.79</option>
+<option value="AUS-R4 WN451 Tue 2:30pm→5:00pm [out WN250 Sat 9:50am] $266.79pp">WN451 · Tue 2:30pm → 5:00pm · Southwest · $266.79</option>
+<option value="AUS-R5 WN452 Tue 5:30pm→8:00pm [out WN250 Sat 9:50am] $266.79pp">WN452 · Tue 5:30pm → 8:00pm · Southwest · $266.79</option>
+<option value="AUS-R6 WN454 Tue 7:40pm→10:00pm [out WN250 Sat 9:50am] $266.79pp">WN454 · Tue 7:40pm → 10:00pm · Southwest · $266.79 (current)</option>
+</optgroup>
+<optgroup label="Other">
+<option value="not sure yet">Not sure yet — decide later</option>
+<option value="own flights">I'll book my own flights</option>
+</optgroup>
+</select></div>
+<div class="fld"><label for="f_seat">Seat preference / special assistance <span class="hint">(optional)</span></label>
+<input id="f_seat" name="seat_pref" type="text" placeholder="e.g. aisle, window, wheelchair assistance"></div>
+</fieldset>
+
+<fieldset>
+<legend>Booking details</legend>
+<div class="fld"><label for="f_name">Full legal name, exactly as on your government ID</label>
+<input id="f_name" name="full_legal_name" type="text" autocomplete="name"></div>
+<div class="grid2">
+<div class="fld"><label for="f_dob">Date of birth</label>
+<input id="f_dob" name="dob" type="date"></div>
+<div class="fld"><label for="f_gender">Gender <span class="hint">(airlines require it, as on ID)</span></label>
+<select id="f_gender" name="gender">
+<option value="">— choose —</option>
+<option value="F">Female</option>
+<option value="M">Male</option>
+</select></div>
+</div>
+<div class="grid2">
+<div class="fld"><label for="f_ktn">TSA PreCheck / Known Traveler Number <span class="hint">(optional)</span></label>
+<input id="f_ktn" name="ktn" type="text"></div>
+<div class="fld"><label for="f_redress">Redress number <span class="hint">(only if you have one)</span></label>
+<input id="f_redress" name="redress" type="text"></div>
+</div>
+<div class="fld"><label for="f_ff">Frequent flyer number(s) <span class="hint">(American AAdvantage, Southwest Rapid Rewards or Delta SkyMiles — whichever matches your flight)</span></label>
+<input id="f_ff" name="ff_numbers" type="text" placeholder="e.g. AAdvantage AB12345"></div>
+<div class="grid2">
+<div class="fld"><label for="f_email">Email</label>
+<input id="f_email" name="email" type="email" autocomplete="email"></div>
+<div class="fld"><label for="f_mobile">Mobile phone</label>
+<input id="f_mobile" name="mobile" type="tel" autocomplete="tel"></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Snacks</legend>
+<p class="mut">A snack box is being sent to you by Amazon 3 days before the flight, to bring on the plane. In the box: LÄRABAR fruit &amp; nut bars · Sahale nut mix · SkinnyPop popcorn · seaweed snacks · That's It fruit bars · Justin's peanut butter squeeze packs · stroopwafels · Biscoff cookies · Ghirardelli caramel squares · ginger chews · Liquid I.V. sticks · dried mango.</p>
+<div class="fld"><label for="f_allergies">Food allergies <span class="hint">(the box contains peanuts, tree nuts, wheat, milk and soy — list any allergies, or “none”)</span></label>
+<input id="f_allergies" name="allergies" type="text"></div>
+<div class="grid2">
+<div class="fld"><label for="f_dietary">Dietary restrictions</label>
+<select id="f_dietary" name="dietary">
+<option value="">None</option>
+<option>Vegetarian</option>
+<option>Vegan</option>
+<option>Gluten-free</option>
+<option value="other">Other — tell us in “anything else”</option>
+</select></div>
+<div class="fld"><label for="f_ss">Sweet or salty?</label>
+<select id="f_ss" name="sweet_salty">
+<option value="">No preference</option>
+<option>Sweet</option>
+<option>Salty</option>
+<option>Both</option>
+</select></div>
+</div>
+<div class="fld"><label for="f_snacks">Snack favourites / anything you don't want <span class="hint">(from the list above)</span></label>
+<textarea id="f_snacks" name="snack_picks" placeholder="e.g. Love the stroopwafels and Biscoff — no seaweed for me"></textarea></div>
+</fieldset>
+
+<fieldset>
+<legend>The house</legend>
+<div class="fld"><label for="f_house">Staying in the shared house?</label>
+<select id="f_house" name="house_stay">
+<option value="">— choose —</option>
+<option value="yes">Yes — the shared house</option>
+<option value="own lodging">No — my own lodging</option>
+<option value="not sure">Not sure yet</option>
+</select></div>
+<div class="fld"><label for="f_housenotes">Anything that affects the house <span class="hint">(which night you arrive, accessibility needs, …)</span></label>
+<input id="f_housenotes" name="house_notes" type="text"></div>
+</fieldset>
+
+<fieldset>
+<legend>Anything else</legend>
+<div class="fld"><label for="f_else">Anything else we should know</label>
+<textarea id="f_else" name="anything_else"></textarea></div>
+</fieldset>
+
+<div class="hp"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<button class="submit" type="submit">Send my answers</button>
+<div class="formmsg" id="formMsg" role="status"></div>
+</form>
+
+<h2 id="flights">Getting there — flights</h2>
+<p class="mut" style="text-align:center">Out Saturday, March 27 · home Tuesday, March 30, 2027. Every flight below — Saturday outbounds and Tuesday returns alike — has a “Pick this flight” button; it fills in your choice in the RSVP form above. Fares are Duffel ticketable offer totals checked Dec 18, 2026; offers expire, and every fare is re-checked at booking. Basic / carry-on fares; checked bags are not included. Nothing is booked yet.</p>
 <h3 class="origin">Los Angeles (LAX) — Kathy &amp; Haydn</h3>
 <h4 class="leg">Outbound — Saturday, March 27</h4>
 <div class="opt-tag"><span>OUTBOUND — American AA3193 · <span class="pr">$445.67 per person round trip with AA2727 or AA1303</span></span><button class="pick pick-out" type="button" data-pick-out="LAX|LAX-O1 AA3193 Sat 4:00pm→9:59pm LAX→BNA $445.67pp with AA2727 or AA1303">Pick this flight</button></div>
@@ -617,225 +843,6 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <text x="285" y="200" font-size="12" fill="#5c5546">Sat Mar 27 out · Tue Mar 30 back</text>
 </svg>
 </div>
-
-<h2>All the 5-bedroom houses we looked at</h2>
-<p class="mut">Whole homes, 5+ bedrooms, Sat Mar 27 – Tue Mar 30 (3 nights). No price below is a confirmed quote for these dates — Airbnb/Vrbo show the exact total only when the dates are entered in a booking flow. Every price is marked to be confirmed at booking.</p>
-
-<div class="house">
-<h3><a href="https://www.airbnb.com/rooms/604425173495162829">5 Bedroom 5 Bathroom Cottage at Five Points</a> ★ the pick</h3>
-<img src="img/houses/cottage.jpg" alt="Cottage at Five Points living room">
-<div class="specs"><span class="spec">5 bedrooms · 5 bathrooms</span><span class="spec">Sleeps 12</span><span class="spec">East Nashville · Airbnb</span><span class="spec">4.93★ · 172 reviews</span><span class="spec">Superhost · Guest Favorite</span></div>
-<p class="mut">Two living rooms, two kitchens; Broadway about a mile away. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
-</div>
-
-<div class="house">
-<h3><a href="https://www.airbnb.com/rooms/1827008809205862786">Lux 5BR with Sauna — Music Row</a></h3>
-<img src="img/houses/lux5br.jpg" alt="Lux 5BR Music Row house">
-<div class="specs"><span class="spec">5 bedrooms · 5.5 bathrooms</span><span class="spec">Sleeps 16+</span><span class="spec">12 beds</span><span class="spec">Music Row · Airbnb</span><span class="spec">New listing · no reviews yet</span><span class="spec">Private sauna · 5 min to downtown</span></div>
-<p class="mut">Biggest sleep count of the set, but brand new with no reviews. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
-</div>
-
-<div class="house">
-<h3><a href="https://www.vrbo.com/2532035">Nashville Large Home — Pool &amp; Hot Tub, Brentwood</a></h3>
-<img src="img/houses/brentwood.jpg" alt="Brentwood house pool at night">
-<div class="specs"><span class="spec">5 bedrooms · 3.5 bathrooms</span><span class="spec">Sleeps 12</span><span class="spec">Brentwood · Vrbo</span><span class="spec">9.8/10 · 7 reviews</span><span class="spec">Pool · hot tub · ~13 min to downtown</span></div>
-<p class="mut">A songwriter estate on acreage, farther out than the others. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
-</div>
-
-<div class="house">
-<h3><a href="https://www.wander.com/property/2-calm-units-sleeps-16-groups-parking-723640631506765447">The Salemtown House — two townhomes</a></h3>
-<img src="img/houses/salemtown.jpg" alt="Salemtown House">
-<div class="specs"><span class="spec">5 bedrooms · 3.5 bathrooms</span><span class="spec">Sleeps 16</span><span class="spec">7 beds</span><span class="spec">Salemtown · Wander / Playlist Properties</span><span class="spec">4.25/5 · 16 reviews</span><span class="spec">Ryman 1–2 miles · 6–11 min by car</span></div>
-<p class="mut">Two combined townhomes with two kitchens; the weakest rating of the set. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
-</div>
-
-<h2 id="survey">RSVP — tell us your plans</h2>
-<p class="mut" style="text-align:center">One form per guest. Pick the flight you would like us to book for you and fill in the booking details — it just gives Rahul and Almusca everything needed. Your answers go only to Rahul and Almusca.</p>
-<p style="text-align:center"><strong>Nothing is booked automatically — your answers go to Rahul, who books everything personally.</strong></p>
-<form class="survey" id="rsvpForm" novalidate>
-<fieldset>
-<legend>Coming?</legend>
-<div class="grid2">
-<div class="fld"><label for="f_guest">Your name *</label>
-<select id="f_guest" name="guest_name" required>
-<option value="">— choose —</option>
-<option>Kathy</option><option>Haydn</option>
-<option>Emina</option><option>Alek</option><option>Hannah (Phoebe)</option><option>Jackie</option>
-<option>Rahul</option><option>Someone else</option>
-</select></div>
-<div class="fld"><label for="f_att">Are you coming? *</label>
-<select id="f_att" name="attendance" required>
-<option value="">— choose —</option>
-<option value="yes">Yes — I'll be there</option>
-<option value="not yet sure">Not yet sure</option>
-<option value="can't make it">Can't make it</option>
-</select></div>
-</div>
-</fieldset>
-
-<fieldset>
-<legend>Your flight</legend>
-<div class="grid2">
-<div class="fld"><label for="f_route">Your route</label>
-<select id="f_route" name="route">
-<option value="">— choose —</option>
-<option value="LAX">Los Angeles (LAX)</option>
-<option value="ORD">Chicago O'Hare (ORD)</option>
-<option value="MDW">Chicago Midway (MDW)</option>
-<option value="AUS">Austin (AUS)</option>
-<option value="to confirm">Not sure / to confirm</option>
-</select></div>
-<div class="fld"><label for="f_bag">Checked bag?</label>
-<select id="f_bag" name="checked_bag">
-<option value="">— choose —</option>
-<option value="yes">Yes — add a checked bag (extra cost)</option>
-<option value="no">No — carry-on only</option>
-</select></div>
-</div>
-<div class="fld"><label for="f_outbound">The Saturday outbound I want <span class="hint">(or use the “Pick this flight” button on any outbound above)</span></label>
-<select id="f_outbound" name="outbound_option">
-<option value="">— choose —</option>
-<optgroup label="Los Angeles (LAX) — Kathy &amp; Haydn">
-<option value="LAX-O1 AA3193 Sat 4:00pm→9:59pm LAX→BNA $445.67pp with AA2727 or AA1303">AA3193 · Sat 4:00pm → 9:59pm · American · $445.67 with AA2727 or AA1303 back</option>
-<option value="LAX-O2 DL858 Sat 3:00pm→8:53pm LAX→BNA $449.80pp with DL891 or DL355">DL858 · Sat 3:00pm → 8:53pm · Delta · $449.80 with DL891 or DL355 back</option>
-<option value="LAX-O3 WN4553 Sat 7:10am→1:05pm LAX→BNA $499.80pp with WN4524">WN4553 · Sat 7:10am → 1:05pm · Southwest · $499.80 with WN4524 back</option>
-</optgroup>
-<optgroup label="Chicago O'Hare (ORD) — Emina &amp; Alek">
-<option value="ORD-O1 AA3953 Sat 8:10am→9:54am ORD→BNA from $330.80pp (return-dependent)">AA3953 · Sat 8:10am → 9:54am · American · from $330.80, depends on the return</option>
-</optgroup>
-<optgroup label="Chicago Midway (MDW) — Emina &amp; Alek">
-<option value="MDW-O1 WN1667 Sat 9:55pm→11:25pm MDW→BNA $330.80pp with any Midway return">WN1667 · Sat 9:55pm → 11:25pm · Southwest · $330.80 with any Midway return</option>
-</optgroup>
-<optgroup label="Austin (AUS) — Rahul · Hannah (Phoebe) &amp; Jackie if from Austin">
-<option value="AUS-O1 WN250 Sat 9:50am→11:50am AUS→BNA $266.79pp with any Southwest return">WN250 · Sat 9:50am → 11:50am · Southwest · $266.79 with any Southwest return</option>
-<option value="AUS-O2 DL3960 Sat 7:45am→10:05am AUS→BNA $266.79pp with DL4146 or DL3960 (Tue)">DL3960 · Sat 7:45am → 10:05am · Delta · $266.79 with DL4146 or DL3960 (Tue) back</option>
-</optgroup>
-<optgroup label="Other">
-<option value="no outbound preference">No outbound preference — pair it with my Tuesday return pick</option>
-</optgroup>
-</select></div>
-<div class="fld"><label for="f_flight">The flight I want booked for me <span class="hint">(Tuesday return options; the Saturday outbound it pairs with is in brackets — prices are round trip per person, checked Dec 18, 2026 and re-checked at booking)</span></label>
-<select id="f_flight" name="flight_option">
-<option value="">— choose —</option>
-<optgroup label="Los Angeles (LAX) — Kathy &amp; Haydn">
-<option value="LAX-R1 DL891 Tue 6:25am→9:11am [out DL858 Sat 3:00pm] $449.80pp">DL891 · Tue 6:25am → 9:11am · with DL858 out Sat 3:00pm · $449.80</option>
-<option value="LAX-R2 AA2727 Tue 6:45am→9:43am [out AA3193 Sat 4:00pm] $445.67pp">AA2727 · Tue 6:45am → 9:43am · with AA3193 out Sat 4:00pm · $445.67</option>
-<option value="LAX-R3 WN4524 Tue 8:00am→10:40am [out WN4553 Sat 7:10am] $499.80pp">WN4524 · Tue 8:00am → 10:40am · with WN4553 out Sat 7:10am · $499.80</option>
-<option value="LAX-R4 DL355 Tue 2:45pm→5:24pm [out DL858 Sat 3:00pm] $449.80pp">DL355 · Tue 2:45pm → 5:24pm · with DL858 out Sat 3:00pm · $449.80</option>
-<option value="LAX-R5 AA1303 Tue 5:43pm→8:30pm [out AA3193 Sat 4:00pm] $445.67pp">AA1303 · Tue 5:43pm → 8:30pm · with AA3193 out Sat 4:00pm · $445.67 (current)</option>
-</optgroup>
-<optgroup label="Chicago O'Hare (ORD) — Emina &amp; Alek">
-<option value="ORD-R1 AA6507 Tue 5:18am→7:27am [out AA3953 Sat 8:10am] $420.80pp Main Cabin">AA6507 · Tue 5:18am → 7:27am · $420.80 (Main Cabin)</option>
-<option value="ORD-R2 AA4777 Tue 7:00am→9:08am [out AA3953 Sat 8:10am] $420.80pp Main Cabin">AA4777 · Tue 7:00am → 9:08am · $420.80 (Main Cabin)</option>
-<option value="ORD-R3 AA2112 Tue 8:07am→10:08am [out AA3953 Sat 8:10am] $420.80pp Main Cabin / $330.80 Basic with later Sat outbound">AA2112 · Tue 8:07am → 10:08am · $420.80, or $330.80 Basic with a later Saturday outbound</option>
-<option value="ORD-R4 AA3953 Tue 10:30am→12:30pm [out AA3953 Sat 8:10am] $330.80pp">AA3953 · Tue 10:30am → 12:30pm · $330.80</option>
-<option value="ORD-R5 AA3544 Tue 12:15pm→2:14pm [out AA3953 Sat 8:10am] $330.80pp">AA3544 · Tue 12:15pm → 2:14pm · $330.80 (current)</option>
-</optgroup>
-<optgroup label="Chicago Midway (MDW) — Emina &amp; Alek">
-<option value="MDW-R1 WN581 Tue 5:05am→6:40am [out WN1667 Sat 9:55pm] $330.80pp">WN581 · Tue 5:05am → 6:40am · $330.80</option>
-<option value="MDW-R2 WN3378 Tue 8:55am→10:30am [out WN1667 Sat 9:55pm] $330.80pp">WN3378 · Tue 8:55am → 10:30am · $330.80</option>
-<option value="MDW-R3 WN88 Tue 11:55am→1:30pm [out WN1667 Sat 9:55pm] $330.80pp">WN88 · Tue 11:55am → 1:30pm · $330.80</option>
-<option value="MDW-R4 WN586 Tue 5:00pm→6:40pm [out WN1667 Sat 9:55pm] $330.80pp">WN586 · Tue 5:00pm → 6:40pm · $330.80</option>
-<option value="MDW-R5 WN89 Tue 6:45pm→8:25pm [out WN1667 Sat 9:55pm] $330.80pp">WN89 · Tue 6:45pm → 8:25pm · $330.80</option>
-</optgroup>
-<optgroup label="Austin (AUS) — Rahul · Hannah (Phoebe) &amp; Jackie if from Austin">
-<option value="AUS-R1 WN448 Tue 5:15am→7:40am [out WN250 Sat 9:50am] $266.79pp">WN448 · Tue 5:15am → 7:40am · Southwest · $266.79</option>
-<option value="AUS-R2 WN449 Tue 8:00am→10:30am [out WN250 Sat 9:50am] $266.79pp">WN449 · Tue 8:00am → 10:30am · Southwest · $266.79</option>
-<option value="AUS-R7 DL4146 Tue 7:35am→10:11am [out DL3960 Sat 7:45am] $266.79pp">DL4146 · Tue 7:35am → 10:11am · Delta · $266.79</option>
-<option value="AUS-R8 DL3960 Tue 10:45am→1:16pm [out DL3960 Sat 7:45am] $266.79pp">DL3960 · Tue 10:45am → 1:16pm · Delta · $266.79</option>
-<option value="AUS-R3 WN450 Tue 12:30pm→3:00pm [out WN250 Sat 9:50am] $266.79pp">WN450 · Tue 12:30pm → 3:00pm · Southwest · $266.79</option>
-<option value="AUS-R4 WN451 Tue 2:30pm→5:00pm [out WN250 Sat 9:50am] $266.79pp">WN451 · Tue 2:30pm → 5:00pm · Southwest · $266.79</option>
-<option value="AUS-R5 WN452 Tue 5:30pm→8:00pm [out WN250 Sat 9:50am] $266.79pp">WN452 · Tue 5:30pm → 8:00pm · Southwest · $266.79</option>
-<option value="AUS-R6 WN454 Tue 7:40pm→10:00pm [out WN250 Sat 9:50am] $266.79pp">WN454 · Tue 7:40pm → 10:00pm · Southwest · $266.79 (current)</option>
-</optgroup>
-<optgroup label="Other">
-<option value="not sure yet">Not sure yet — decide later</option>
-<option value="own flights">I'll book my own flights</option>
-</optgroup>
-</select></div>
-<div class="fld"><label for="f_seat">Seat preference / special assistance <span class="hint">(optional)</span></label>
-<input id="f_seat" name="seat_pref" type="text" placeholder="e.g. aisle, window, wheelchair assistance"></div>
-</fieldset>
-
-<fieldset>
-<legend>Booking details</legend>
-<div class="fld"><label for="f_name">Full legal name, exactly as on your government ID</label>
-<input id="f_name" name="full_legal_name" type="text" autocomplete="name"></div>
-<div class="grid2">
-<div class="fld"><label for="f_dob">Date of birth</label>
-<input id="f_dob" name="dob" type="date"></div>
-<div class="fld"><label for="f_gender">Gender <span class="hint">(airlines require it, as on ID)</span></label>
-<select id="f_gender" name="gender">
-<option value="">— choose —</option>
-<option value="F">Female</option>
-<option value="M">Male</option>
-</select></div>
-</div>
-<div class="grid2">
-<div class="fld"><label for="f_ktn">TSA PreCheck / Known Traveler Number <span class="hint">(optional)</span></label>
-<input id="f_ktn" name="ktn" type="text"></div>
-<div class="fld"><label for="f_redress">Redress number <span class="hint">(only if you have one)</span></label>
-<input id="f_redress" name="redress" type="text"></div>
-</div>
-<div class="fld"><label for="f_ff">Frequent flyer number(s) <span class="hint">(American AAdvantage, Southwest Rapid Rewards or Delta SkyMiles — whichever matches your flight)</span></label>
-<input id="f_ff" name="ff_numbers" type="text" placeholder="e.g. AAdvantage AB12345"></div>
-<div class="grid2">
-<div class="fld"><label for="f_email">Email</label>
-<input id="f_email" name="email" type="email" autocomplete="email"></div>
-<div class="fld"><label for="f_mobile">Mobile phone</label>
-<input id="f_mobile" name="mobile" type="tel" autocomplete="tel"></div>
-</div>
-</fieldset>
-
-<fieldset>
-<legend>Snacks</legend>
-<p class="mut">A snack box is being sent to you by Amazon 3 days before the flight, to bring on the plane. In the box: LÄRABAR fruit &amp; nut bars · Sahale nut mix · SkinnyPop popcorn · seaweed snacks · That's It fruit bars · Justin's peanut butter squeeze packs · stroopwafels · Biscoff cookies · Ghirardelli caramel squares · ginger chews · Liquid I.V. sticks · dried mango.</p>
-<div class="fld"><label for="f_allergies">Food allergies <span class="hint">(the box contains peanuts, tree nuts, wheat, milk and soy — list any allergies, or “none”)</span></label>
-<input id="f_allergies" name="allergies" type="text"></div>
-<div class="grid2">
-<div class="fld"><label for="f_dietary">Dietary restrictions</label>
-<select id="f_dietary" name="dietary">
-<option value="">None</option>
-<option>Vegetarian</option>
-<option>Vegan</option>
-<option>Gluten-free</option>
-<option value="other">Other — tell us in “anything else”</option>
-</select></div>
-<div class="fld"><label for="f_ss">Sweet or salty?</label>
-<select id="f_ss" name="sweet_salty">
-<option value="">No preference</option>
-<option>Sweet</option>
-<option>Salty</option>
-<option>Both</option>
-</select></div>
-</div>
-<div class="fld"><label for="f_snacks">Snack favourites / anything you don't want <span class="hint">(from the list above)</span></label>
-<textarea id="f_snacks" name="snack_picks" placeholder="e.g. Love the stroopwafels and Biscoff — no seaweed for me"></textarea></div>
-</fieldset>
-
-<fieldset>
-<legend>The house</legend>
-<div class="fld"><label for="f_house">Staying in the shared house?</label>
-<select id="f_house" name="house_stay">
-<option value="">— choose —</option>
-<option value="yes">Yes — the shared house</option>
-<option value="own lodging">No — my own lodging</option>
-<option value="not sure">Not sure yet</option>
-</select></div>
-<div class="fld"><label for="f_housenotes">Anything that affects the house <span class="hint">(which night you arrive, accessibility needs, …)</span></label>
-<input id="f_housenotes" name="house_notes" type="text"></div>
-</fieldset>
-
-<fieldset>
-<legend>Anything else</legend>
-<div class="fld"><label for="f_else">Anything else we should know</label>
-<textarea id="f_else" name="anything_else"></textarea></div>
-</fieldset>
-
-<div class="hp"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-<button class="submit" type="submit">Send my answers</button>
-<div class="formmsg" id="formMsg" role="status"></div>
-</form>
 <script>
 (function(){
   var API='https://ryman-rsvp-api.hulrah2000.workers.dev/';
