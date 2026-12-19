@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { renderTemplate, SENDER_MAP } from "../_shared/template-engine.ts";
 import { wrapEmailHtml, loadBrandConfig } from "../_shared/email-brand-wrapper.ts";
 import { getCorsHeaders } from "../_shared/api-helpers.ts";
+import { buildFixRequestEmail } from "../_shared/work-evidence.ts";
 import {
   paymentMethodsBlock,
   paymentMethodsText,
@@ -85,6 +86,8 @@ type EmailType =
   | "work_clockin_summary"
   // Work checkout summary
   | "work_checkout_summary"
+  // Work-evidence analysis failed: ask the associate to fix that day's description/photos
+  | "work_evidence_fix_request"
   // Associate payout
   | "associate_payout_sent"
   // Weekly payroll summary (admin approval)
@@ -2594,6 +2597,16 @@ Thanks!
 — Alpaca Playhouse`,
       };
     }
+
+    case "work_evidence_fix_request":
+      // Template lives in _shared/work-evidence.ts (shared with the dry-run test).
+      return buildFixRequestEmail({
+        first_name: data.first_name || "there",
+        work_date_label: data.work_date_label || "",
+        status: data.status === "missing" ? "missing" : "unclear",
+        reasons: Array.isArray(data.reasons) ? data.reasons.map(String) : [],
+        link: data.link || "https://alpacaplayhouse.com/associates/worktracking.html",
+      });
 
     case "event_notification":
       return {

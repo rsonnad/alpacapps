@@ -364,6 +364,9 @@ Deno.serve(async (req) => {
         .select('id, clock_in, clock_out, description, task_id, hourly_rate')
         .eq('associate_id', assoc.id)
         .eq('is_paid', false)
+        // Work-evidence hold (20261218_work_evidence_analysis.sql): entries held at
+        // pending_review are not payable until their analysis verdict is clear.
+        .neq('payment_status', 'pending_review')
         .not('clock_out', 'is', null);
       if (eerr) { results.push({ associate_id: assoc.id, skipped: 'entries query failed', error: eerr.message }); continue; }
       if (!entries || entries.length === 0) continue;

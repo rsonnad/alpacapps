@@ -60,6 +60,8 @@ serve(async (req) => {
         .select("id, clock_in, clock_out, duration_minutes, description, hourly_rate, space_id, is_manual")
         .eq("associate_id", assoc.id)
         .eq("is_paid", false)
+        // Work-evidence hold: pending_review entries are not payable yet.
+        .neq("payment_status", "pending_review")
         // Open shifts can't be paid: stripe-payout rejects the whole batch if
         // one is included, which failed the approved payout outright.
         .not("clock_out", "is", null)
