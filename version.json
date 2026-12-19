@@ -1,12 +1,12 @@
 {
-  "version": "v261218.13 7:39p",
-  "release": 2237,
-  "sha": "c7ea5ecf07",
-  "fullSha": "c7ea5ecf070a8d5a60ddeb9493c321f4e3a50d96",
+  "version": "v261219.01 10:32a",
+  "release": 2238,
+  "sha": "8799fbf8e8",
+  "fullSha": "8799fbf8e8bb6c445356aa6a57d5a1439a6628c0",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T01:39:48+00:00",
-  "commits": [{"sha":"c7ea5ecf07","message":"Ryman invitation: Pick this flight button on every flight — Saturday outbounds too (adds outbound_option to the guest survey, saved to D1 ryman_rsvps via ryman-rsvp-api)","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-128-225",
+  "pushedAt": "2026-12-19T16:32:47+00:00",
+  "commits": [{"sha":"8799fbf8e8","message":"Ryman invitation: correct guest name Amina -> Emina Sonnad (Emina & Alek)","author":"Muse (Almusca)"}]
 }
