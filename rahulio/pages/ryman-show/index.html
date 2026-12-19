@@ -52,11 +52,8 @@ p{margin:8px 0}
 .invite{font-family:'Playfair Display',Georgia,serif;font-size:29px;font-weight:700;color:var(--burg);text-align:center;margin:22px 0 6px;letter-spacing:.02em}
 .invite+p{text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:19.5px;line-height:1.55}
 .invitecard{border:3px double var(--gold);border-radius:14px;background:#fdfaf1;padding:20px 34px 16px;margin:16px 0 6px;text-align:center}
-.invitecard .ic-img{display:block;width:100%;height:290px;object-fit:cover;object-position:center 22%;border-radius:10px;border:2px solid var(--gold);margin:0 0 4px}
-.invitecard .invite{margin:10px 0 8px}
-.ic-line{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;line-height:1.5;color:var(--ink);margin:3px 0}
-.ic-line strong{color:var(--navy)}
-@media(max-width:560px){.invitecard{padding:18px 22px 14px}.invitecard .ic-img{height:200px}}
+.invitecard .ic-orn{color:var(--gold);font-size:22px;line-height:1;margin:2px 0 0}
+@media(max-width:560px){.invitecard{padding:18px 22px 14px}}
 @media(max-width:560px){.cordially{font-size:12px;letter-spacing:.16em}header .cityline{font-size:15px;letter-spacing:.13em}}
 .altpairs{max-width:760px;margin:34px auto 6px;text-align:left}
 .altpairs h3{font-family:'Playfair Display',Georgia,serif;color:var(--navy);font-size:21px;text-align:center;margin:0 0 4px}
@@ -83,12 +80,11 @@ p{margin:8px 0}
 .tix .spec{background:#fff;border:1px solid var(--goldl);border-radius:8px;padding:4px 11px;font-size:13.5px;font-weight:600}
 .seatchart{position:relative;margin:12px 0 4px;border:1px solid var(--goldl);border-radius:10px;overflow:hidden;background:#fff}
 .seatchart img{display:block;width:100%}
-.seatchart .stage-mark{position:absolute;left:50%;top:67.9%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;pointer-events:none;background:rgba(255,253,244,.95);border:1.5px solid #d9a420;border-radius:999px;padding:4px 10px 4px 4px;box-shadow:0 2px 8px rgba(18,36,77,.25)}
-.seatchart .stage-mark img{width:46px;height:46px;object-fit:cover;border-radius:50%;border:2px solid #d9a420}
+.seatchart .stage-mark{position:absolute;left:50%;top:67.9%;transform:translateX(-50%);display:flex;align-items:center;pointer-events:none;background:rgba(255,253,244,.95);border:1.5px solid #d9a420;border-radius:999px;padding:4px;box-shadow:0 2px 8px rgba(18,36,77,.25)}
 .seatchart .stage-tag{background:var(--burg);color:#f3d98b;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:14.5px;letter-spacing:.16em;padding:5px 11px 5px 14px;border-radius:999px;border:2px solid #d9a420;box-shadow:0 2px 8px rgba(18,36,77,.35);white-space:nowrap}
 .seatchart .seats{position:absolute;left:58.6%;top:35.2%;width:6.2%;height:5.2%;background:rgba(255,176,0,.5);border:3px solid #a87400;border-radius:3px;transform:rotate(17deg);pointer-events:none}
 .seatchart .callout{position:absolute;left:50%;transform:translateX(-50%);top:2.2%;background:#12244d;color:#f5c86b;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px;border:2px solid #d9a420;box-shadow:0 2px 8px rgba(18,36,77,.35);white-space:nowrap}
-@media(max-width:560px){.seatchart .callout{font-size:10px;padding:4px 8px}.seatchart .seats{border-width:2px}.seatchart .stage-mark img{width:30px;height:30px}.seatchart .stage-tag{font-size:10px;padding:3px 7px 3px 10px}}
+@media(max-width:560px){.seatchart .callout{font-size:10px;padding:4px 8px}.seatchart .seats{border-width:2px}.seatchart .stage-tag{font-size:10px;padding:3px 7px 3px 10px}}
 .featured{border:3px double var(--gold);background:#fbf3dd;border-radius:14px;padding:16px 18px;margin:12px 0}
 .featured .tag{display:inline-block;background:var(--burg);color:#f3d98b;border-radius:999px;padding:3px 12px;font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:700;letter-spacing:.06em}
 .featured h3{margin:10px 0 4px;font-size:20px;color:var(--navy);font-family:'Playfair Display',Georgia,serif}
@@ -192,12 +188,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 </header>
 <main>
 <div class="invitecard">
-<img class="ic-img" src="img/duo.jpg" alt="Acoustic Reckoning illustration">
-<p class="invite">You are invited —</p>
-<div class="ic-line">to Nashville for <strong>Gillian Welch &amp; David Rawlings</strong></div>
-<div class="ic-line">at <strong>Ryman Auditorium</strong> — the Mother Church of Country Music</div>
-<div class="ic-line"><strong>Monday night, March 29, 2027</strong> · your ticket is already held</div>
-<div class="ic-line">Arrive <strong>Saturday, March 27</strong> · a slow Nashville weekend · home <strong>Tuesday, March 30</strong></div>
+<div class="ic-orn">❦</div>
 <div class="chips">
 <span class="chip">Kathy</span><span class="chip">Haydn</span><span class="chip">Emina &amp; Alek</span><span class="chip">Hannah (Phoebe) &amp; Jackie</span><span class="chip">+ Rahul</span>
 </div>
@@ -252,12 +243,12 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <p>Row M sits right behind Row L, so the whole family is in two rows, one behind the other.</p>
 <p class="mut">AXS Mobile ID only — the tickets live in the AXS app, and the app is required for entry.</p>
 <div class="seatchart">
-<img src="img/seating-chart.jpg" alt="Ryman Auditorium official seating chart, Level 1 Main Floor — our seats outlined in Section 6, and the stage at the bottom centre marked with a photo of Dave and Gil">
+<img src="img/seating-chart.jpg" alt="Ryman Auditorium official seating chart, Level 1 Main Floor — our seats outlined in Section 6, and the stage marked at the bottom centre">
 <div class="seats"></div>
 <div class="callout">★ Our seats — Section 6 · Row L 1–6 · Row M 1–2</div>
-<div class="stage-mark"><img src="img/duo.jpg" alt="Acoustic Reckoning illustration"><span class="stage-tag">STAGE</span></div>
+<div class="stage-mark"><span class="stage-tag">STAGE</span></div>
 </div>
-<p class="mut" style="margin-bottom:2px">The official Ryman Auditorium seating chart (Level 1 — Main Floor). Our seats are the outlined ones at the front of Section 6, on the right side of the main floor: Row L seats 1–6, with Row M seats 1–2 right behind them. The stage is at the bottom centre — marked with a little photo of Dave &amp; Gil, who will be standing right about there.</p>
+<p class="mut" style="margin-bottom:2px">The official Ryman Auditorium seating chart (Level 1 — Main Floor). Our seats are the outlined ones at the front of Section 6, on the right side of the main floor: Row L seats 1–6, with Row M seats 1–2 right behind them. The stage is at the bottom centre — Dave &amp; Gil will be standing right about there.</p>
 </div>
 
 <h2>What people are saying about the Reckoning shows</h2>
