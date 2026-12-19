@@ -1,12 +1,12 @@
 {
-  "version": "v261219.09 1:02p",
-  "release": 2246,
-  "sha": "91e6c7ec8b",
-  "fullSha": "91e6c7ec8b459eff1592760286d33c3fe39047fe",
+  "version": "v261219.10 1:18p",
+  "release": 2247,
+  "sha": "9a5776595b",
+  "fullSha": "9a5776595b09f6e5d113edf20d3c72491d577dbf",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T19:02:38Z",
-  "commits": [{"sha":"91e6c7ec8b","message":"Ryman invitation: ONE composite header illustration (Reckoning banner + trio + Ryman front) swapped into the hero slot img/duo.jpg; headline now Acoustic Reckoning with Ryman Auditorium and 'Nashville, Tennessee — Music City' lines; host line 'join the family'; Ryman illustration moved from header to Your tickets (callouts kept, one instance); separate Kowert header photo removed (Paul is in the composite)","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-19T13:18:22-06:00",
+  "commits": [{"sha":"9a5776595b","message":"Deploy: never reissue a daily version number after a deferred release; document the Supabase-independent deploy","author":"Blotto"}]
 }
