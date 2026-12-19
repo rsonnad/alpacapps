@@ -298,7 +298,13 @@ time_entries         - Clock in/out records
                       (associate_id [FK→associate_profiles], space_id [FK→spaces],
                        clock_in, clock_out, duration_minutes,
                        is_manual, manual_reason, notes,
-                       latitude, longitude, status [active/completed/paid],
+                       clock_in_lat, clock_in_lng [REQUIRED on live clock-in (clock_out NULL) — trigger
+                         trg_time_entries_clock_in_location rejects 'location_required'; manual entries exempt],
+                       clock_in_accuracy_m, clock_in_remote [Workplace=Remote or Space=Virtual],
+                       clock_in_distance_m [m outside parcel boundary, 0=inside],
+                       location_flag [NULL=on property | off_property (emailed) | remote | other_property],
+                       off_property_email_sent_at, overdue_checkout_email_sent_at [one email each, ever],
+                       clock_out_lat, clock_out_lng, status [active/completed/paid],
                        paid_at, payout_id [FK→payouts],
                        description [the per-day work-done text, prompted at clock-out],
                        photos_not_relevant [bool — associate chose "Photos Not Relevant" at clock-out;
@@ -309,6 +315,11 @@ time_entries         - Clock in/out records
                                       anything but clear holds payment_status at pending_review;
                                       server-only, a trigger ignores browser writes],
                        work_evidence_requested_at, work_evidence_reviewed_at)
+                      Geofence config: public.time_clock_geofence() → parcels.id=1 + 50 m buffer.
+                      Guard columns are system-owned (trg_time_entries_protect_location_guard).
+                      time-clock-guards edge fn (pg_cron 'time-clock-guards' */15, + instant call on
+                      off-property insert): off-property email + 8h still-clocked-in email. No auto clock-out.
+                      Migration: supabase/migrations/20261218_clockin_location_guards.sql
 work_evidence_reviews - One row per work-evidence analysis run (edge fn work-evidence-review, Gemini vision)
                       (time_entry_id [FK→time_entries, cascade], associate_id [FK→associate_profiles],
                        work_date, status [clear/unclear/missing], reasons [jsonb array of human-readable strings],

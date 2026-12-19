@@ -194,7 +194,13 @@ class HoursService {
    * enforces this via `idx_time_entries_one_open_per_associate`, but the
    * explicit pre-check gives a friendly error and avoids a DB conflict.
    */
-  async clockIn(associateId, { lat, lng, spaceId, taskId } = {}) {
+  async clockIn(associateId, { lat, lng, accuracy, remote = false, spaceId, taskId } = {}) {
+    // No location, no check-in (the DB trigger trg_time_entries_clock_in_location enforces it too).
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      const err = new Error('Location is required to clock in. Turn on location for this site and try again.');
+      err.code = 'location_required';
+      throw err;
+    }
     const existingOpen = await this.getActiveEntry(associateId);
     if (existingOpen) {
       const err = new Error('You are already clocked in. Clock out first before clocking in again.');
@@ -215,19 +221,33 @@ class HoursService {
       associate_id: associateId,
       clock_in: new Date().toISOString(),
       hourly_rate: profile.hourly_rate,
-      clock_in_lat: lat || null,
-      clock_in_lng: lng || null,
+      clock_in_lat: lat,
+      clock_in_lng: lng,
+      clock_in_accuracy_m: Number.isFinite(accuracy) ? Math.round(accuracy * 10) / 10 : null,
+      clock_in_remote: !!remote,
       space_id: spaceId || null,
       task_id: taskId || null
     };
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('time_entries')
       .insert(entry)
       .select()
       .single();
 
+    // Until migration 20261218_clockin_location_guards is applied the two new
+    // columns don't exist; retry without them so clock-in keeps working.
+    if (error && (error.code === 'PGRST204' || error.code === '42703')) {
+      const { clock_in_accuracy_m, clock_in_remote, ...legacy } = entry;
+      ({ data, error } = await supabase.from('time_entries').insert(legacy).select().single());
+    }
+
     if (error) {
+      if (/location_required/.test(error.message || '')) {
+        const locErr = new Error('Location is required to clock in. Turn on location for this site and try again.');
+        locErr.code = 'location_required';
+        throw locErr;
+      }
       // Friendly message if the unique partial index fired (race we lost).
       if (error.code === '23505' || /unique/i.test(error.message || '')) {
         const friendly = new Error('You are already clocked in. Refresh the page and try again.');
