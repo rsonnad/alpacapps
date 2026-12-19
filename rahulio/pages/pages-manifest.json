@@ -1,10 +1,52 @@
 {
-  "generatedAt": "2026-12-19T19:29:09.538Z",
+  "generatedAt": "2026-12-19T19:38:00.967Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
+    {
+      "path": "lcim/concept/index.html",
+      "title": "The Leonard Cohen Immersion — Concept Overview",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
+    {
+      "path": "lcim/deck/index.html",
+      "title": "The Leonard Cohen Immersion — Concept Deck",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
+    {
+      "path": "lcim/deck/laptop.html",
+      "title": "The Leonard Cohen Immersion — Concept Overview",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
+    {
+      "path": "lcim/deck/mobile.html",
+      "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
+    {
+      "path": "lcim/index.html",
+      "title": "The Leonard Cohen Immersion",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
+    {
+      "path": "lcim/lcrunofshow/index.html",
+      "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
+    {
+      "path": "lcim/relatedcontent/index.html",
+      "title": "The Leonard Cohen Immersion — Related Content",
+      "section": null,
+      "modifiedAt": "2026-12-19T19:37:01.000Z"
+    },
     {
       "path": "ryman-show/index.html",
       "title": "Invitation to Acoustic Reckoning — Gillian Welch &amp; David Rawlings at Ryman Auditorium, Nashville",
@@ -18,34 +60,10 @@
       "modifiedAt": "2026-12-19T19:27:57.000Z"
     },
     {
-      "path": "lcim/index.html",
-      "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
-      "section": null,
-      "modifiedAt": "2026-12-19T01:18:26.000Z"
-    },
-    {
       "path": "tablechew/index.html",
       "title": "Why Is She Licking the Glass Table? — Alpaca Analysis &amp; Care Plan",
       "section": null,
       "modifiedAt": "2026-12-18T21:59:02.000Z"
-    },
-    {
-      "path": "lcim/deck/laptop.html",
-      "title": "The Leonard Cohen Immersion — Concept Overview",
-      "section": null,
-      "modifiedAt": "2026-12-18T21:11:08.000Z"
-    },
-    {
-      "path": "lcim/deck/mobile.html",
-      "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
-      "section": null,
-      "modifiedAt": "2026-12-18T21:11:08.000Z"
-    },
-    {
-      "path": "lcim/deck/index.html",
-      "title": "The Leonard Cohen Immersion — Concept Deck",
-      "section": null,
-      "modifiedAt": "2026-12-16T23:17:59.000Z"
     },
     {
       "path": "woodstockposter/index.html",

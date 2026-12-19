@@ -1,12 +1,12 @@
 {
-  "version": "v261219.11 1:27p",
-  "release": 2248,
-  "sha": "6a404d05d2",
-  "fullSha": "6a404d05d216df8600b5b5729d07976bc9f8e2f9",
+  "version": "v261219.12 1:37p",
+  "release": 2249,
+  "sha": "9b19678fca",
+  "fullSha": "9b19678fca33c459b9d18d8c501fb96750955046",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-140-194",
-  "pushedAt": "2026-12-19T19:27:57Z",
-  "commits": [{"sha":"6a404d05d2","message":"Ryman: RSVP moves to its own page (ryman-show/rsvp/) with flight picker; main page keeps a simple RSVP link block; Google sign-in autofill wired at the top of the RSVP form (server-side token verification via ryman-rsvp-api /prefill, activates when the Google OAuth client ID is set); pick buttons show the pair total","author":"Muse (Almusca)"}]
+  "machine": "runnervmee2he",
+  "pushedAt": "2026-12-19T13:37:01-06:00",
+  "commits": [{"sha":"9b19678fca","message":"LC Immersion: hub at lcim/ linking all pages, run of show moved to lcim/lcrunofshow/, new concept overview webpage at lcim/concept/, new related content page at lcim/relatedcontent/ (Cirque du Soleil tribute, Leonard Cohen Forum, Leonard Cohen Files, official site, lyrics via LCSongs), OG tags optimized on all lcim pages incl. deck","author":"Muse (Almusca)"}]
 }
