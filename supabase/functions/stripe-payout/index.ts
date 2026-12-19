@@ -182,13 +182,21 @@ Deno.serve(async (req) => {
     const uniqueEntryIds = [...new Set(time_entry_ids)].filter((id): id is string => typeof id === 'string' && id.length > 0);
     const { data: entries } = await supabase
       .from('time_entries')
-      .select('id, associate_id, clock_in, clock_out, is_paid')
+      .select('id, associate_id, clock_in, clock_out, is_paid, payment_status, work_evidence_status')
       .in('id', uniqueEntryIds)
       .eq('associate_id', associate_id);
     if (!entries || entries.length !== uniqueEntryIds.length || entries.some((entry: any) => entry.is_paid || !entry.clock_out)) {
       return new Response(
         JSON.stringify({ success: false, error: 'Time entries are missing, unpaid status is invalid, or belong to another associate' }),
         { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+    // Work-evidence hold (20261218_work_evidence_analysis.sql): refuse before any money moves.
+    const held = entries.filter((entry: any) => entry.payment_status === 'pending_review');
+    if (held.length > 0) {
+      return new Response(
+        JSON.stringify({ success: false, error: `${held.length} of these time entries are on hold: the associate's work-done description/photos have not passed analysis yet` }),
+        { status: 409, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
     const alreadyClaimed = await findClaimedEntries(supabase, uniqueEntryIds);
