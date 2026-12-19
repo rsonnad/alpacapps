@@ -1,12 +1,12 @@
 {
-  "version": "v261219.02 10:36a",
-  "release": 2239,
-  "sha": "5edaa47d6e",
-  "fullSha": "5edaa47d6ebbbf72d572abb135ce8dff8ebbe3ea",
+  "version": "v261219.03 10:43a",
+  "release": 2240,
+  "sha": "dd1576be55",
+  "fullSha": "dd1576be55586d8b99a4c6d58b0e15c8d1b5f721",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T16:36:21+00:00",
-  "commits": [{"sha":"5edaa47d6e","message":"Ryman invitation: name corrections — Haydn (not Hayden), merge Phoebe into Hannah (Phoebe) Sonnad, Jackie Giroux","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-140-65",
+  "pushedAt": "2026-12-19T16:43:23+00:00",
+  "commits": [{"sha":"dd1576be55","message":"Ryman invitation: official seating chart with Section 6 highlighted in tickets, Tuesday lowest-price departure ranges in calendar, RSVP heading + nothing-booked-automatically copy","author":"Muse (Almusca)"}]
 }
