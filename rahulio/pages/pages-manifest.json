@@ -1,33 +1,45 @@
 {
-  "generatedAt": "2026-12-19T20:00:36.053Z",
+  "generatedAt": "2026-12-19T20:09:08.212Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
     {
+      "path": "lcim/concept/index.html",
+      "title": "Show Summary — The Leonard Cohen Immersion",
+      "section": null,
+      "modifiedAt": "2026-12-19T20:05:47.000Z"
+    },
+    {
       "path": "lcim/index.html",
       "title": "The Leonard Cohen Immersion",
       "section": null,
-      "modifiedAt": "2026-12-19T19:58:04.000Z"
+      "modifiedAt": "2026-12-19T20:05:47.000Z"
     },
     {
       "path": "lcim/lcrunofshow/index.html",
       "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
       "section": null,
-      "modifiedAt": "2026-12-19T19:57:25.000Z"
-    },
-    {
-      "path": "lcim/concept/index.html",
-      "title": "The Leonard Cohen Immersion — Concept Overview",
-      "section": null,
-      "modifiedAt": "2026-12-19T19:54:34.000Z"
+      "modifiedAt": "2026-12-19T20:05:47.000Z"
     },
     {
       "path": "lcim/relatedcontent/index.html",
       "title": "The Leonard Cohen Immersion — Related Content",
       "section": null,
-      "modifiedAt": "2026-12-19T19:54:34.000Z"
+      "modifiedAt": "2026-12-19T20:05:47.000Z"
+    },
+    {
+      "path": "ryman-show/index.html",
+      "title": "Invitation to Acoustic Reckoning — Gillian Welch &amp; David Rawlings at Ryman Auditorium, Nashville",
+      "section": null,
+      "modifiedAt": "2026-12-19T20:04:51.000Z"
+    },
+    {
+      "path": "ryman-show/rsvp/index.html",
+      "title": "RSVP — Acoustic Reckoning at Ryman Auditorium, March 29, 2027",
+      "section": null,
+      "modifiedAt": "2026-12-19T20:04:51.000Z"
     },
     {
       "path": "lcim/deck/index.html",
@@ -46,18 +58,6 @@
       "title": "The Leonard Cohen Immersion — Concept Overview (Mobile)",
       "section": null,
       "modifiedAt": "2026-12-19T19:37:01.000Z"
-    },
-    {
-      "path": "ryman-show/index.html",
-      "title": "Invitation to Acoustic Reckoning — Gillian Welch &amp; David Rawlings at Ryman Auditorium, Nashville",
-      "section": null,
-      "modifiedAt": "2026-12-19T19:27:57.000Z"
-    },
-    {
-      "path": "ryman-show/rsvp/index.html",
-      "title": "RSVP — Acoustic Reckoning at Ryman Auditorium, March 29, 2027",
-      "section": null,
-      "modifiedAt": "2026-12-19T19:27:57.000Z"
     },
     {
       "path": "tablechew/index.html",
