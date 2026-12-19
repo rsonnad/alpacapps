@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 :root{--ivory:#f6efe0;--paper:#fffdf4;--navy:#1b2a4a;--navy2:#274069;--burg:#6e1423;--burg2:#722f37;--gold:#b8912f;--goldl:#d9bc6a;--ink:#2b2620;--mut:#7d7462}
 body{margin:0;background:#f1e7d0;background-image:radial-gradient(#e7dcc0 1px,transparent 1px);background-size:22px 22px;font-family:Georgia,'Times New Roman',serif;color:var(--ink);font-size:15.5px;line-height:1.6}
-.card{max-width:780px;margin:0 auto;background:var(--paper);box-shadow:0 1px 10px rgba(110,20,35,.12);border-left:1px solid var(--goldl);border-right:1px solid var(--goldl)}
+.card{max-width:1400px;width:97%;margin:0 auto;background:var(--paper);box-shadow:0 1px 10px rgba(110,20,35,.12);border-left:1px solid var(--goldl);border-right:1px solid var(--goldl)}
 header{background:linear-gradient(#fdfaf1,#f7efdb);color:var(--navy);text-align:center;padding:34px 28px 24px;border-bottom:3px double var(--gold)}
 header .orn{color:var(--gold);font-size:15px;letter-spacing:.5em;margin-bottom:8px}
 .cordially{font-family:'Cormorant Garamond',Georgia,serif;font-size:15.5px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--burg);margin:0 0 7px}
@@ -42,7 +42,7 @@ header p{margin:8px 0 0;color:var(--burg);font-family:'Cormorant Garamond',Georg
 .callout.gold{background:var(--goldl);color:var(--navy);border-color:var(--gold)}
 .co-tl{top:16px;left:50%;transform:translateX(-50%)}
 .co-bl{bottom:14px;left:14px}.co-br{bottom:14px;right:14px}
-main{padding:6px 28px 30px}
+main{padding:6px 40px 34px}
 h2{font-family:'Playfair Display',Georgia,serif;font-size:22px;margin:34px 0 4px;color:var(--navy);text-align:center;letter-spacing:.02em}
 h2::after{content:"❦";display:block;color:var(--gold);font-size:15px;margin-top:2px}
 h3.origin{font-family:'Playfair Display',Georgia,serif;font-size:17px;margin:24px 0 8px;color:var(--burg)}
@@ -171,6 +171,14 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 .signin{border:3px double var(--gold);border-radius:14px;background:#fdfaf1;padding:14px 18px;margin:14px 0;text-align:center}
 .signin-h{font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;color:var(--navy);margin:2px 0}
 .backlink{text-align:center;margin:10px 0 0}
+/* Wide layout, same shell as the invitation page (Rahul, Dec 19, 2026) */
+main>p.mut{max-width:820px;margin-left:auto;margin-right:auto}
+.signin{max-width:900px;margin-left:auto;margin-right:auto}
+.survey{max-width:900px;margin-left:auto;margin-right:auto}
+@media(max-width:560px){
+main{padding:6px 16px 26px}
+header{padding-left:16px;padding-right:16px}
+}
 </style>
 </head>
 <body>
