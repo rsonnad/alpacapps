@@ -1,12 +1,12 @@
 {
-  "version": "v261219.12 1:37p",
-  "release": 2249,
-  "sha": "9b19678fca",
-  "fullSha": "9b19678fca33c459b9d18d8c501fb96750955046",
+  "version": "v261219.13 1:40p",
+  "release": 2250,
+  "sha": "8e05ce5e65",
+  "fullSha": "8e05ce5e650acba465595c77797a91d295aa0dca",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T13:37:01-06:00",
-  "commits": [{"sha":"9b19678fca","message":"LC Immersion: hub at lcim/ linking all pages, run of show moved to lcim/lcrunofshow/, new concept overview webpage at lcim/concept/, new related content page at lcim/relatedcontent/ (Cirque du Soleil tribute, Leonard Cohen Forum, Leonard Cohen Files, official site, lyrics via LCSongs), OG tags optimized on all lcim pages incl. deck","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-19T19:40:58Z",
+  "commits": [{"sha":"8e05ce5e65","message":"Ryman invitation: fresher faces in the header illustration - Dave, Gil and Paul redrawn rested and vibrant (no longer old/tired/sweaty), same composition, banner lettering and Ryman front unchanged; img/duo.jpg same-name swap + img/og.jpg regenerated from the new composite (Rahul, Dec 19)","author":"Rahul"}]
 }
