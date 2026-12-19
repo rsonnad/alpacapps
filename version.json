@@ -1,12 +1,12 @@
 {
-  "version": "v261219.05 11:02a",
-  "release": 2242,
-  "sha": "2fc874da4d",
-  "fullSha": "2fc874da4da4d25af7e940f4585cc8de0548c26f",
+  "version": "v261219.06 11:06a",
+  "release": 2243,
+  "sha": "1925ef05bc",
+  "fullSha": "1925ef05bcdd104eb256c0752d8de47df637204a",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T17:02:23+00:00",
-  "commits": [{"sha":"2fc874da4d","message":"Ryman invitation: seating chart — remove Section 6 wedge shading, mark the stage with a Dave & Gil photo plaque; move flight picker to the bottom of the RSVP section with #flights anchor links from intro, calendar and RSVP top","author":"Muse (Almusca)"}]
+  "machine": "ip-10-0-143-244",
+  "pushedAt": "2026-12-19T17:06:03+00:00",
+  "commits": [{"sha":"1925ef05bc","message":"Ryman invitation: add small Nashville highlights section under the intro (Lower Broadway, Country Music Hall of Fame, hot chicken, the Parthenon — Wikimedia Commons photos, credited in footer)","author":"Muse (Almusca)"}]
 }
