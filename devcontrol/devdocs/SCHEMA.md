@@ -289,13 +289,29 @@ associate_profiles   - Associate metadata
                        setup_completed_at,
                        payout_frequency [daily(null)/weekly/...], payout_day_of_week [0-6, default 6],
                        instant_payout [bool — paid daily at 8 PM Central run + Stripe Instant Payout attempt;
-                                      see supabase/migrations/20260928_instant_payout_8pm.sql])
+                                      see supabase/migrations/20260928_instant_payout_8pm.sql],
+                       photos_required [bool — before+after photo needed to clock out],
+                       work_evidence_analysis_required [bool, default false — "Require photo &
+                                      work-description analysis before pay"; toggle on /staff/worktracking.html
+                                      associate card; see 20261218_work_evidence_analysis.sql])
 time_entries         - Clock in/out records
                       (associate_id [FK→associate_profiles], space_id [FK→spaces],
                        clock_in, clock_out, duration_minutes,
                        is_manual, manual_reason, notes,
                        latitude, longitude, status [active/completed/paid],
-                       paid_at, payout_id [FK→payouts])
+                       paid_at, payout_id [FK→payouts],
+                       description [the per-day work-done text, prompted at clock-out],
+                       work_evidence_status [NULL=not flagged / pending / clear / unclear / missing —
+                                      anything but clear holds payment_status at pending_review;
+                                      server-only, a trigger ignores browser writes],
+                       work_evidence_requested_at, work_evidence_reviewed_at)
+work_evidence_reviews - One row per work-evidence analysis run (edge fn work-evidence-review, Gemini vision)
+                      (time_entry_id [FK→time_entries, cascade], associate_id [FK→associate_profiles],
+                       work_date, status [clear/unclear/missing], reasons [jsonb array of human-readable strings],
+                       photo_count, photos_analysed, description_snapshot, trigger, model, ai_result [raw jsonb],
+                       superseded [entry changed mid-run; verdict not applied], analysed_at,
+                       email_sent_at, email_to, email_status [sent/pending_approval/failed/no_email_on_file])
+                      RLS: associate reads own, staff/admin read all; writes service role only
 work_photos          - Before/during/after work photos
                       (time_entry_id [FK→time_entries], associate_id,
                        photo_url, photo_type [before/progress/after], caption)
@@ -312,6 +328,8 @@ payout_time_entries  - Payout ↔ entry ownership; UNIQUE(time_entry_id) is the 
                       (payout_id [FK→payouts, cascade], time_entry_id [FK→time_entries])
                       time_entries.payment_status [unpaid/pending_review/approved/rejected/paid]
                       is the source of truth — trigger mirrors it to is_paid; payment_id → ledger.id
+                      pending_review = work-evidence hold: payout paths skip it, and a BEFORE INSERT
+                      trigger here refuses to claim a held entry (20261218_work_evidence_analysis.sql)
 ```
 
 ### Identity Verification
