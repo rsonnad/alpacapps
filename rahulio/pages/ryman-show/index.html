@@ -59,6 +59,12 @@ p{margin:8px 0}
 .tix{border:3px double var(--gold);border-radius:14px;padding:14px 18px;margin:12px 0;background:#fdfaf1}
 .tix .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tix .spec{background:#fff;border:1px solid var(--goldl);border-radius:8px;padding:4px 11px;font-size:13.5px;font-weight:600}
+.seatchart{position:relative;margin:12px 0 4px;border:1px solid var(--goldl);border-radius:10px;overflow:hidden;background:#fff}
+.seatchart img{display:block;width:100%}
+.seatchart .wedge{position:absolute;inset:0;background:rgba(217,164,32,.34);clip-path:polygon(66% 9%,81% 11%,85% 23%,79% 34%,70% 41%,58% 41%,59% 32%,63% 20%);pointer-events:none}
+.seatchart .seats{position:absolute;left:58.6%;top:35.2%;width:6.2%;height:5.2%;background:rgba(255,176,0,.5);border:3px solid #a87400;border-radius:3px;transform:rotate(17deg);pointer-events:none}
+.seatchart .callout{position:absolute;left:50%;transform:translateX(-50%);top:2.2%;background:#12244d;color:#f5c86b;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px;border:2px solid #d9a420;box-shadow:0 2px 8px rgba(18,36,77,.35);white-space:nowrap}
+@media(max-width:560px){.seatchart .callout{font-size:10px;padding:4px 8px}.seatchart .seats{border-width:2px}}
 .featured{border:3px double var(--gold);background:#fbf3dd;border-radius:14px;padding:16px 18px;margin:12px 0}
 .featured .tag{display:inline-block;background:var(--burg);color:#f3d98b;border-radius:999px;padding:3px 12px;font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:700;letter-spacing:.06em}
 .featured h3{margin:10px 0 4px;font-size:20px;color:var(--navy);font-family:'Playfair Display',Georgia,serif}
@@ -164,9 +170,9 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="day"><div class="dow">SUN</div><div class="num">28</div><div class="ev">Nashville day</div><div class="fl">No flights — a slow day in Nashville.</div></div>
 <div class="day show"><div class="dow">MON</div><div class="num">29</div><div class="ev">THE SHOW · Ryman Auditorium, evening</div></div>
 <div class="day key"><div class="dow">TUE</div><div class="num">30</div><div class="ev">✈ Fly home</div>
-<div class="fl"><strong>Chicago</strong> · AA3544 · Nashville 12:15pm → ORD 2:14pm</div>
-<div class="fl"><strong>Los Angeles</strong> · AA1303 · Nashville 5:43pm → LAX 8:30pm</div>
-<div class="fl"><strong>Austin</strong> · WN454 · Nashville 7:40pm → AUS 10:00pm</div></div>
+<div class="fl"><strong>Chicago</strong> · Nashville → Chicago · departs 5:05 AM – 6:45 PM · $330.80 <span class="mut">(Midway from 5:05 AM · O'Hare 10:30 AM / 12:15 PM)</span></div>
+<div class="fl"><strong>Los Angeles</strong> · Nashville → Los Angeles · departs 6:45 AM – 5:43 PM · $445.67</div>
+<div class="fl"><strong>Austin</strong> · Nashville → Austin · departs 5:15 AM – 7:40 PM · $266.79</div></div>
 </div>
 
 <h2 id="tickets">Your tickets</h2>
@@ -176,6 +182,12 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="row"><span class="spec">Section 6 · Row M · Seats 1–2</span><span class="spec">Order #6349146 · 2 tickets</span></div>
 <p>Row M sits right behind Row L, so the whole family is in two rows, one behind the other.</p>
 <p class="mut">AXS Mobile ID only — the tickets live in the AXS app, and the app is required for entry.</p>
+<div class="seatchart">
+<img src="img/seating-chart.jpg" alt="Ryman Auditorium official seating chart, Level 1 Main Floor, with Section 6 highlighted">
+<div class="wedge"></div><div class="seats"></div>
+<div class="callout">★ Our seats — Section 6 · Row L 1–6 · Row M 1–2</div>
+</div>
+<p class="mut" style="margin-bottom:2px">The official Ryman Auditorium seating chart (Level 1 — Main Floor). Gold shading is Section 6, on the right side of the main floor; the outlined seats at its front are Row L seats 1–6 with Row M seats 1–2 right behind them.</p>
 </div>
 
 <h2>What people are saying about the Reckoning shows</h2>
@@ -637,8 +649,9 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <p class="mut">Two combined townhomes with two kitchens; the weakest rating of the set. <strong>3 nights: to be confirmed at booking</strong> (dates not yet priced).</p>
 </div>
 
-<h2 id="survey">Tell us your plans — the guest survey</h2>
-<p class="mut" style="text-align:center">One form per guest. Pick the flight you would like us to book for you and fill in the booking details — nothing is booked from this form; it just gives Rahul and Almusca everything needed. Your answers go only to Rahul and Almusca.</p>
+<h2 id="survey">RSVP — tell us your plans</h2>
+<p class="mut" style="text-align:center">One form per guest. Pick the flight you would like us to book for you and fill in the booking details — it just gives Rahul and Almusca everything needed. Your answers go only to Rahul and Almusca.</p>
+<p style="text-align:center"><strong>Nothing is booked automatically — your answers go to Rahul, who books everything personally.</strong></p>
 <form class="survey" id="rsvpForm" novalidate>
 <fieldset>
 <legend>Coming?</legend>
@@ -868,7 +881,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 
 <p class="sign">My AI Agent Almusca will be calling you to confirm attendance<br>— Rahul</p>
 </main>
-<footer>Ryman Auditorium illustration based on the photo by Daniel Schwen, Wikimedia Commons, CC BY-SA 4.0. House photos from the listings. Flight prices checked Dec 18, 2026 (Duffel offers); house prices for Mar 27–30, 2027 not yet confirmed. Nothing is booked yet.</footer>
+<footer>Seating chart: Ryman Auditorium (official chart, ryman.com). Ryman Auditorium illustration based on the photo by Daniel Schwen, Wikimedia Commons, CC BY-SA 4.0. House photos from the listings. Flight prices checked Dec 18, 2026 (Duffel offers); house prices for Mar 27–30, 2027 not yet confirmed. Nothing is booked yet.</footer>
 </div>
 </body>
 </html>
