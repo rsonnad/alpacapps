@@ -111,6 +111,12 @@ blockquote .src{display:block;margin-top:6px;font-size:13.5px;font-style:normal;
 .pick{background:var(--goldl);color:var(--navy);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;font-weight:700;cursor:pointer}
 .pick:hover{background:var(--gold);color:#fff}
 .mapwrap{border:1px solid var(--goldl);border-radius:14px;background:#fdfaf1;padding:10px;margin:12px 0}
+.nash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}
+.nash{border:1px solid var(--goldl);border-radius:12px;overflow:hidden;background:#fdfaf1}
+.nash img{display:block;width:100%;height:104px;object-fit:cover}
+.nash h4{font-family:'Cormorant Garamond',Georgia,serif;font-size:16.5px;font-weight:700;color:var(--navy);margin:7px 10px 2px}
+.nash p{font-size:13px;line-height:1.45;margin:0 10px 10px;color:var(--ink)}
+@media(max-width:560px){.nash-grid{grid-template-columns:repeat(2,1fr)}.nash img{height:92px}}
 .mapwrap svg{width:100%;height:auto;display:block}
 .survey{border:3px double var(--gold);border-radius:14px;background:#fdfaf1;padding:18px;margin:14px 0}
 .survey fieldset{border:1px solid var(--goldl);border-radius:10px;margin:0 0 14px;padding:12px 14px;background:#fffdf6}
@@ -163,6 +169,15 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 </div>
 <p class="mut">Tickets are already held — see <a href="#tickets">your seats</a> below. Flights and the house are not booked yet; prices on this page are real checked prices, so everyone can decide.</p>
 <p style="text-align:center;margin:10px 0 2px"><a class="btn airbnb" href="#flights">See your flight options ↓</a></p>
+
+<h2>Nashville, while we're there</h2>
+<p class="mut" style="text-align:center">Sunday is the slow day — everything here is a short walk from the Ryman or a short ride from the house.</p>
+<div class="nash-grid">
+<div class="nash"><img src="img/nashville/broadway.jpg" alt="Lower Broadway, Nashville, with its honky-tonk neon signs"><h4>Lower Broadway</h4><p>Honky-tonks from a block away — Tootsie's and its neighbours, live music spilling out of every door.</p></div>
+<div class="nash"><img src="img/nashville/cmhof.jpg" alt="Inside the Country Music Hall of Fame rotunda, Nashville"><h4>Country Music Hall of Fame</h4><p>A few blocks from the Ryman — the rotunda, the gold records, a century of country music.</p></div>
+<div class="nash"><img src="img/nashville/hotchicken.jpg" alt="Nashville hot chicken on white bread with pickles, at Prince's"><h4>Hot chicken</h4><p>Nashville's signature burn. Prince's started it — on white bread with pickles, a notch braver than you think.</p></div>
+<div class="nash"><img src="img/nashville/parthenon.jpg" alt="The Parthenon in Centennial Park, Nashville"><h4>The Parthenon</h4><p>Centennial Park's full-size copy of the Athens original — the classic slow-Sunday wander.</p></div>
+</div>
 
 <h2>Your weekend — Saturday to Tuesday</h2>
 <div class="week">
@@ -888,7 +903,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 
 <p class="sign">My AI Agent Almusca will be calling you to confirm attendance<br>— Rahul</p>
 </main>
-<footer>Seating chart: Ryman Auditorium (official chart, ryman.com). Ryman Auditorium illustration based on the photo by Daniel Schwen, Wikimedia Commons, CC BY-SA 4.0. House photos from the listings. Flight prices checked Dec 18, 2026 (Duffel offers); house prices for Mar 27–30, 2027 not yet confirmed. Nothing is booked yet.</footer>
+<footer>Seating chart: Ryman Auditorium (official chart, ryman.com). Ryman Auditorium illustration based on the photo by Daniel Schwen, Wikimedia Commons, CC BY-SA 4.0. Nashville photos, Wikimedia Commons: Lower Broadway — An Errant Knight, CC BY-SA 4.0; Country Music Hall of Fame — Antony-22, CC BY-SA 4.0; Prince's hot chicken — Sean Russell, CC BY-SA 2.0; the Parthenon — White.alister.t, CC BY-SA 4.0. House photos from the listings. Flight prices checked Dec 18, 2026 (Duffel offers); house prices for Mar 27–30, 2027 not yet confirmed. Nothing is booked yet.</footer>
 </div>
 </body>
 </html>
