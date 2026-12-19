@@ -1,12 +1,12 @@
 {
-  "version": "v261219.04 10:51a",
-  "release": 2241,
-  "sha": "1c2358570b",
-  "fullSha": "1c2358570bfd95c2ab381b502953e082681e947d",
+  "version": "v261219.05 11:02a",
+  "release": 2242,
+  "sha": "2fc874da4d",
+  "fullSha": "2fc874da4da4d25af7e940f4585cc8de0548c26f",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T16:51:32+00:00",
-  "commits": [{"sha":"62af00c8e9","message":"Work-evidence analysis: flag, Gemini review, pay hold, fix-it email (server)","author":"Muse (Almusca)"},{"sha":"bce6bbdf77","message":"Work-evidence analysis: admin toggle, hold display, associate prompts","author":"Muse (Almusca)"},{"sha":"5c77cb60fd","message":"Docs: work-evidence analysis in SCHEMA, PRODUCTDESIGN decision, REQUEST as built","author":"Muse (Almusca)"},{"sha":"b2402c653f","message":"stripe/paypal-payout: don't select work_evidence_status, so the hold check is safe to deploy before the migration","author":"Muse (Almusca)"},{"sha":"e6dc70b25e","message":"Clock-in location guard, off-property flag/email, 8h overdue check-out email","author":"Muse (Almusca)"},{"sha":"1efc26714b","message":"Clock-in: ask for location on arrival, keep Clock In blocked until enabled + fresh fix","author":"Muse (Almusca)"},{"sha":"8f820a879a","message":"Work-evidence: check-out completeness gate for all associates; not ready to pay until complete and verified","author":"Muse (Almusca)"},{"sha":"effb024472","message":"Merge feature/work-evidence-analysis","author":"Rahul"},{"sha":"1c2358570b","message":"Merge feature/clockin-location-and-overdue-checkout into integration","author":"Rahul"}]
+  "pushedAt": "2026-12-19T17:02:23+00:00",
+  "commits": [{"sha":"2fc874da4d","message":"Ryman invitation: seating chart — remove Section 6 wedge shading, mark the stage with a Dave & Gil photo plaque; move flight picker to the bottom of the RSVP section with #flights anchor links from intro, calendar and RSVP top","author":"Muse (Almusca)"}]
 }
