@@ -50,11 +50,20 @@ p{margin:8px 0}
 .invite{font-family:'Playfair Display',Georgia,serif;font-size:29px;font-weight:700;color:var(--burg);text-align:center;margin:22px 0 6px;letter-spacing:.02em}
 .invite+p{text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:19.5px;line-height:1.55}
 .invitecard{border:3px double var(--gold);border-radius:14px;background:#fdfaf1;padding:20px 34px 16px;margin:16px 0 6px;text-align:center}
-.invitecard .ic-img{display:block;width:100%;height:120px;object-fit:cover;object-position:center 38%;border-radius:10px;border:2px solid var(--gold);margin:0 0 4px}
+.invitecard .ic-img{display:block;width:100%;height:290px;object-fit:cover;object-position:center 22%;border-radius:10px;border:2px solid var(--gold);margin:0 0 4px}
 .invitecard .invite{margin:10px 0 8px}
 .ic-line{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;line-height:1.5;color:var(--ink);margin:3px 0}
 .ic-line strong{color:var(--navy)}
-@media(max-width:560px){.invitecard{padding:18px 22px 14px}.invitecard .ic-img{height:96px}}
+@media(max-width:560px){.invitecard{padding:18px 22px 14px}.invitecard .ic-img{height:200px}}
+@media(max-width:560px){.cordially{font-size:12px;letter-spacing:.16em}}
+.altpairs{max-width:760px;margin:34px auto 6px;text-align:left}
+.altpairs h3{font-family:'Playfair Display',Georgia,serif;color:var(--navy);font-size:21px;text-align:center;margin:0 0 4px}
+.altpairs .ap-note{text-align:center;color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.altpairs h4{font-family:'Playfair Display',Georgia,serif;color:var(--burg);font-size:16.5px;margin:16px 0 6px}
+.ap-row{border:1px solid var(--line);border-radius:10px;background:#fffdf6;padding:8px 14px;margin:0 0 7px;font-size:14.5px;color:var(--ink)}
+.ap-row b{color:var(--navy)}
+.ap-row .ap-pr{float:right;font-weight:700;color:var(--burg);white-space:nowrap}
+@media(max-width:560px){.ap-row .ap-pr{float:none;display:block;margin-top:2px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;justify-content:center}
 .chip{border:1px solid var(--gold);background:#fdfaf1;border-radius:999px;padding:4px 13px;font-family:'Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:700;color:var(--navy)}
 .week{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
@@ -185,7 +194,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 </header>
 <main>
 <div class="invitecard">
-<img class="ic-img" src="img/ryman-illustration.jpg" alt="Illustration of Ryman Auditorium, Nashville">
+<img class="ic-img" src="img/duo.jpg" alt="Gillian Welch and David Rawlings on stage">
 <p class="invite">You are invited —</p>
 <div class="ic-line">to Nashville for <strong>Gillian Welch &amp; David Rawlings</strong></div>
 <div class="ic-line">at <strong>Ryman Auditorium</strong> — the Mother Church of Country Music</div>
@@ -216,17 +225,17 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div><strong>Airport</strong>BNA is about 8 miles from downtown — roughly a fifteen-minute drive in normal traffic, so arrivals and Tuesday departures are easy.</div>
 </div>
 
-<h2>Your weekend — Saturday to Tuesday</h2>
+<h2>Your weekend — Saturday to&nbsp;Tuesday</h2>
 <div class="week">
 <div class="day key"><div class="dow">SAT</div><div class="num">27</div><div class="ev">✈ Arrive in Nashville</div>
 <div class="fl"><strong>Austin</strong> · WN250 · 9:50am → 11:50am — Rahul</div>
 <div class="fl"><strong>Chicago</strong> · AA3953 · 8:10am → 9:54am — Emina &amp; Alek</div>
-<div class="fl"><strong>Los Angeles</strong> · AA3193 · 4:00pm → 9:59pm — Kathy &amp; Haydn</div></div>
+<div class="fl"><strong>Los Angeles</strong> · AA1495 · 9:45am → 3:48pm — Kathy &amp; Haydn</div></div>
 <div class="day"><div class="dow">SUN</div><div class="num">28</div><div class="ev">Nashville day</div><div class="fl">No flights — a slow day in Nashville.</div></div>
 <div class="day show"><div class="dow">MON</div><div class="num">29</div><div class="ev">THE SHOW · Ryman Auditorium, evening</div></div>
 <div class="day key"><div class="dow">TUE</div><div class="num">30</div><div class="ev">✈ Fly home</div>
 <div class="fl"><strong>Chicago</strong> · Nashville → Chicago · departs 5:05 AM – 6:45 PM · $330.80 <span class="mut">(Midway from 5:05 AM · O'Hare 10:30 AM / 12:15 PM)</span></div>
-<div class="fl"><strong>Los Angeles</strong> · Nashville → Los Angeles · departs 6:45 AM – 5:43 PM · $445.67</div>
+<div class="fl"><strong>Los Angeles</strong> · Nashville → Los Angeles · departs 6:45 AM – 5:43 PM · $471.81</div>
 <div class="fl"><strong>Austin</strong> · Nashville → Austin · departs 5:15 AM – 7:40 PM · $266.79</div></div>
 </div>
 <p class="mut" style="text-align:center;margin-top:8px"><a href="#flights">See all the flight options ↓</a></p>
@@ -250,10 +259,10 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <h2>What people are saying about the Reckoning shows</h2>
 <blockquote>“…moments where everyone was so quiet in their feels that you could hear a pin drop.”<span class="src">— <a href="https://nysmusic.com/2026/12/17/gillian-welch-david-rawlings-reckon-with-the-grateful-dead-songbook/">NYS Music</a>, Bearsville Theater, Woodstock, Dec 15, 2026</span></blockquote>
 <blockquote>“…all of the songs were ultimately better sung and performed than they were by the beloved San Francisco stalwarts.”<span class="src">— <a href="https://rogercatlin.substack.com/p/welch-and-rawlings-take-on-the-dead">Roger Catlin</a>, Warner Theatre, Washington DC, Oct 18, 2026</span></blockquote>
+<blockquote>“Dave and Gil are at the apex of making the concert a temple like religious experience akin to Leonard Cohen's show. No one today does it better. Beyond bucket list material.”<span class="src">— rahulio, Bearsville Theater, Woodstock, Dec 2026</span></blockquote>
 <blockquote>“These performances of acoustic Grateful Dead classics are just as special and keenly performed as any philharmonic interpretation of Beethoven”<span class="src">— <a href="https://wswalcottmedicineshow.com/2026/04/14/its-really-hard-to-sing-when-youre-crying-sotheres-nothing-to-do-but-smile-smile-smile/">W.S. Walcott Medicine Show</a>, Capitol Theatre, Port Chester, Apr 11, 2026</span></blockquote>
 <blockquote>“…a set-closing 'Cassidy' that led to some magical abstract dialogue between Dave's guitar and Kowert's bass.”<span class="src">— <a href="https://www.wmot.org/roots-radio-news/2026-04-09/from-revival-to-reckoning-gillian-welch-reflects-on-30-years">WMOT Roots Radio</a>, Brooklyn Bowl, Nashville, Apr 4, 2026</span></blockquote>
 <blockquote>“And there we were, over 2,000 of us all sitting on one big comfy old couch singing our songs.”<span class="src">— <a href="https://www.gratefulweb.com/articles/dead-reckoning-with-gillian-welch-and-dave-rawlings-in-oakland/">Grateful Web</a>, Fox Theater, Oakland, Apr 17, 2026</span></blockquote>
-<blockquote>“Dave and Gil are at the apex of making the concert a temple like religious experience akin to Leonard Cohen's show. No one today does it better. Beyond bucket list material.”<span class="src">— rahulio, Bearsville Theater, Woodstock, Dec 2026</span></blockquote>
 
 <h2>Where we would stay — the pick</h2>
 <p class="mut">We now need <strong>5 bedrooms minimum</strong> — every house on this page has 5+ bedrooms. Prices for Mar 27–30, 2027 are not shown by Airbnb/Vrbo until the dates are entered in a booking flow, so no house price below is a confirmed quote for these dates; each is marked to be confirmed at booking.</p>
@@ -281,7 +290,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 </figure>
 
 
-<h2>All the 5-bedroom houses we looked at</h2>
+<h2>All the 5-bedroom houses we looked&nbsp;at</h2>
 <p class="mut">Whole homes, 5+ bedrooms, Sat Mar 27 – Tue Mar 30 (3 nights). No price below is a confirmed quote for these dates — Airbnb/Vrbo show the exact total only when the dates are entered in a booking flow. Every price is marked to be confirmed at booking.</p>
 
 <div class="house">
@@ -360,7 +369,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <select id="f_outbound" name="outbound_option">
 <option value="">— choose —</option>
 <optgroup label="Los Angeles (LAX) — Kathy &amp; Haydn">
-<option value="LAX-O1 AA3193 Sat 4:00pm→9:59pm LAX→BNA $445.67pp with AA2727 or AA1303">AA3193 · Sat 4:00pm → 9:59pm · American · $445.67 with AA2727 or AA1303 back</option>
+<option value="LAX-O1 AA1495 Sat 9:45am→3:48pm LAX→BNA $471.81pp with AA1303">AA1495 · Sat 9:45am → 3:48pm · American · $471.81 with AA1303 back</option>
 <option value="LAX-O2 DL858 Sat 3:00pm→8:53pm LAX→BNA $449.80pp with DL891 or DL355">DL858 · Sat 3:00pm → 8:53pm · Delta · $449.80 with DL891 or DL355 back</option>
 <option value="LAX-O3 WN4553 Sat 7:10am→1:05pm LAX→BNA $499.80pp with WN4524">WN4553 · Sat 7:10am → 1:05pm · Southwest · $499.80 with WN4524 back</option>
 </optgroup>
@@ -383,10 +392,10 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <option value="">— choose —</option>
 <optgroup label="Los Angeles (LAX) — Kathy &amp; Haydn">
 <option value="LAX-R1 DL891 Tue 6:25am→9:11am [out DL858 Sat 3:00pm] $449.80pp">DL891 · Tue 6:25am → 9:11am · with DL858 out Sat 3:00pm · $449.80</option>
-<option value="LAX-R2 AA2727 Tue 6:45am→9:43am [out AA3193 Sat 4:00pm] $445.67pp">AA2727 · Tue 6:45am → 9:43am · with AA3193 out Sat 4:00pm · $445.67</option>
+<option value="LAX-R2 AA2727 Tue 6:45am→9:43am [out AA1495 Sat 9:45am] total re-checked at booking">AA2727 · Tue 6:45am → 9:43am · with AA1495 out Sat 9:45am · total re-checked at booking</option>
 <option value="LAX-R3 WN4524 Tue 8:00am→10:40am [out WN4553 Sat 7:10am] $499.80pp">WN4524 · Tue 8:00am → 10:40am · with WN4553 out Sat 7:10am · $499.80</option>
 <option value="LAX-R4 DL355 Tue 2:45pm→5:24pm [out DL858 Sat 3:00pm] $449.80pp">DL355 · Tue 2:45pm → 5:24pm · with DL858 out Sat 3:00pm · $449.80</option>
-<option value="LAX-R5 AA1303 Tue 5:43pm→8:30pm [out AA3193 Sat 4:00pm] $445.67pp">AA1303 · Tue 5:43pm → 8:30pm · with AA3193 out Sat 4:00pm · $445.67 (current)</option>
+<option value="LAX-R5 AA1303 Tue 5:43pm→8:30pm [out AA1495 Sat 9:45am] $471.81pp">AA1303 · Tue 5:43pm → 8:30pm · with AA1495 out Sat 9:45am · $471.81 (current)</option>
 </optgroup>
 <optgroup label="Chicago O'Hare (ORD) — Emina &amp; Alek">
 <option value="ORD-R1 AA6507 Tue 5:18am→7:27am [out AA3953 Sat 8:10am] $420.80pp Main Cabin">AA6507 · Tue 5:18am → 7:27am · $420.80 (Main Cabin)</option>
@@ -502,19 +511,19 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 </form>
 
 <h2 id="flights">Getting there — flights</h2>
-<p class="mut" style="text-align:center">Out Saturday, March 27 · home Tuesday, March 30, 2027. Every flight below — Saturday outbounds and Tuesday returns alike — has a “Pick this flight” button; it fills in your choice in the RSVP form above. Fares are Duffel ticketable offer totals checked Dec 18, 2026; offers expire, and every fare is re-checked at booking. Basic / carry-on fares; checked bags are not included. Nothing is booked yet.</p>
+<p class="mut" style="text-align:center">Out Saturday, March 27 · home Tuesday, March 30, 2027. Every flight below — Saturday outbounds and Tuesday returns alike — has a “Pick this flight” button; it fills in your choice in the RSVP form above. Fares are Duffel ticketable offer totals checked Dec 18–19, 2026; offers expire, and every fare is re-checked at booking. Basic / carry-on fares; checked bags are not included. Nothing is booked yet.</p>
 <h3 class="origin">Los Angeles (LAX) — Kathy &amp; Haydn</h3>
 <h4 class="leg">Outbound — Saturday, March 27</h4>
-<div class="opt-tag"><span>OUTBOUND — American AA3193 · <span class="pr">$445.67 per person round trip with AA2727 or AA1303</span></span><button class="pick pick-out" type="button" data-pick-out="LAX|LAX-O1 AA3193 Sat 4:00pm→9:59pm LAX→BNA $445.67pp with AA2727 or AA1303">Pick this flight</button></div>
+<div class="opt-tag"><span>OUTBOUND — American AA1495 · <span class="pr">$471.81 per person round trip with AA1303</span></span><button class="pick pick-out" type="button" data-pick-out="LAX|LAX-O1 AA1495 Sat 9:45am→3:48pm LAX→BNA $471.81pp with AA1303">Pick this flight</button></div>
 <div class="flight-card alt">
-<div class="fc-nums"><b>American</b> · AA3193 <span class="meta">· Basic Economy · $445.67 per person round trip with AA2727 or AA1303 (Duffel offer, checked Dec 18, 2026)</span></div>
+<div class="fc-nums"><b>American</b> · AA1495 <span class="meta">· Basic Economy · $471.81 per person round trip with AA1303 (Duffel offer, checked Dec 19, 2026)</span></div>
 <div class="fc-bag">1 checked bag: not included · checked bag extra</div>
 <div class="fc-head">
-<div class="fc-side"><div class="cap">DEPARTS: Los Angeles <span class="code">LAX</span></div><div class="when">4:00pm · Sat Mar 27</div></div>
-<div class="fc-pennant">TOTAL JOURNEY<br><span class="fc-pj-dur">3h 59m</span><br><span class="sub">No overnight layover</span></div>
-<div class="fc-side right"><div class="cap">ARRIVES: Nashville <span class="code">BNA</span></div><div class="when">Sat Mar 27 · 9:59pm</div></div>
+<div class="fc-side"><div class="cap">DEPARTS: Los Angeles <span class="code">LAX</span></div><div class="when">9:45am · Sat Mar 27</div></div>
+<div class="fc-pennant">TOTAL JOURNEY<br><span class="fc-pj-dur">4h 03m</span><br><span class="sub">No overnight layover</span></div>
+<div class="fc-side right"><div class="cap">ARRIVES: Nashville <span class="code">BNA</span></div><div class="when">Sat Mar 27 · 3:48pm</div></div>
 </div>
-<div class="fc-bar"><div class="fc-leg" style="width:66.4%">American · 3h 59m</div></div>
+<div class="fc-bar"><div class="fc-leg" style="width:67.5%">American · 4h 03m</div></div>
 <div class="fc-times"></div>
 </div>
 <div class="opt-tag"><span>OUTBOUND — Delta DL858 · <span class="pr">$449.80 per person round trip with DL891 or DL355</span></span><button class="pick pick-out" type="button" data-pick-out="LAX|LAX-O2 DL858 Sat 3:00pm→8:53pm LAX→BNA $449.80pp with DL891 or DL355">Pick this flight</button></div>
@@ -554,9 +563,9 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="fc-bar"><div class="fc-leg" style="width:79.4%">Delta · 4h 46m</div></div>
 <div class="fc-times"></div>
 </div>
-<div class="opt-tag"><span>OPTION LAX-R2 — American AA2727 · <span class="pr">$445.67 per person round trip</span></span><button class="pick" type="button" data-pick="LAX|LAX-R2 AA2727 Tue 6:45am→9:43am [out AA3193 Sat 4:00pm] $445.67pp">Pick this flight</button></div>
+<div class="opt-tag"><span>OPTION LAX-R2 — American AA2727 · <span class="pr">round-trip total re-checked at booking</span></span><button class="pick" type="button" data-pick="LAX|LAX-R2 AA2727 Tue 6:45am→9:43am [out AA1495 Sat 9:45am] total re-checked at booking">Pick this flight</button></div>
 <div class="flight-card alt">
-<div class="fc-nums"><b>American</b> · AA2727 <span class="meta">· Basic Economy · $445.67 per person round trip with AA3193 (Duffel offer, checked Dec 18, 2026) · bag-inclusive Main Plus on the same flights $729.81 round trip</span></div>
+<div class="fc-nums"><b>American</b> · AA2727 <span class="meta">· Basic Economy · pairs with the AA1495 Saturday outbound; the round-trip total is re-checked at booking (it was $445.67 with the old AA3193 outbound, Duffel offer checked Dec 18, 2026)</span></div>
 <div class="fc-bag">1 checked bag: not included · checked bag extra</div>
 <div class="fc-head">
 <div class="fc-side"><div class="cap">DEPARTS: Nashville <span class="code">BNA</span></div><div class="when">6:45am · Tue Mar 30</div></div>
@@ -590,9 +599,9 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="fc-bar"><div class="fc-leg" style="width:77.5%">Delta · 4h 39m</div></div>
 <div class="fc-times"></div>
 </div>
-<div class="opt-tag"><span>OPTION LAX-R5 — American AA1303 — the current return · <span class="pr">$445.67 per person round trip</span></span><button class="pick" type="button" data-pick="LAX|LAX-R5 AA1303 Tue 5:43pm→8:30pm [out AA3193 Sat 4:00pm] $445.67pp">Pick this flight</button></div>
+<div class="opt-tag"><span>OPTION LAX-R5 — American AA1303 — the current return · <span class="pr">$471.81 per person round trip</span></span><button class="pick" type="button" data-pick="LAX|LAX-R5 AA1303 Tue 5:43pm→8:30pm [out AA1495 Sat 9:45am] $471.81pp">Pick this flight</button></div>
 <div class="flight-card alt">
-<div class="fc-nums"><b>American</b> · AA1303 <span class="meta">· Basic Economy · $445.67 per person round trip with AA3193 (Duffel offer, checked Dec 18, 2026)</span></div>
+<div class="fc-nums"><b>American</b> · AA1303 <span class="meta">· Basic Economy · $471.81 per person round trip with AA1495 (Duffel offer, checked Dec 19, 2026)</span></div>
 <div class="fc-bag">1 checked bag: not included · checked bag extra</div>
 <div class="fc-head">
 <div class="fc-side"><div class="cap">DEPARTS: Nashville <span class="code">BNA</span></div><div class="when">5:43pm · Tue Mar 30</div></div>
@@ -878,6 +887,35 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="fc-times"></div>
 </div>
 
+<div class="altpairs">
+<h3>Other flight options</h3>
+<p class="ap-note">The same alternatives as the cards above, shown as round-trip pairs — Saturday out and Tuesday back together, priced per person. The “Pick this flight” buttons stay on the cards above.</p>
+<h4>Los Angeles (LAX) — Kathy &amp; Haydn</h4>
+<div class="ap-row"><span class="ap-pr">$449.80 pp</span><b>Delta DL768</b> · Sat 7:05 AM → 12:59 PM · <b>DL355</b> · Tue 2:49 PM → Los Angeles</div>
+<div class="ap-row"><span class="ap-pr">$449.80 pp</span><b>Delta DL858</b> · Sat 3:00 PM → 8:53 PM · <b>DL891</b> · Tue 6:06 AM → Los Angeles</div>
+<div class="ap-row"><span class="ap-pr">$438.38 pp</span><b>Southwest WN4553</b> · Sat 7:10 AM → 1:05 PM · <b>WN462</b> · Tue 1:35 PM → Los Angeles</div>
+<p class="ap-note" style="text-align:left">Los Angeles pair times and totals from the Dec 19, 2026 Duffel search.</p>
+<h4>Chicago O'Hare (ORD) — Emina &amp; Alek</h4>
+<div class="ap-row"><span class="ap-pr">$420.80 pp</span><b>American AA3953</b> · Sat 8:10 AM → 9:54 AM · <b>AA6507</b> · Tue 5:18 AM → 7:27 AM · Main Cabin</div>
+<div class="ap-row"><span class="ap-pr">$420.80 pp</span><b>American AA3953</b> · Sat 8:10 AM → 9:54 AM · <b>AA4777</b> · Tue 7:00 AM → 9:08 AM · Main Cabin</div>
+<div class="ap-row"><span class="ap-pr">$420.80 pp</span><b>American AA3953</b> · Sat 8:10 AM → 9:54 AM · <b>AA2112</b> · Tue 8:07 AM → 10:08 AM · Main Cabin</div>
+<div class="ap-row"><span class="ap-pr">$330.80 pp</span><b>American AA3953</b> · Sat 8:10 AM → 9:54 AM · <b>AA3953</b> · Tue 10:30 AM → 12:30 PM · Basic Economy</div>
+<div class="ap-row"><span class="ap-pr">$330.80 pp</span><b>American</b> · later Saturday outbounds AA1643 11:30 AM / AA2126 4:37 PM / AA2400 8:54 PM · <b>AA2112</b> · Tue 8:07 AM → 10:08 AM · Basic Economy</div>
+<h4>Chicago Midway (MDW) — Emina &amp; Alek</h4>
+<div class="ap-row"><span class="ap-pr">$330.80 pp</span><b>Southwest WN1667</b> · Sat 9:55 PM → 11:25 PM · <b>WN581</b> · Tue 5:05 AM → 6:40 AM</div>
+<div class="ap-row"><span class="ap-pr">$330.80 pp</span><b>Southwest WN1667</b> · Sat 9:55 PM → 11:25 PM · <b>WN3378</b> · Tue 8:55 AM → 10:30 AM</div>
+<div class="ap-row"><span class="ap-pr">$330.80 pp</span><b>Southwest WN1667</b> · Sat 9:55 PM → 11:25 PM · <b>WN88</b> · Tue 11:55 AM → 1:30 PM</div>
+<div class="ap-row"><span class="ap-pr">$330.80 pp</span><b>Southwest WN1667</b> · Sat 9:55 PM → 11:25 PM · <b>WN586</b> · Tue 5:00 PM → 6:40 PM</div>
+<h4>Austin (AUS) — Rahul · Hannah (Phoebe) &amp; Jackie</h4>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Southwest WN250</b> · Sat 9:50 AM → 11:50 AM · <b>WN448</b> · Tue 5:15 AM → 7:40 AM</div>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Southwest WN250</b> · Sat 9:50 AM → 11:50 AM · <b>WN449</b> · Tue 8:00 AM → 10:30 AM</div>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Southwest WN250</b> · Sat 9:50 AM → 11:50 AM · <b>WN450</b> · Tue 12:30 PM → 3:00 PM</div>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Southwest WN250</b> · Sat 9:50 AM → 11:50 AM · <b>WN451</b> · Tue 2:30 PM → 5:00 PM</div>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Southwest WN250</b> · Sat 9:50 AM → 11:50 AM · <b>WN452</b> · Tue 5:30 PM → 8:00 PM</div>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Delta DL3960</b> · Sat 7:45 AM → 10:05 AM · <b>DL4146</b> · Tue 7:35 AM → 10:11 AM</div>
+<div class="ap-row"><span class="ap-pr">$266.79 pp</span><b>Delta DL3960</b> · Sat 7:45 AM → 10:05 AM · <b>DL3960</b> · Tue 10:45 AM → 1:16 PM</div>
+</div>
+
 <div class="mapwrap">
 <svg style="font-family:Georgia,serif" viewBox="0 0 800 480" role="img" aria-label="Map of the United States showing flights from Los Angeles, Chicago and Austin to Nashville">
 <polygon points="40,35 95,24 185,30 265,40 345,30 425,36 505,46 585,40 645,56 692,72 732,58 762,86 746,112 772,132 756,162 730,178 748,208 722,242 738,272 716,302 692,322 700,362 668,326 640,310 598,316 556,300 520,306 478,322 438,336 398,352 358,366 318,382 276,392 238,376 198,360 168,344 128,330 94,300 70,258 54,208 44,158 34,108 30,68" fill="#efe3c2" stroke="#c9a86a" stroke-width="2"/>
@@ -889,7 +927,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <circle cx="377" cy="374" r="7" fill="#1b2a4a"/>
 <circle cx="528" cy="258" r="10" fill="#6e1423" stroke="#fff" stroke-width="2.5"/>
 <text x="91" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2a4a">Los Angeles · LAX</text>
-<text x="91" y="350" text-anchor="middle" font-size="12" fill="#5c5546">AA3193 out · AA1303 back</text>
+<text x="91" y="350" text-anchor="middle" font-size="12" fill="#5c5546">AA1495 out · AA1303 back</text>
 <text x="455" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2a4a">Chicago · ORD</text>
 <text x="455" y="138" text-anchor="middle" font-size="12" fill="#5c5546">AA3953 out · AA3544 back</text>
 <text x="377" y="404" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2a4a">Austin · AUS</text>
