@@ -24,6 +24,11 @@ body{margin:0;background:#f1e7d0;background-image:radial-gradient(#e7dcc0 1px,tr
 .card{max-width:780px;margin:0 auto;background:var(--paper);box-shadow:0 1px 10px rgba(110,20,35,.12);border-left:1px solid var(--goldl);border-right:1px solid var(--goldl)}
 header{background:linear-gradient(#fdfaf1,#f7efdb);color:var(--navy);text-align:center;padding:34px 28px 24px;border-bottom:3px double var(--gold)}
 header .orn{color:var(--gold);font-size:15px;letter-spacing:.5em;margin-bottom:8px}
+.cordially{font-family:'Cormorant Garamond',Georgia,serif;font-size:15.5px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--burg);margin:0 0 7px}
+header .host{margin:11px auto 0;max-width:540px;color:var(--navy);font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;font-style:normal;font-weight:600;line-height:1.4}
+header .wknd{margin:6px 0 0;color:var(--mut);font-family:Georgia,serif;font-size:13.5px;font-style:normal}
+header .rsvp{margin:13px 0 0}
+header .hero{padding:16px 0 0}
 header h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:34px;line-height:1.15;letter-spacing:.04em;font-weight:800}
 header p{margin:8px 0 0;color:var(--burg);font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-style:italic}
 .hero{padding:18px 18px 0}
@@ -44,6 +49,12 @@ p{margin:8px 0}
 .mut{color:var(--mut);font-size:13px;font-family:Georgia,serif}
 .invite{font-family:'Playfair Display',Georgia,serif;font-size:29px;font-weight:700;color:var(--burg);text-align:center;margin:22px 0 6px;letter-spacing:.02em}
 .invite+p{text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:19.5px;line-height:1.55}
+.invitecard{border:3px double var(--gold);border-radius:14px;background:#fdfaf1;padding:20px 34px 16px;margin:16px 0 6px;text-align:center}
+.invitecard .ic-img{display:block;width:100%;height:120px;object-fit:cover;object-position:center 38%;border-radius:10px;border:2px solid var(--gold);margin:0 0 4px}
+.invitecard .invite{margin:10px 0 8px}
+.ic-line{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;line-height:1.5;color:var(--ink);margin:3px 0}
+.ic-line strong{color:var(--navy)}
+@media(max-width:560px){.invitecard{padding:18px 22px 14px}.invitecard .ic-img{height:96px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;justify-content:center}
 .chip{border:1px solid var(--gold);background:#fdfaf1;border-radius:999px;padding:4px 13px;font-family:'Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:700;color:var(--navy)}
 .week{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
@@ -117,6 +128,11 @@ blockquote .src{display:block;margin-top:6px;font-size:13.5px;font-style:normal;
 .nash h4{font-family:'Cormorant Garamond',Georgia,serif;font-size:16.5px;font-weight:700;color:var(--navy);margin:7px 10px 2px}
 .nash p{font-size:13px;line-height:1.45;margin:0 10px 10px;color:var(--ink)}
 @media(max-width:560px){.nash-grid{grid-template-columns:repeat(2,1fr)}.nash img{height:92px}}
+.nash p{font-size:13.5px;line-height:1.5}
+.nash-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 4px}
+.nash-notes div{border:1px solid var(--goldl);border-radius:12px;background:#fdfaf1;padding:10px 12px;font-size:13.5px;line-height:1.5}
+.nash-notes strong{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:16.5px;color:var(--burg);margin-bottom:2px}
+@media(max-width:560px){.nash-notes{grid-template-columns:1fr}}
 .mapwrap svg{width:100%;height:auto;display:block}
 .survey{border:3px double var(--gold);border-radius:14px;background:#fdfaf1;padding:18px;margin:14px 0}
 .survey fieldset{border:1px solid var(--goldl);border-radius:10px;margin:0 0 14px;padding:12px 14px;background:#fffdf6}
@@ -149,9 +165,12 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <div class="card">
 <header>
 <div class="orn">✦ ✦ ✦</div>
+<p class="cordially">❦&ensp;You are cordially invited&ensp;❦</p>
 <h1>Ryman Auditorium</h1>
 <p>Gillian Welch &amp; David Rawlings · Ryman Auditorium, Nashville · Monday, March 29, 2027</p>
-</header>
+<p class="host">Rahul Sonnad invites you to join him — and the family — for a weekend in Nashville</p>
+<p class="wknd">Saturday, March 27 – Tuesday, March 30, 2027 · the show is Monday night, March 29</p>
+<p class="rsvp"><a class="btn airbnb" href="#survey">RSVP below ↓</a></p>
 <div class="hero">
 <div class="arch"><img src="img/duo.jpg" alt="Gillian Welch and David Rawlings on stage"></div>
 <div class="venue arch">
@@ -161,22 +180,38 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 <span class="callout co-br">Built 1892</span>
 </div>
 </div>
+</header>
 <main>
+<div class="invitecard">
+<img class="ic-img" src="img/ryman-illustration.jpg" alt="Illustration of Ryman Auditorium, Nashville">
 <p class="invite">You are invited —</p>
-<p>Please come to Nashville for <strong>Gillian Welch &amp; David Rawlings</strong> at <strong>Ryman Auditorium</strong> — the Mother Church of Country Music. The show is <strong>Monday night, March 29, 2027</strong>, and your ticket is already held. Come in <strong>Saturday, March 27</strong>, have a slow Nashville weekend, the show Monday, and fly home <strong>Tuesday, March 30</strong>.</p>
+<div class="ic-line">to Nashville for <strong>Gillian Welch &amp; David Rawlings</strong></div>
+<div class="ic-line">at <strong>Ryman Auditorium</strong> — the Mother Church of Country Music</div>
+<div class="ic-line"><strong>Monday night, March 29, 2027</strong> · your ticket is already held</div>
+<div class="ic-line">Arrive <strong>Saturday, March 27</strong> · a slow Nashville weekend · home <strong>Tuesday, March 30</strong></div>
 <div class="chips">
 <span class="chip">Kathy</span><span class="chip">Haydn</span><span class="chip">Emina &amp; Alek</span><span class="chip">Hannah (Phoebe) &amp; Jackie</span><span class="chip">+ Rahul</span>
 </div>
 <p class="mut">Tickets are already held — see <a href="#tickets">your seats</a> below. Flights and the house are not booked yet; prices on this page are real checked prices, so everyone can decide.</p>
 <p style="text-align:center;margin:10px 0 2px"><a class="btn airbnb" href="#flights">See your flight options ↓</a></p>
+</div>
 
 <h2>Nashville, while we're there</h2>
 <p class="mut" style="text-align:center">Sunday is the slow day — everything here is a short walk from the Ryman or a short ride from the house.</p>
 <div class="nash-grid">
-<div class="nash"><img src="img/nashville/broadway.jpg" alt="Lower Broadway, Nashville, with its honky-tonk neon signs"><h4>Lower Broadway</h4><p>Honky-tonks from a block away — Tootsie's and its neighbours, live music spilling out of every door.</p></div>
-<div class="nash"><img src="img/nashville/cmhof.jpg" alt="Inside the Country Music Hall of Fame rotunda, Nashville"><h4>Country Music Hall of Fame</h4><p>A few blocks from the Ryman — the rotunda, the gold records, a century of country music.</p></div>
-<div class="nash"><img src="img/nashville/hotchicken.jpg" alt="Nashville hot chicken on white bread with pickles, at Prince's"><h4>Hot chicken</h4><p>Nashville's signature burn. Prince's started it — on white bread with pickles, a notch braver than you think.</p></div>
-<div class="nash"><img src="img/nashville/parthenon.jpg" alt="The Parthenon in Centennial Park, Nashville"><h4>The Parthenon</h4><p>Centennial Park's full-size copy of the Athens original — the classic slow-Sunday wander.</p></div>
+<div class="nash"><img src="img/nashville/broadway.jpg" alt="Lower Broadway, Nashville, with its honky-tonk neon signs"><h4>Lower Broadway</h4><p>The honky-tonk strip starts a block from the Ryman — Tootsie's Orchid Lounge and its neighbours, live music spilling out of every doorway. No cover at most doors; just wander in where the band sounds good.</p></div>
+<div class="nash"><img src="img/nashville/cmhof.jpg" alt="Inside the Country Music Hall of Fame rotunda, Nashville"><h4>Country Music Hall of Fame</h4><p>A few blocks' walk from the Ryman, in SoBro — the rotunda, Elvis's gold Cadillac, and a century of country music under one roof. Allow a couple of hours, and go early, before the weekend crowds.</p></div>
+<div class="nash"><img src="img/nashville/hotchicken.jpg" alt="Nashville hot chicken on white bread with pickles, at Prince's"><h4>Hot chicken</h4><p>Nashville's signature burn, started at Prince's in the 1930s — cayenne-fried chicken on white bread with pickles. Order a notch braver than you think, and get the sides.</p></div>
+<div class="nash"><img src="img/nashville/parthenon.jpg" alt="The Parthenon in Centennial Park, Nashville"><h4>The Parthenon</h4><p>Centennial Park's full-size replica of the Athens original, built for Tennessee's 1897 centennial — with a 42-foot Athena standing inside. The classic slow-Sunday wander, lawns and all.</p></div>
+<div class="nash"><img src="img/nashville/cashmuseum.jpg" style="object-position:center 82%" alt="The Johnny Cash Museum sign painted on its brick building, Nashville"><h4>Johnny Cash Museum</h4><p>On Third Avenue, a few minutes from the Ryman — billed as the largest collection of Cash memorabilia anywhere, from stage clothes to handwritten lyrics. Small, dense, and easy to do in an hour.</p></div>
+<div class="nash"><img src="img/nashville/musicrow.jpg" alt="RCA Studio B on Music Row, Nashville, with its RCA Victor Studio sign"><h4>Music Row</h4><p>A short ride southwest of downtown: the quiet, tree-lined streets where Nashville's records get made. RCA Studio B — where Elvis and Dolly Parton recorded — runs tours that leave from the Hall of Fame.</p></div>
+<div class="nash"><img src="img/nashville/frist.jpg" alt="The Frist Art Museum, Nashville — the marble Art Deco former main post office"><h4>Frist Art Museum</h4><p>The city's art museum, in the old main post office on Broadway — a marble Art Deco landmark worth seeing for the building alone. Travelling exhibitions, and a good quiet hour between louder ones.</p></div>
+<div class="nash"><img src="img/nashville/radnor.jpg" alt="Radnor Lake in spring, Nashville — still water and fresh green woods"><h4>Radnor Lake</h4><p>A state natural area in the hills south of the city — an easy loop trail around a still, wooded lake, with deer and herons if the morning is quiet. The green counterweight to Broadway.</p></div>
+</div>
+<div class="nash-notes">
+<div><strong>Weather</strong>Late March is typically mild — daytime highs in the 60s, evenings in the 40s (typical March weather, not a forecast). Bring a layer for the walk home from the show.</div>
+<div><strong>On foot</strong>The Ryman, Lower Broadway and the Hall of Fame sit within a few blocks of each other downtown, so most of the weekend is walkable. The house is just across the river in East Nashville — a short ride away.</div>
+<div><strong>Airport</strong>BNA is about 8 miles from downtown — roughly a fifteen-minute drive in normal traffic, so arrivals and Tuesday departures are easy.</div>
 </div>
 
 <h2>Your weekend — Saturday to Tuesday</h2>
@@ -903,7 +938,7 @@ footer{background:#efe6cf;color:var(--mut);font-size:12.5px;padding:16px 28px;bo
 
 <p class="sign">My AI Agent Almusca will be calling you to confirm attendance<br>— Rahul</p>
 </main>
-<footer>Seating chart: Ryman Auditorium (official chart, ryman.com). Ryman Auditorium illustration based on the photo by Daniel Schwen, Wikimedia Commons, CC BY-SA 4.0. Nashville photos, Wikimedia Commons: Lower Broadway — An Errant Knight, CC BY-SA 4.0; Country Music Hall of Fame — Antony-22, CC BY-SA 4.0; Prince's hot chicken — Sean Russell, CC BY-SA 2.0; the Parthenon — White.alister.t, CC BY-SA 4.0. House photos from the listings. Flight prices checked Dec 18, 2026 (Duffel offers); house prices for Mar 27–30, 2027 not yet confirmed. Nothing is booked yet.</footer>
+<footer>Seating chart: Ryman Auditorium (official chart, ryman.com). Ryman Auditorium illustration based on the photo by Daniel Schwen, Wikimedia Commons, CC BY-SA 4.0. Nashville photos, Wikimedia Commons: Lower Broadway — An Errant Knight, CC BY-SA 4.0; Country Music Hall of Fame — Antony-22, CC BY-SA 4.0; Prince's hot chicken — Sean Russell, CC BY-SA 2.0; the Parthenon — White.alister.t, CC BY-SA 4.0; Johnny Cash Museum — Adinda Uneputty, CC BY-SA 2.0; RCA Studio B, Music Row — Cliff, CC BY 2.0; Frist Art Museum — Kathleen Conklin, CC BY 2.0; Radnor Lake — Jonathan James, CC BY 2.0. House photos from the listings. Flight prices checked Dec 18, 2026 (Duffel offers); house prices for Mar 27–30, 2027 not yet confirmed. Nothing is booked yet.</footer>
 </div>
 </body>
 </html>
