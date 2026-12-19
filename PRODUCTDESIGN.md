@@ -1067,3 +1067,9 @@ Rental invitation bearer tokens are also staff-only in the raw table. The public
 **Decision** — If an entry is still open 8 hours after clock-in, the associate gets one email linking to the time clock. It is checked every 15 minutes. There is no daily repeat and no auto clock-out. Manual and hidden entries are skipped.
 
 **Why** — The owner asked for an email only. One email per entry keeps it from becoming nagging spam. The admin view shows "8h reminder sent".
+
+**Decision** (addendum, 2026-12-18) — The clock-in screen asks for location as soon as it opens, before any tap. Clock In stays disabled until location is enabled **and** a fresh position fix (≤ 5 min old, refreshed every 2 min) exists. If permission is hard-denied, a notice that can't be dismissed shows the exact steps to turn location back on for iPhone Safari, Android Chrome or desktop. It says plainly that the browser will not ask again. The screen re-checks on the permission `change` event, when the page regains focus or becomes visible, and on "Check again". The moment location works, Clock In enables without a reload. The tap itself still takes a brand-new fix, and the DB trigger is still the backstop.
+
+**Decision** — Clock-out asks for location the same way but **never blocks**. If no fix arrives within about 13 s (GPS off, denied, or a prompt nobody answers), the entry closes without a clock-out location and the associate is told to turn location on.
+
+**Why** — The owner said "make sure we ask for location and that they enable it". Blocking clock-in enforces that. Blocking clock-out would trap people clocked in and inflate hours, which is worse than one missing clock-out point. The old clock-out path could hang forever on an unanswered permission prompt, because the browser's geolocation timeout doesn't start until permission is granted. It now has its own safety timer.

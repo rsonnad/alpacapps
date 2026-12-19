@@ -14,7 +14,7 @@ import { payoutService } from '../shared/payout-service.js';
 import { initTabList } from '../shared/tab-utils.js';
 import { initReimbursements } from './reimbursements.js';
 import { emailService } from '../shared/email-service.js';
-import { requireClockInLocation } from '../shared/clockin-location.js';
+import { requireClockInLocation, createClockInLocationGate, getClockOutLocation, locationHelpSteps } from '../shared/clockin-location.js';
 
 // =============================================
 // STATE
@@ -24,7 +24,10 @@ let profile = null;
 let activeEntry = null;
 let timerInterval = null;
 let selectedPhotoType = 'before';
-let currentLocation = null;
+let clockInBusy = false; // a Clock In attempt is in progress (main button or Check again)
+// Ask for location on arrival, keep Clock In blocked until location is enabled AND a
+// fresh fix exists, and re-check on permission change / focus / visibility / Check again.
+const locationGate = createClockInLocationGate({ onChange: renderLocationGate });
 let spacesMap = {};
 let scheduleData = [];
 let scheduleActuals = {};
@@ -61,7 +64,6 @@ async function initApp() {
   }
 
   setupEventListeners();
-  requestLocation();
   await loadSpaces();
   if (authState.appUser.role !== 'demo') {
     initReimbursements(profile, spacesMap, showToast);
@@ -101,25 +103,8 @@ async function refreshAll() {
 // =============================================
 // LOCATION
 // =============================================
-function requestLocation() {
-  if (!navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(
-    (pos) => { currentLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude }; },
-    () => { currentLocation = null; },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-}
-
-function getLocation() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) { resolve(null); return; }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => resolve(currentLocation),
-      { enableHighAccuracy: true, timeout: 5000 }
-    );
-  });
-}
+// The clock-in screen's location state lives in locationGate (shared/clockin-location.js).
+// renderLocationGate() below draws it; clock-out uses getClockOutLocation() (never blocks).
 
 // =============================================
 // SPACE SELECTOR (sticky)
@@ -280,6 +265,10 @@ function updateClockUI() {
     btn.className = 'clock-btn clock-out';
     btn.textContent = 'Clock Out';
     btn.onclick = showClockoutPrompt;
+    btn.disabled = false;
+    btn.classList.remove('location-blocked');
+    locationGate.stop();
+    hideLocationRequired();
     timer.style.display = '';
     timerLabel.style.display = '';
     startTimer();
@@ -290,7 +279,56 @@ function updateClockUI() {
     timer.style.display = 'none';
     timerLabel.style.display = 'none';
     stopTimer();
+    // Not clocked in: ask for location now (not only on tap) and keep re-checking.
+    renderLocationGate(locationGate.state);
+    if (!locationGate.active) locationGate.start();
   }
+}
+
+/** Draw the location gate: Clock In is available ONLY with location enabled + a fresh fix. */
+function renderLocationGate(snap) {
+  if (activeEntry) return; // clocked in — gate not shown
+  const btn = document.getElementById('clockBtn');
+  if (!btn) return;
+  if (!clockInBusy) {
+    btn.disabled = !snap.canClockIn;
+    btn.classList.toggle('location-blocked', !snap.canClockIn && snap.status !== 'checking' && snap.status !== 'prompt');
+    btn.textContent = snap.canClockIn ? 'Clock In'
+      : (snap.status === 'checking' || snap.status === 'prompt') ? 'Waiting for location…'
+      : 'Location needed';
+  }
+  if (snap.status === 'ready' || snap.status === 'checking') { hideLocationRequired(); return; }
+  showLocationRequired(snap.status);
+}
+
+const LOCATION_NOTICE = {
+  prompt:      { tone: 'info', title: '📍 Allow location to clock in', lead: 'Your browser is asking for your location — tap Allow. Clock In unlocks as soon as we have it.' },
+  dismissed:   { tone: 'warn', title: '📍 Location is required to clock in', lead: 'The location request was closed without an answer. Tap "Check again" and choose Allow.' },
+  denied:      { tone: 'error', title: '📍 Location is blocked — you can\'t clock in until it\'s on', lead: 'Location was turned off for this site. Your browser will not ask again by itself and no button here can re-ask, so it has to be turned back on in your settings:' },
+  unavailable: { tone: 'error', title: '📍 We can\'t get your location', lead: 'Location must be on to clock in.' },
+  timeout:     { tone: 'error', title: '📍 We can\'t get your location', lead: 'Location must be on to clock in.' },
+  unsupported: { tone: 'error', title: '📍 This browser can\'t share location', lead: 'Location is required to clock in.' },
+};
+const NOTICE_TONES = {
+  info:  { bg: '#eff6ff', border: '#60a5fa', fg: '#1e3a8a' },
+  warn:  { bg: '#fef3c7', border: '#f59e0b', fg: '#78350f' },
+  error: { bg: '#fee2e2', border: '#f87171', fg: '#7f1d1d' },
+};
+
+function showLocationRequired(status) {
+  const box = document.getElementById('locationRequired');
+  const reason = status === 'unavailable' && locationGate.state.reason === 'timeout' ? 'timeout' : status;
+  const n = LOCATION_NOTICE[reason] || LOCATION_NOTICE.unavailable;
+  const steps = locationHelpSteps(reason);
+  if (!box) { showToast(`${n.title}. ${steps.join(' ')}`, 'error', 10000); return; }
+  const tone = NOTICE_TONES[n.tone];
+  box.style.background = tone.bg; box.style.borderColor = tone.border; box.style.color = tone.fg;
+  document.getElementById('locationRequiredTitle').textContent = n.title;
+  document.getElementById('locationRequiredLead').textContent = n.lead;
+  const list = document.getElementById('locationRequiredSteps');
+  list.replaceChildren(...steps.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  box.dataset.status = reason;
+  box.hidden = false; // no close button: it stays until location works
 }
 
 async function handleClockIn() {
@@ -304,19 +342,26 @@ async function handleClockIn() {
   }
   const spaceId = getSelectedSpaceId(); // null for virtual/other, UUID for real spaces
   const btn = document.getElementById('clockBtn');
-  if (btn.disabled) return; // an attempt is already in progress (retry button + main button)
+  if (clockInBusy) return; // an attempt is already in progress
+  // Blocked until location is enabled AND a fresh fix exists. No skip, no bypass.
+  if (!locationGate.canClockIn()) {
+    renderLocationGate(locationGate.state);
+    document.getElementById('locationRequired')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    locationGate.check();
+    return;
+  }
+  clockInBusy = true;
   btn.disabled = true;
   try {
-    // No location, no check-in. Every attempt asks the browser again (no skip).
-    const origLabel = btn.textContent;
+    // The stored location is a brand-new fix taken at the tap (not the gate's cached one).
     btn.textContent = 'Getting location…';
     const loc = await requireClockInLocation();
-    btn.textContent = origLabel;
+    locationGate.recordTapResult(loc);
     if (!loc.ok) {
-      showLocationRequired(loc);
+      showToast('Location is required to clock in.', 'error');
+      document.getElementById('locationRequired')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    hideLocationRequired();
     const remote = getSelectedWorkplace() === 'remote' || spaceVal === 'virtual';
     activeEntry = await hoursService.clockIn(profile.id, {
       lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy, remote, spaceId, taskId: getSelectedTaskId(),
@@ -351,22 +396,16 @@ async function handleClockIn() {
     }
   } catch (err) {
     if (err?.code === 'location_required') {
-      showLocationRequired({ message: 'Location is required to clock in.', help: err.message });
+      locationGate.recordTapResult({ ok: false, reason: 'unavailable' });
+      showToast('Location is required to clock in.', 'error');
     } else {
       showToast('Failed to clock in: ' + err.message, 'error');
     }
   } finally {
-    btn.disabled = false;
+    clockInBusy = false;
+    if (activeEntry) btn.disabled = false;
+    else renderLocationGate(locationGate.state);
   }
-}
-
-function showLocationRequired(loc) {
-  const box = document.getElementById('locationRequired');
-  if (!box) { showToast(`${loc.message} ${loc.help || ''}`, 'error', 10000); return; }
-  document.getElementById('locationRequiredHelp').textContent = loc.help || '';
-  box.hidden = false;
-  showToast(loc.message, 'error');
-  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function hideLocationRequired() {
@@ -418,7 +457,9 @@ async function handleClockOut(description, { photosNotRelevant = false } = {}) {
   const btn = document.getElementById('btnClockoutSubmit');
   btn.disabled = true;
   try {
-    const loc = await getLocation();
+    // Asked the same way as clock-in, but NEVER blocks clock-out: nobody gets trapped
+    // clocked in. Without a fix the entry closes with no clock-out location (as before).
+    const loc = await getClockOutLocation();
     // Capture entry data before clock-out clears it
     const entryId = activeEntry.id;
     const entrySpaceId = activeEntry.space_id;
@@ -426,12 +467,13 @@ async function handleClockOut(description, { photosNotRelevant = false } = {}) {
     const entryRate = parseFloat(activeEntry.hourly_rate) || 0;
 
     const updatedEntry = await hoursService.clockOut(entryId, {
-      ...(loc || {}),
+      ...(loc.ok ? { lat: loc.lat, lng: loc.lng } : {}),
       description: description || null,
       photosNotRelevant
     });
     activeEntry = null;
-    showToast('Clocked out!', 'success');
+    if (loc.ok) showToast('Clocked out!', 'success');
+    else showToast('Clocked out — but we couldn\'t get your location. Please turn location on; you\'ll need it to clock in next time.', 'warning', 8000);
     updateClockUI();
     await refreshToday();
 
@@ -1641,7 +1683,11 @@ function setupEventListeners() {
 
   // Manual entry modal
   document.getElementById('btnManualEntry').addEventListener('click', openManualModal);
-  document.getElementById('btnLocationRetry')?.addEventListener('click', handleClockIn);
+  document.getElementById('btnLocationRetry')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true; b.textContent = 'Checking…';
+    try { await locationGate.check(); } finally { b.disabled = false; b.textContent = 'Check again'; }
+  });
   document.getElementById('btnManualClose').addEventListener('click', closeManualModal);
   document.getElementById('manualEntryModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeManualModal();
