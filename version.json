@@ -1,12 +1,12 @@
 {
-  "version": "v261218.08 6:36p",
-  "release": 2232,
-  "sha": "d3317dc3b8",
-  "fullSha": "d3317dc3b82f9149c28ed1b5f0a4399143074055",
+  "version": "v261218.09 7:04p",
+  "release": 2233,
+  "sha": "0d5992093f",
+  "fullSha": "0d5992093f3e77792820554065c91eb12e4d1cb8",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
-  "machine": "ip-10-0-129-164",
-  "pushedAt": "2026-12-19T00:36:27+00:00",
-  "commits": [{"sha":"d3317dc3b8","message":"Ryman family invitation page: Gillian Welch & David Rawlings, Mar 29 2027 — week calendar, featured house, fares, lodging","author":"Muse (Almusca)"}]
+  "machine": "runnervmee2he",
+  "pushedAt": "2026-12-19T01:04:45+00:00",
+  "commits": [{"sha":"0d5992093f","message":"Ryman invitation update: Ryman Auditorium header, illustrated venue with callouts, invitation wording, Section 6 ticket placement, Sat-Tue calendar, standard flight cards + route map, 5+ bedroom lodging with photos, KEXP play overlay, Reckoning testimonials","author":"Muse (Almusca)"}]
 }
