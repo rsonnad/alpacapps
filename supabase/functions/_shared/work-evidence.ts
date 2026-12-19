@@ -18,6 +18,14 @@ export type EvidenceStatus = "clear" | "unclear" | "missing";
 export const PAY_RULE_TEXT =
   "Your work-done description and photos must be proper and readable before pay is sent.";
 
+/**
+ * Shown at check-out (and on the entry in History) when a gated entry has no
+ * work description and/or no photos. Mirror of shared/work-evidence-completeness.js
+ * (the browser copy) — keep the two strings identical.
+ */
+export const INCOMPLETE_NOTE =
+  "Process incomplete: pay will be processed after completion and review.";
+
 export const WORK_PAGE_URL = "https://alpacaplayhouse.com/associates/worktracking.html";
 
 export function entryLink(timeEntryId: string): string {
@@ -31,8 +39,13 @@ export function entryLink(timeEntryId: string): string {
 export interface PreCheck {
   descriptionMissing: boolean;
   descriptionProblem: string | null; // vague / unreadable, decided without AI
-  photosMissing: boolean;
+  photosMissing: boolean;            // no photos AND the session was not marked "Photos Not Relevant"
   reasons: string[];
+}
+
+export interface PreCheckOptions {
+  /** time_entries.photos_not_relevant — the associate confirmed no photo would help. */
+  photosNotRelevant?: boolean;
 }
 
 const VOWEL = /[aeiouy]/i;
@@ -53,13 +66,16 @@ export function looksLikeGibberish(text: string): boolean {
   return false;
 }
 
-export function preCheck(description: string | null | undefined, photoCount: number): PreCheck {
+export function preCheck(description: string | null | undefined, photoCount: number, opts: PreCheckOptions = {}): PreCheck {
   const text = (description || "").trim();
   const reasons: string[] = [];
   let descriptionProblem: string | null = null;
   const descriptionMissing = text.length === 0;
+  // "Photos Not Relevant" excuses the photo requirement for that session; the
+  // description is still required. Photos uploaded anyway are still checked.
+  const photosMissing = photoCount <= 0 && !opts.photosNotRelevant;
 
-  if (photoCount <= 0) {
+  if (photosMissing) {
     reasons.push("No work photos were uploaded for this day. Add at least one clear photo that shows the finished work.");
   }
 
@@ -75,7 +91,15 @@ export function preCheck(description: string | null | undefined, photoCount: num
   }
   if (descriptionProblem) reasons.push(descriptionProblem);
 
-  return { descriptionMissing, descriptionProblem, photosMissing: photoCount <= 0, reasons };
+  return { descriptionMissing, descriptionProblem, photosMissing, reasons };
+}
+
+/** What a check-out is missing, in associate wording: [] when complete. */
+export function missingParts(pre: PreCheck): string[] {
+  const parts: string[] = [];
+  if (pre.descriptionMissing) parts.push("work description");
+  if (pre.photosMissing) parts.push("photos");
+  return parts;
 }
 
 function clip(s: string, n = 60): string {
@@ -108,6 +132,7 @@ export function buildAnalysisPrompt(opts: {
   spaceName?: string | null;
   taskTitle?: string | null;
   photoLabels: string[];
+  photosNotRelevant?: boolean;
 }): string {
   const imageIndex = opts.photoLabels.length
     ? opts.photoLabels.map((l, i) => `Image ${i + 1}: ${l}`).join("\n")
@@ -120,7 +145,7 @@ Work-done description written by the associate:
 
 Photos the associate uploaded for that day, in order:
 ${imageIndex}
-
+${opts.photosNotRelevant ? `The associate marked this session "Photos Not Relevant" (confirmed no photo would help explain the work), so missing photos are acceptable; judge any photos that were attached, and the description.\n` : ""}
 Judge:
 1. Each photo: "clear" = in focus, lit, not black/blank/a screenshot of nothing, and you can see what it shows. If not clear, "problem" says exactly what is wrong in a few words (e.g. "too dark to see anything", "blurry", "photo of the floor only").
 2. "photos_show_described_work": true only if at least one clear photo actually shows the work the description claims (or its result). If the description is empty, judge whether the photos on their own show identifiable completed work. "photos_problem": if false, one short sentence saying what the photos fail to show (e.g. "Photos show a hallway but not the fence repair described").
@@ -164,7 +189,7 @@ export function combineVerdict(pre: PreCheck, ai: AiResult | null, photosLoaded:
     return null;
   }
 
-  if (!pre.photosMissing) {
+  if (!pre.photosMissing && photoCount > 0) {
     if (photosLoaded === 0) {
       reasons.push("None of the uploaded files could be opened as a photo. Upload a JPG or PNG photo of the work.");
     } else {
@@ -196,6 +221,24 @@ export function combineVerdict(pre: PreCheck, ai: AiResult | null, photosLoaded:
 
   if (missing) return { status: "missing", reasons };
   return { status: reasons.length ? "unclear" : "clear", reasons };
+}
+
+/**
+ * The verdict the function applies.
+ *  flagged (associate_profiles.work_evidence_analysis_required): the full
+ *    analysis — combineVerdict with the model result; null = model unavailable,
+ *    stays pending.
+ *  unflagged but inside the completeness gate: no model. Completeness plus the
+ *    deterministic checks (description present, not gibberish/too short; at least
+ *    one photo that opens, unless "Photos Not Relevant") passing IS the
+ *    verification, so a null from combineVerdict means clear.
+ */
+export function decideVerdict(
+  flagged: boolean, pre: PreCheck, ai: AiResult | null, photosLoaded: number, photoCount: number,
+): Verdict | null {
+  const v = combineVerdict(pre, flagged ? ai : null, photosLoaded, photoCount);
+  if (v || flagged) return v;
+  return { status: "clear", reasons: [] };
 }
 
 function uniq<T>(a: T[]): T[] {

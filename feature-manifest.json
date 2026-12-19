@@ -430,6 +430,7 @@
     "suggested_with": ["payments_stripe", "payments_paypal"],
     "shared": [
       "shared/hours-service.js",
+      "shared/work-evidence-completeness.js",
       "shared/associate-shell.js"
     ],
     "dirs": ["associates/"],

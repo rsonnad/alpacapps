@@ -3,7 +3,14 @@
  *
  * For associates flagged with associate_profiles.work_evidence_analysis_required:
  * checks that a closed time entry's day has (a) at least one clear photo that
- * shows the work and (b) a readable, specific work-done description. Records the
+ * shows the work and (b) a readable, specific work-done description.
+ *
+ * Completeness gate (addendum 2026-12-18): entries of UNFLAGGED associates are
+ * also queued by the DB when public.work_evidence_completeness_applies() says so
+ * (currently: all associates — the one-place scope switch is that SQL function).
+ * Those get the deterministic checks only (no model): description present and
+ * not gibberish/too short, and at least one photo that opens unless the session
+ * was marked "Photos Not Relevant". Passing them is the verification → clear. Records the
  * verdict in work_evidence_reviews, sets time_entries.work_evidence_status (the
  * DB trigger turns that into the pay hold / release on payment_status), and —
  * in the same run — emails the associate when the verdict is unclear/missing.
@@ -31,9 +38,10 @@ import {
   type AiResult,
   buildAnalysisPrompt,
   buildFixRequestEmail,
-  combineVerdict,
+  decideVerdict,
   entryLink,
   formatWorkDateLabel,
+  missingParts,
   preCheck,
   shouldEmail,
 } from "../_shared/work-evidence.ts";
@@ -114,7 +122,7 @@ Deno.serve(async (req) => {
   async function reviewEntry(id: string, trigger: string, dryRun: boolean): Promise<Record<string, unknown>> {
     const { data: entry, error } = await sb
       .from("time_entries")
-      .select(`id, associate_id, clock_in, clock_out, description, payment_status,
+      .select(`id, associate_id, clock_in, clock_out, description, payment_status, photos_not_relevant,
                work_evidence_status, work_evidence_requested_at,
                space:space_id(name), task:task_id(title),
                associate:associate_id(id, work_evidence_analysis_required,
@@ -124,7 +132,10 @@ Deno.serve(async (req) => {
     if (error || !entry) throw new Error(`time entry ${id} not found`);
     const assoc = (entry as any).associate;
 
-    if (!assoc?.work_evidence_analysis_required) return { time_entry_id: id, skipped: "not_flagged" };
+    const flagged = !!assoc?.work_evidence_analysis_required;
+    // Unflagged entries are reviewed only when the DB completeness gate queued
+    // them (work_evidence_status set by trg_work_evidence_time_entry_guard).
+    if (!flagged && !entry.work_evidence_status) return { time_entry_id: id, skipped: "not_gated" };
     if (!entry.clock_out) return { time_entry_id: id, skipped: "still_clocked_in" };
     if (entry.payment_status === "paid") return { time_entry_id: id, skipped: "already_paid" };
 
@@ -145,21 +156,29 @@ Deno.serve(async (req) => {
       .map((p: any) => ({ ...p, url: p.media?.url as string | undefined }))
       .filter((p: any) => p.url);
 
-    const pre = preCheck(entry.description, photos.length);
+    const photosNotRelevant = !!(entry as any).photos_not_relevant;
+    const pre = preCheck(entry.description, photos.length, { photosNotRelevant });
 
     // Pick up to MAX_IMAGES, after-photos first.
     const picked = [...photos]
       .sort((a: any, b: any) => (PHOTO_ORDER[a.photo_type] ?? 3) - (PHOTO_ORDER[b.photo_type] ?? 3))
       .slice(0, MAX_IMAGES);
-    const loaded = await Promise.all(picked.map((p: any) => fetchImageBase64(p.url)));
     const sent: { label: string; img: GeminiImage }[] = [];
-    picked.forEach((p: any, i: number) => {
-      if (loaded[i]) sent.push({ label: `${p.photo_type || "photo"}${p.caption ? ` — caption: ${String(p.caption).slice(0, 120)}` : ""}`, img: loaded[i]! });
-    });
+    const label = (p: any) => `${p.photo_type || "photo"}${p.caption ? ` — caption: ${String(p.caption).slice(0, 120)}` : ""}`;
+    if (flagged) {
+      const loaded = await Promise.all(picked.map((p: any) => fetchImageBase64(p.url)));
+      picked.forEach((p: any, i: number) => { if (loaded[i]) sent.push({ label: label(p), img: loaded[i]! }); });
+    } else {
+      // Deterministic verification only needs one photo that opens.
+      for (const p of picked) {
+        const img = await fetchImageBase64(p.url);
+        if (img) { sent.push({ label: label(p), img }); break; }
+      }
+    }
 
     let ai: AiResult | null = null;
     let aiError: string | null = null;
-    const needAi = sent.length > 0 || (!pre.descriptionMissing && !pre.descriptionProblem);
+    const needAi = flagged && (sent.length > 0 || (!pre.descriptionMissing && !pre.descriptionProblem));
     if (needAi) {
       try {
         ai = await geminiJson<AiResult>({
@@ -170,6 +189,7 @@ Deno.serve(async (req) => {
             spaceName: (entry as any).space?.name,
             taskTitle: (entry as any).task?.title,
             photoLabels: sent.map((s) => s.label),
+            photosNotRelevant,
           }),
           images: sent.map((s) => s.img),
           maxOutputTokens: 2000,
@@ -180,7 +200,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const verdict = combineVerdict(pre, ai, sent.length, photos.length);
+    const verdict = decideVerdict(flagged, pre, ai, sent.length, photos.length);
     if (!verdict) {
       // Nothing deterministic failed and the model is unavailable: leave it
       // pending (pay stays held); the */5 cron scan retries.
@@ -213,6 +233,8 @@ Deno.serve(async (req) => {
       photo_count: photos.length,
       photos_analysed: sent.length,
       pay_hold: verdict.status !== "clear",
+      analysis: flagged ? "full" : "completeness",
+      missing: missingParts(pre),
       email_planned: email ? { to: to || null, subject: email.subject, text: email.text } : null,
     };
     if (dryRun) return { ...summary, dry_run: true, ai_result: ai };

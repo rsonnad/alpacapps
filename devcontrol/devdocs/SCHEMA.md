@@ -301,7 +301,11 @@ time_entries         - Clock in/out records
                        latitude, longitude, status [active/completed/paid],
                        paid_at, payout_id [FK→payouts],
                        description [the per-day work-done text, prompted at clock-out],
-                       work_evidence_status [NULL=not flagged / pending / clear / unclear / missing —
+                       photos_not_relevant [bool — associate chose "Photos Not Relevant" at clock-out;
+                                      excuses photos in the work-evidence completeness gate, not the description],
+                       work_evidence_status [NULL=not gated / pending / clear / unclear / missing —
+                                      gated = flagged OR public.work_evidence_completeness_applies(associate_id)
+                                      (the scope switch; currently ALL associates);
                                       anything but clear holds payment_status at pending_review;
                                       server-only, a trigger ignores browser writes],
                        work_evidence_requested_at, work_evidence_reviewed_at)

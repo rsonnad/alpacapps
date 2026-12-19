@@ -136,6 +136,7 @@ with:
 | Admin toggle "Require photo & work-description analysis before pay" | associate cards on `/staff/worktracking.html` (`staff/worktracking.js`) |
 | Per-day work-done field | existing `time_entries.description` (prompted at clock-out; editable from History) |
 | Clock-out prompt + edit modal notice: "Your work-done description and photos must be proper and readable before pay is sent." | `associates/worktracking.html` / `.js` (flagged associates only) |
+| Check-out incomplete note (all gated associates) + History note | `associates/worktracking.html` `#checkoutIncomplete`, `associates/worktracking.js`, text in `shared/work-evidence-completeness.js` |
 | Analysis (Gemini vision via `_shared/gemini-json.ts`, same pattern as `event-photo-review`) | `supabase/functions/work-evidence-review/index.ts` |
 | Verdict rules, email de-dupe, email template (pure, unit-tested) | `supabase/functions/_shared/work-evidence.ts`, `scripts/work-evidence.test.mjs` |
 | Verdict history | table `work_evidence_reviews` (status clear/unclear/missing, reasons, analysed_at, email_sent_at, …) |
@@ -155,6 +156,23 @@ every later one go out immediately.
 
 **Not retroactive:** turning the flag on affects days submitted/edited after that;
 turning it off releases that associate's holds.
+
+**Addendum: check-out completeness gate (Rahul, 2026-12-18 19:17 CST).** "When they
+submit check out, if there is no description of work and no photos, give them a note
+that process is incomplete and pay will be processed after completion and review. Then
+don't mark it as ready to pay until we have it and it has been verified."
+- Applies to **all associates**. Scope switch, one place:
+  `public.work_evidence_completeness_applies()` (migration section 4b).
+- At check-out an incomplete entry shows "Process incomplete: pay will be processed
+  after completion and review." and "Missing: work description / photos", with
+  Add work description / Add photos buttons (`#checkoutIncomplete`, associates page).
+  The same note stays on the entry in History until it's complete.
+- "Photos Not Relevant" excuses photos (description still required), in both the gate
+  and the flagged analysis.
+- Ready to pay only when complete and verified. Flagged: `clear` analysis. Unflagged:
+  deterministic checks (`decideVerdict` in `_shared/work-evidence.ts`), no model.
+  Same `pending_review` hold, same lift path.
+- Flag off now re-queues for the completeness check instead of releasing.
 
 **Deploy order:** apply `supabase/migrations/20261218_work_evidence_analysis.sql`, then
 deploy `work-evidence-review`, `send-email`, `pay-pending-associates`, `stripe-payout`,

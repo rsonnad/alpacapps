@@ -4,7 +4,9 @@
 import { initAdminPage, showToast } from '../shared/admin-shell.js';
 import { getAuthState } from '../shared/auth.js';
 import { supabase } from '../shared/supabase.js';
-import { hoursService, HoursService, isWorkEvidenceHeld, WORK_EVIDENCE_LABELS } from '../shared/hours-service.js';
+import {
+  hoursService, HoursService, isWorkEvidenceHeld, WORK_EVIDENCE_LABELS, workEvidenceMissingParts, formatMissingParts,
+} from '../shared/hours-service.js';
 import { PAYMENT_METHOD_LABELS } from '../shared/accounting-service.js';
 import { payoutService } from '../shared/payout-service.js';
 import { identityService } from '../shared/identity-service.js';
@@ -234,7 +236,7 @@ function renderEntries() {
     // Build second row meta items
     const metaParts = [];
     if (held) {
-      metaParts.push(`<span class="badge" style="background:#fef3c7;color:#92400e;" title="Held from pay until the work-done description and photos pass analysis">On hold — ${escapeHtml(WORK_EVIDENCE_LABELS[e.work_evidence_status] || e.work_evidence_status)}</span>`);
+      metaParts.push(`<span class="badge" style="background:#fef3c7;color:#92400e;" title="Held from pay until the work-done description and photos are complete and verified">On hold — ${escapeHtml(WORK_EVIDENCE_LABELS[e.work_evidence_status] || e.work_evidence_status)}</span>`);
     } else if (status) metaParts.push(status);
     if (spaceName && gpsUrl) {
       metaParts.push(`<a class="loc-link" href="${gpsUrl}" target="_blank" rel="noopener" title="View location">${escapeHtml(spaceName)} ↗</a>`);
@@ -252,10 +254,18 @@ function renderEntries() {
     // Why it's held: the recorded reasons from the latest analysis.
     const review = held ? evidenceReviews[e.id] : null;
     const reasons = review && Array.isArray(review.reasons) ? review.reasons : [];
+    // Completeness gate: name what the check-out was missing (photo count is only
+    // known from a finished review; "Photos Not Relevant" excuses photos).
+    const missing = held ? workEvidenceMissingParts({
+      description: e.description,
+      photoCount: review && e.work_evidence_status !== 'pending' ? review.photo_count : null,
+      photosNotRelevant: e.photos_not_relevant,
+    }) : [];
     const evidenceHtml = held
       ? `<div style="margin-top:0.3rem;font-size:0.75rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.35rem 0.5rem;">
+          ${missing.length ? `<div><strong>Incomplete at check-out: missing ${escapeHtml(formatMissingParts(missing))}</strong> — not payable until added and verified.</div>` : ''}
           ${e.work_evidence_status === 'pending' || !review
-            ? 'Waiting for photo & description analysis.'
+            ? 'Waiting for the work-log check.'
             : `<strong>Analysis ${escapeHtml(review.status)}</strong> (${escapeHtml(new Date(review.analysed_at).toLocaleString('en-US', { timeZone: AUSTIN_TIMEZONE }))}${review.email_sent_at ? ', fix-it email sent' : ''}):
                <ul style="margin:0.2rem 0 0 1rem;padding:0;">${reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`}
         </div>`
@@ -557,7 +567,7 @@ function setupEventListeners() {
       await hoursService.updateProfile(cb.dataset.evidenceFlag, { work_evidence_analysis_required: on });
       showToast(on
         ? 'Photo & work-description analysis is now required before pay (applies to days submitted from now on)'
-        : 'Analysis no longer required — any held entries for this associate were released', 'success', 5000);
+        : 'Full analysis no longer required — held entries drop back to the completeness check (description + photos)', 'success', 5000);
       await Promise.all([loadAssociates(), loadEntries()]);
     } catch (err) {
       cb.checked = !on;

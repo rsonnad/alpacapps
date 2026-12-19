@@ -6,6 +6,10 @@
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase.js';
 import { accountingService, DIRECTION, PAYMENT_METHOD_LABELS } from './accounting-service.js';
 import { AUSTIN_TIMEZONE } from './timezone.js';
+import { workEvidenceMissingParts } from './work-evidence-completeness.js';
+export {
+  WORK_EVIDENCE_INCOMPLETE_NOTE, isWorkEvidenceGated, workEvidenceMissingParts, formatMissingParts, incompleteNote,
+} from './work-evidence-completeness.js';
 
 // =============================================
 // CONSTANTS
@@ -688,13 +692,36 @@ class HoursService {
     return Promise.all(ids.map(id => this.requestWorkEvidenceReview(id, trigger).catch(() => null)));
   }
 
+  /**
+   * Completeness of one entry, the way work-evidence-review counts it: photos tied
+   * to the entry, or filed later for its Central date with no entry (backdated
+   * path); event-cleaning photos excluded. → { workDate, photoCount, missing[] }
+   */
+  async getEntryCompleteness(entry) {
+    const workDate = new Date(entry.clock_in).toLocaleDateString('en-CA', { timeZone: AUSTIN_TIMEZONE });
+    const { data, error } = await supabase
+      .from('work_photos')
+      .select('id')
+      .eq('associate_id', entry.associate_id)
+      .is('event_request_id', null)
+      .or(`time_entry_id.eq.${entry.id},and(time_entry_id.is.null,work_date.eq.${workDate})`);
+    const photoCount = error ? null : (data || []).length;
+    return {
+      workDate,
+      photoCount,
+      missing: workEvidenceMissingParts({
+        description: entry.description, photoCount, photosNotRelevant: entry.photos_not_relevant,
+      }),
+    };
+  }
+
   /** Latest work-evidence review per entry id → { [time_entry_id]: review } */
   async getLatestWorkEvidenceReviews(entryIds) {
     const ids = [...new Set((entryIds || []).filter(Boolean))];
     if (!ids.length) return {};
     const { data, error } = await supabase
       .from('work_evidence_reviews')
-      .select('time_entry_id, status, reasons, analysed_at, email_sent_at, superseded')
+      .select('time_entry_id, status, reasons, analysed_at, email_sent_at, superseded, photo_count, description_snapshot')
       .in('time_entry_id', ids)
       .eq('superseded', false)
       .order('analysed_at', { ascending: false });

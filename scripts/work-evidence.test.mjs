@@ -5,7 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   preCheck, combineVerdict, shouldEmail, buildFixRequestEmail, looksLikeGibberish, entryLink,
+  decideVerdict, missingParts, INCOMPLETE_NOTE, buildAnalysisPrompt,
 } from '../supabase/functions/_shared/work-evidence.ts';
+import {
+  WORK_EVIDENCE_INCOMPLETE_NOTE, workEvidenceMissingParts, formatMissingParts, incompleteNote, isWorkEvidenceGated,
+} from '../shared/work-evidence-completeness.js';
 
 const GOOD_DESC = 'Cleaned both bathrooms in the main house, restocked towels and took out the trash.';
 const AI_OK = {
@@ -86,4 +90,55 @@ test('fix-it email names the date, reasons, pay rule, and links to the entry', (
   // associate-entered text is escaped in HTML
   const x = buildFixRequestEmail({ first_name: '<b>x</b>', work_date_label: 'd', status: 'unclear', reasons: ['<script>'], link: 'l' });
   assert.ok(!x.html.includes('<script>') && !x.html.includes('<b>x</b>'));
+});
+
+// ---- Completeness gate (addendum 2026-12-18) ----
+
+test('incomplete note text is identical in the edge-function and browser copies', () => {
+  assert.equal(INCOMPLETE_NOTE, 'Process incomplete: pay will be processed after completion and review.');
+  assert.equal(WORK_EVIDENCE_INCOMPLETE_NOTE, INCOMPLETE_NOTE);
+});
+
+test('missing parts: server (preCheck) and browser helper agree on every combination', () => {
+  for (const description of ['', '   ', GOOD_DESC]) {
+    for (const photoCount of [0, 2]) {
+      for (const photosNotRelevant of [false, true]) {
+        const server = missingParts(preCheck(description, photoCount, { photosNotRelevant }));
+        const browser = workEvidenceMissingParts({ description, photoCount, photosNotRelevant });
+        assert.deepEqual(browser, server, JSON.stringify({ description, photoCount, photosNotRelevant }));
+      }
+    }
+  }
+  assert.equal(formatMissingParts(['work description', 'photos']), 'work description and photos');
+  assert.equal(incompleteNote([]), null);
+  assert.deepEqual(incompleteNote(['photos']), { headline: INCOMPLETE_NOTE, missing: 'Missing: photos.' });
+  assert.equal(isWorkEvidenceGated({ work_evidence_status: null }), false);
+  assert.equal(isWorkEvidenceGated({ work_evidence_status: 'pending' }), true);
+});
+
+test('photos_not_relevant: no photos is not "missing" — the description still is', () => {
+  const ok = preCheck(GOOD_DESC, 0, { photosNotRelevant: true });
+  assert.equal(ok.photosMissing, false);
+  assert.deepEqual(ok.reasons, []);
+  const noDesc = preCheck('', 0, { photosNotRelevant: true });
+  assert.deepEqual(missingParts(noDesc), ['work description']);
+  // flagged path: the model judges the description only; no "could not be opened" for zero photos
+  const v = combineVerdict(ok, { photos: [], description_readable: true, description_specific: true }, 0, 0);
+  assert.equal(v.status, 'clear');
+  assert.match(buildAnalysisPrompt({ description: GOOD_DESC, workDate: '2026-12-18', photoLabels: [], photosNotRelevant: true }), /Photos Not Relevant/);
+});
+
+test('unflagged (completeness gate): deterministic pass = clear without any model; failures hold', () => {
+  assert.deepEqual(decideVerdict(false, preCheck(GOOD_DESC, 2), null, 1, 2), { status: 'clear', reasons: [] });
+  assert.deepEqual(decideVerdict(false, preCheck(GOOD_DESC, 0, { photosNotRelevant: true }), null, 0, 0), { status: 'clear', reasons: [] });
+  assert.equal(decideVerdict(false, preCheck('', 0), null, 0, 0).status, 'missing');
+  assert.equal(decideVerdict(false, preCheck('work', 2), null, 1, 2).status, 'unclear');           // vague
+  assert.equal(decideVerdict(false, preCheck(GOOD_DESC, 2), null, 0, 2).status, 'unclear');        // no photo opens
+  // an AI result is ignored for unflagged entries
+  assert.equal(decideVerdict(false, preCheck(GOOD_DESC, 2), { photos_show_described_work: false }, 1, 2).status, 'clear');
+});
+
+test('flagged: decideVerdict is combineVerdict (model down → null, stays pending)', () => {
+  assert.equal(decideVerdict(true, preCheck(GOOD_DESC, 2), null, 2, 2), null);
+  assert.equal(decideVerdict(true, preCheck(GOOD_DESC, 2), AI_OK, 2, 2).status, 'clear');
 });

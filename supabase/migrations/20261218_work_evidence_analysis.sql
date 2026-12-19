@@ -16,8 +16,19 @@
 --     'unpaid', where the normal payout paths pick it up. Payout code skips
 --     pending_review entries, and a payout_time_entries trigger refuses to claim
 --     a held entry, so no money path can pay it.
---   * Unflagged associates: work_evidence_status stays NULL and nothing here
---     touches their entries.
+--   * Completeness gate (addendum, Rahul 2026-12-18): for EVERY associate in
+--     scope of public.work_evidence_completeness_applies() — currently ALL
+--     associates — a check-out with no work description, or no photos (unless
+--     the session was marked "Photos Not Relevant"), is incomplete: it is queued
+--     and held exactly like a flagged entry, and the associate sees "Process
+--     incomplete: pay will be processed after completion and review." at
+--     check-out. Unflagged entries get the deterministic checks only (no model);
+--     flagged entries still need a clear analysis verdict. The hold lifts on the
+--     same re-check path once complete and verified.
+--     SCOPE SWITCH: work_evidence_completeness_applies() is the ONE place. To
+--     narrow back to flagged-only, change its body (see section 4b).
+--   * Associates outside the gate (only possible once the scope is narrowed):
+--     work_evidence_status stays NULL and nothing here touches their entries.
 --   * Turning the flag ON is not retroactive (only entries closed/edited after
 --     that are analysed). Turning it OFF releases that associate's holds.
 --
@@ -50,7 +61,7 @@ BEGIN
 END $$;
 
 COMMENT ON COLUMN public.time_entries.work_evidence_status IS
-  'NULL = associate not flagged for work-evidence analysis. pending = queued; clear / unclear / missing = latest verdict (history in work_evidence_reviews). Anything but clear holds the entry at payment_status=pending_review. Only server-side code (service role) may set it.';
+  'NULL = entry not gated (closed before this feature, or associate neither flagged nor inside work_evidence_completeness_applies()). pending = queued; clear / unclear / missing = latest verdict (history in work_evidence_reviews). Anything but clear holds the entry at payment_status=pending_review. Only server-side code (service role) may set it.';
 
 CREATE INDEX IF NOT EXISTS idx_time_entries_work_evidence_pending
   ON public.time_entries (work_evidence_requested_at)
@@ -117,6 +128,49 @@ $$;
 REVOKE ALL ON FUNCTION public.work_evidence_required(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.work_evidence_required(uuid) TO authenticated, service_role;
 
+-- 4b. Completeness-gate SCOPE SWITCH — the one place -------------------------------
+-- Rahul 2026-12-18: "When they submit check out, if there is no description of
+-- work and no photos, give them a note that process is incomplete and pay will be
+-- processed after completion and review. Then don't mark it as ready to pay until
+-- we have it and it has been verified." — unqualified, so ALL associates.
+--
+-- To narrow the completeness gate back to flagged associates only, replace the
+-- body with:   SELECT public.work_evidence_required(p_associate_id)
+-- and release entries that fall out of scope (one-off):
+--   UPDATE time_entries SET work_evidence_status = NULL,
+--          payment_status = CASE WHEN payment_status = 'pending_review' THEN 'unpaid' ELSE payment_status END
+--    WHERE work_evidence_status IS NOT NULL AND payment_status <> 'paid'
+--      AND NOT public.work_evidence_gated(associate_id);
+-- Everything else (triggers, edge function, UI) follows from this function.
+
+CREATE OR REPLACE FUNCTION public.work_evidence_completeness_applies(p_associate_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT true   -- scope: ALL associates
+$$;
+
+-- Entry is queued/held by this feature: flagged for full analysis, or inside the
+-- completeness gate.
+CREATE OR REPLACE FUNCTION public.work_evidence_gated(p_associate_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT public.work_evidence_required(p_associate_id)
+      OR public.work_evidence_completeness_applies(p_associate_id)
+$$;
+
+REVOKE ALL ON FUNCTION public.work_evidence_completeness_applies(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.work_evidence_gated(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.work_evidence_completeness_applies(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.work_evidence_gated(uuid) TO authenticated, service_role;
+
 -- 5. time_entries guard: queue analysis + pay gate -----------------------------
 -- SECURITY INVOKER on purpose: current_user tells us whether the write came from
 -- a browser (anon/authenticated) or from server code (service_role, or a
@@ -143,7 +197,7 @@ BEGIN
     END IF;
   END IF;
 
-  IF NEW.clock_out IS NULL OR NOT public.work_evidence_required(NEW.associate_id) THEN
+  IF NEW.clock_out IS NULL OR NOT public.work_evidence_gated(NEW.associate_id) THEN
     RETURN NEW;
   END IF;
 
@@ -161,10 +215,12 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- (Re)queue when the day is submitted or its description changes.
+  -- (Re)queue when the day is submitted, its description changes, or its
+  -- "Photos Not Relevant" choice changes.
   IF TG_OP = 'INSERT'
      OR OLD.clock_out IS NULL
-     OR NEW.description IS DISTINCT FROM OLD.description THEN
+     OR NEW.description IS DISTINCT FROM OLD.description
+     OR NEW.photos_not_relevant IS DISTINCT FROM OLD.photos_not_relevant THEN
     NEW.work_evidence_status := 'pending';
     NEW.work_evidence_requested_at := clock_timestamp();
   END IF;
@@ -210,7 +266,7 @@ BEGIN
          work_evidence_requested_at = clock_timestamp()
    WHERE te.clock_out IS NOT NULL
      AND te.payment_status <> 'paid'
-     AND public.work_evidence_required(te.associate_id)
+     AND public.work_evidence_gated(te.associate_id)
      AND (
        (p_entry IS NOT NULL AND te.id = p_entry)
        OR (p_entry IS NULL AND te.associate_id = p_associate
@@ -275,7 +331,10 @@ CREATE TRIGGER trg_work_evidence_block_held_claim
   BEFORE INSERT ON public.payout_time_entries
   FOR EACH ROW EXECUTE FUNCTION public.work_evidence_block_held_claim();
 
--- 8. Flag turned off → release that associate's holds -------------------------------
+-- 8. Flag turned off → drop back to the completeness gate, or release ----------------
+-- Still inside the completeness gate: non-clear entries are re-queued so the
+-- deterministic completeness check decides (complete + verified → hold lifts).
+-- Outside it (scope narrowed): holds are released, as before.
 
 CREATE OR REPLACE FUNCTION public.work_evidence_flag_changed()
 RETURNS trigger
@@ -284,7 +343,16 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF COALESCE(OLD.work_evidence_analysis_required, false) AND NOT COALESCE(NEW.work_evidence_analysis_required, false) THEN
+  IF COALESCE(OLD.work_evidence_analysis_required, false) AND NOT COALESCE(NEW.work_evidence_analysis_required, false)
+     AND public.work_evidence_gated(NEW.id) THEN
+    UPDATE time_entries
+       SET work_evidence_status = 'pending',
+           work_evidence_requested_at = clock_timestamp()
+     WHERE associate_id = NEW.id
+       AND work_evidence_status IS NOT NULL
+       AND work_evidence_status <> 'clear'
+       AND payment_status <> 'paid';
+  ELSIF COALESCE(OLD.work_evidence_analysis_required, false) AND NOT COALESCE(NEW.work_evidence_analysis_required, false) THEN
     UPDATE time_entries
        SET work_evidence_status = NULL,
            payment_status = CASE WHEN payment_status = 'pending_review' THEN 'unpaid' ELSE payment_status END

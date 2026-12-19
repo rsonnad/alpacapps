@@ -4,7 +4,10 @@
  */
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../shared/supabase.js';
 import { initAssociatePage, showToast as shellShowToast } from '../shared/associate-shell.js';
-import { hoursService, HoursService, PHOTO_TYPE_LABELS, isWorkEvidenceHeld, WORK_EVIDENCE_LABELS, WORK_EVIDENCE_PAY_RULE } from '../shared/hours-service.js';
+import {
+  hoursService, HoursService, PHOTO_TYPE_LABELS, isWorkEvidenceHeld, WORK_EVIDENCE_LABELS, WORK_EVIDENCE_PAY_RULE,
+  isWorkEvidenceGated, workEvidenceMissingParts, incompleteNote,
+} from '../shared/hours-service.js';
 import { mediaService } from '../shared/media-service.js';
 import { PAYMENT_METHOD_LABELS } from '../shared/accounting-service.js';
 import { identityService } from '../shared/identity-service.js';
@@ -408,19 +411,27 @@ async function handleClockOut(description, { photosNotRelevant = false } = {}) {
       photosNotRelevant
     });
     activeEntry = null;
-    showToast('Clocked out!', 'success');
     updateClockUI();
+
+    // Work-evidence gate (flagged associates, and the completeness gate — whose
+    // scope the DB decides; a gated entry comes back with work_evidence_status set).
+    // Clock-out always completes; an incomplete day gets the note right here.
+    let missing = [];
+    if (isWorkEvidenceGated(updatedEntry)) {
+      hoursService.requestWorkEvidenceReview(entryId, 'clock_out').catch(() => {});
+      missing = await showCheckoutCompleteness(updatedEntry);
+    } else {
+      hideCheckoutCompleteness();
+    }
+    if (missing.length) {
+      showToast('Clocked out — process incomplete, see the note.', 'info', 7000);
+      document.getElementById('checkoutIncomplete')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    else showToast('Clocked out!', 'success');
     await refreshToday();
 
     // Fire-and-forget: send checkout summary email
     sendCheckoutSummaryEmail(updatedEntry, entrySpaceId, entryTaskId, entryRate, description);
-
-    // Work-evidence analysis (flagged associates): analyse this day now. An empty
-    // description still clocks out — it just fails analysis and holds pay.
-    if (isEvidenceRequired()) {
-      if (!description) showToast(WORK_EVIDENCE_PAY_RULE + ' Add a description from History.', 'info', 7000);
-      hoursService.requestWorkEvidenceReview(entryId, 'clock_out').catch(() => {});
-    }
 
     // Check for after photos — if missing, send reminder email immediately
     if (!photosNotRelevant) try {
@@ -648,25 +659,102 @@ function isEvidenceRequired() {
 }
 
 /**
- * A photo added to a day that's already submitted re-runs that day's analysis.
- * (Photos taken while still clocked in are analysed at clock-out.)
+ * A photo added to a day that's already submitted re-runs that day's check
+ * (only entries the DB gated are requested). Photos taken while still clocked
+ * in are checked at clock-out.
  */
 function requestEvidenceReviewAfterPhoto() {
-  if (!isEvidenceRequired()) return;
+  refreshCheckoutIncomplete().catch(() => {});
   if (activeEntry?.id && !isBackdatedPhotoDate()) return;
   hoursService.requestWorkEvidenceReviewForDate(profile.id, getPhotoWorkDate(), 'photo_change')
     .then(() => refreshHistory())
     .catch(() => {});
 }
 
+// ---- Completeness gate: "Process incomplete" note at check-out + in History ----
+let checkoutIncompleteEntryId = null;
+
+/** Missing parts of a gated entry from what History knows (review photo count is stale while pending). */
+function entryMissingParts(entry, review) {
+  if (!isWorkEvidenceGated(entry)) return [];
+  const photoCount = review && entry.work_evidence_status !== 'pending' ? review.photo_count : null;
+  return workEvidenceMissingParts({
+    description: entry.description, photoCount, photosNotRelevant: entry.photos_not_relevant,
+  });
+}
+
+/** The incomplete note + direct "add it" buttons (same edit flow the fix-it email link opens). */
+function incompleteNoteHtml(entryId, workDate, parts) {
+  const note = incompleteNote(parts);
+  if (!note) return '';
+  const btn = 'style="background:#fff;border:1px solid #b45309;color:#92400e;border-radius:6px;padding:0.3rem 0.65rem;font-size:0.8rem;cursor:pointer;"';
+  const btns = [];
+  if (parts.includes('work description')) btns.push(`<button type="button" ${btn} onclick="window._openEditModal('${entryId}')">Add work description</button>`);
+  if (parts.includes('photos')) btns.push(`<button type="button" ${btn} onclick="window._addPhotosForDate('${workDate}')">Add photos</button>`);
+  return `<div class="we-incomplete" style="margin-top:0.3rem;background:#fff7ed;border:1px solid #fb923c;border-radius:8px;padding:0.5rem 0.65rem;color:#9a3412;font-size:0.85rem;">
+    <strong>${escapeHtml(note.headline)}</strong>
+    <div style="margin-top:0.15rem;">${escapeHtml(note.missing)}</div>
+    <div style="margin-top:0.4rem;display:flex;gap:0.4rem;flex-wrap:wrap;">${btns.join('')}</div>
+  </div>`;
+}
+
+function hideCheckoutCompleteness() {
+  checkoutIncompleteEntryId = null;
+  const box = document.getElementById('checkoutIncomplete');
+  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+}
+
+function renderCheckoutCompleteness(entry, completeness) {
+  const box = document.getElementById('checkoutIncomplete');
+  if (!box || !completeness.missing.length) { hideCheckoutCompleteness(); return; }
+  checkoutIncompleteEntryId = entry.id;
+  box.innerHTML = `<div style="font-weight:600;color:#065f46;margin-bottom:0.25rem;">✓ You're clocked out.</div>
+    ${incompleteNoteHtml(entry.id, completeness.workDate, completeness.missing)}
+    <div style="margin-top:0.35rem;font-size:0.78rem;color:#6b7280;">Once it's added and reviewed, the hold lifts on its own. You can also do this later from History.</div>`;
+  box.style.display = 'block';
+}
+
+/** Check-out confirmation: show the incomplete note for this entry. Returns the missing parts. */
+async function showCheckoutCompleteness(entry) {
+  try {
+    const c = await hoursService.getEntryCompleteness(entry);
+    renderCheckoutCompleteness(entry, c);
+    return c.missing;
+  } catch (_) {
+    return [];
+  }
+}
+
+/** Re-evaluate the check-out note after a description edit or photo upload. */
+async function refreshCheckoutIncomplete() {
+  if (!checkoutIncompleteEntryId) return;
+  const { data: entry } = await supabase.from('time_entries').select('*').eq('id', checkoutIncompleteEntryId).maybeSingle();
+  if (!entry) { hideCheckoutCompleteness(); return; }
+  await showCheckoutCompleteness(entry);
+}
+
+/** "Add photos" from the note: file photos under that entry's date. */
+window._addPhotosForDate = (workDate) => {
+  switchToTab('today');
+  const input = document.getElementById('photoWorkDate');
+  if (input && /^\d{4}-\d{2}-\d{2}$/.test(workDate)) {
+    input.value = workDate;
+    input.dispatchEvent(new Event('change'));
+  }
+  setPhotoType('after');
+  document.getElementById('photoSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 /** Hold notice for an entry, listing the recorded reasons from the latest analysis. */
 function workEvidenceHoldHtml(entry, review) {
   if (!isWorkEvidenceHeld(entry)) return '';
   const reasons = review && Array.isArray(review.reasons) ? review.reasons : [];
+  const parts = entryMissingParts(entry, review);
+  const workDate = new Date(entry.clock_in).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const body = entry.work_evidence_status === 'pending' || !review
     ? 'Checking your description and photos…'
     : `<ul style="margin:0.2rem 0 0 1rem;padding:0;">${reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`;
-  return `<div style="margin-top:0.3rem;font-size:0.75rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.35rem 0.5rem;">
+  return `${incompleteNoteHtml(entry.id, workDate, parts)}<div style="margin-top:0.3rem;font-size:0.75rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.35rem 0.5rem;">
     <strong>Pay on hold — ${escapeHtml(WORK_EVIDENCE_LABELS[entry.work_evidence_status] || entry.work_evidence_status)}.</strong>
     ${body}
     <div style="margin-top:0.2rem;">${escapeHtml(WORK_EVIDENCE_PAY_RULE)} Tap ✎ to fix the description; add photos under Photos for that date.</div>
@@ -1753,7 +1841,7 @@ async function handleManualSubmit() {
       taskId: getSelectedTaskId()
     });
     showToast('Manual entry added!', 'success');
-    if (isEvidenceRequired() && manualEntry?.id) {
+    if (manualEntry?.id && (isEvidenceRequired() || isWorkEvidenceGated(manualEntry))) {
       hoursService.requestWorkEvidenceReview(manualEntry.id, 'manual_entry').catch(() => {});
     }
     closeManualModal();
@@ -1797,15 +1885,18 @@ async function openEditModal(entryId) {
   editingEntryId = entryId;
   editingEntryOriginal = { ...entry };
 
-  // Work-evidence: tell a flagged associate why this day is held, and the rule.
+  // Work-evidence: tell the associate why this day is held (flagged analysis or
+  // the completeness gate), and what's missing.
   const evNotice = document.getElementById('editEvidenceNotice');
   if (evNotice) {
-    if (isEvidenceRequired()) {
+    if (isEvidenceRequired() || isWorkEvidenceHeld(entry)) {
       const review = isWorkEvidenceHeld(entry)
         ? (await hoursService.getLatestWorkEvidenceReviews([entry.id]))[entry.id]
         : null;
       const reasons = review && Array.isArray(review.reasons) ? review.reasons : [];
-      evNotice.innerHTML = `<strong>${escapeHtml(WORK_EVIDENCE_PAY_RULE)}</strong>` +
+      const note = isWorkEvidenceHeld(entry) ? incompleteNote((await hoursService.getEntryCompleteness(entry)).missing) : null;
+      evNotice.innerHTML = (note ? `<strong>${escapeHtml(note.headline)}</strong> ${escapeHtml(note.missing)}<br>` : '') +
+        `<strong>${escapeHtml(WORK_EVIDENCE_PAY_RULE)}</strong>` +
         (reasons.length ? `<ul style="margin:0.25rem 0 0 1rem;padding:0;">${reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>` : '');
       evNotice.style.display = 'block';
     } else {
@@ -1942,7 +2033,12 @@ async function handleEditSubmit() {
     }
 
     showToast('Entry updated!', 'success');
-    if (isEvidenceRequired()) hoursService.requestWorkEvidenceReview(editingEntryId, 'description_edit').catch(() => {});
+    if (isEvidenceRequired() || isWorkEvidenceGated(editingEntryOriginal)) {
+      hoursService.requestWorkEvidenceReview(editingEntryId, 'description_edit')
+        .catch(() => {})
+        .finally(() => refreshHistory());
+    }
+    refreshCheckoutIncomplete().catch(() => {});
 
     // Send email notification (fire-and-forget)
     if (editingOldValues) {
