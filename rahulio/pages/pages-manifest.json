@@ -1,39 +1,39 @@
 {
-  "generatedAt": "2026-12-19T20:09:08.212Z",
+  "generatedAt": "2026-12-19T20:39:08.572Z",
   "sections": [
     "E-2 Visa",
     "Projects"
   ],
   "entries": [
     {
-      "path": "lcim/concept/index.html",
-      "title": "Show Summary — The Leonard Cohen Immersion",
+      "path": "ryman-show/index.html",
+      "title": "Invitation to Acoustic Reckoning — Gillian Welch &amp; David Rawlings at Ryman Auditorium, Nashville",
       "section": null,
-      "modifiedAt": "2026-12-19T20:05:47.000Z"
+      "modifiedAt": "2026-12-19T20:36:50.000Z"
     },
     {
       "path": "lcim/index.html",
       "title": "The Leonard Cohen Immersion",
       "section": null,
-      "modifiedAt": "2026-12-19T20:05:47.000Z"
+      "modifiedAt": "2026-12-19T20:34:44.000Z"
+    },
+    {
+      "path": "lcim/concept/index.html",
+      "title": "Show Summary — The Leonard Cohen Immersion",
+      "section": null,
+      "modifiedAt": "2026-12-19T20:34:25.000Z"
+    },
+    {
+      "path": "lcim/relatedcontent/index.html",
+      "title": "The Leonard Cohen Immersion — Related Content",
+      "section": null,
+      "modifiedAt": "2026-12-19T20:34:25.000Z"
     },
     {
       "path": "lcim/lcrunofshow/index.html",
       "title": "The Leonard Cohen Immersion — Run of Show &amp; Planning",
       "section": null,
       "modifiedAt": "2026-12-19T20:05:47.000Z"
-    },
-    {
-      "path": "lcim/relatedcontent/index.html",
-      "title": "The Leonard Cohen Immersion — Related Content",
-      "section": null,
-      "modifiedAt": "2026-12-19T20:05:47.000Z"
-    },
-    {
-      "path": "ryman-show/index.html",
-      "title": "Invitation to Acoustic Reckoning — Gillian Welch &amp; David Rawlings at Ryman Auditorium, Nashville",
-      "section": null,
-      "modifiedAt": "2026-12-19T20:04:51.000Z"
     },
     {
       "path": "ryman-show/rsvp/index.html",

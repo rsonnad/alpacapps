@@ -1,12 +1,12 @@
 {
-  "version": "v261219.16 2:05p",
-  "release": 2253,
-  "sha": "4f95825670",
-  "fullSha": "4f958256703c6872eeba3337f79488d0a9235163",
+  "version": "v261219.17 2:36p",
+  "release": 2254,
+  "sha": "bbd14f5bd1",
+  "fullSha": "bbd14f5bd16b194f7e01fab4a12211c18f7cbbf2",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T14:05:47-06:00",
-  "commits": [{"sha":"4f95825670","message":"LC Immersion: 'Concept overview' becomes 'Show Summary' — page rebuilt as a one-page summary of the Run of Show Programming (all 17 segments in order, 4:00-8:20 PM, time + one-line summary each, linking to the run of show); hub card relabelled with the house photo; deck card relabelled 'Concept Overview Deck'; nav labels updated","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-19T20:36:50Z",
+  "commits": [{"sha":"bbd14f5bd1","message":"Ryman invite: add 'Prepare for the weekend' Spotify playlist (Reckoning Show Songs)","author":"Rahul"}]
 }
