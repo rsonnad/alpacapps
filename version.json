@@ -1,12 +1,12 @@
 {
-  "version": "v261218.12 7:35p",
-  "release": 2236,
-  "sha": "98c4f453e9",
-  "fullSha": "98c4f453e9f5b75d3e06c1015aa1c8d5f2400718",
+  "version": "v261218.13 7:39p",
+  "release": 2237,
+  "sha": "c7ea5ecf07",
+  "fullSha": "c7ea5ecf070a8d5a60ddeb9493c321f4e3a50d96",
   "actor": "rsonnad",
   "source": "github-main-push",
   "model": "ci",
   "machine": "runnervmee2he",
-  "pushedAt": "2026-12-19T01:35:53+00:00",
-  "commits": [{"sha":"98c4f453e9","message":"Ryman invitation: church-event invitation restyle (ivory/gold, serif, arched frames), Tuesday return options as standard flight cards, guest survey with shared-backend opt-in (D1 ryman_rsvps via ryman-rsvp-api worker)","author":"Muse (Almusca)"}]
+  "pushedAt": "2026-12-19T01:39:48+00:00",
+  "commits": [{"sha":"c7ea5ecf07","message":"Ryman invitation: Pick this flight button on every flight — Saturday outbounds too (adds outbound_option to the guest survey, saved to D1 ryman_rsvps via ryman-rsvp-api)","author":"Muse (Almusca)"}]
 }
